@@ -272,7 +272,7 @@
         <sc-if value="{{ c.hasCredit }}" hint-placeholder-val="{{ false }}"><span class="at-credit">✦ {{ c.credit }}</span></sc-if>
         <div class="at-btns">
           <sc-if value="{{ c.hasLore }}" hint-placeholder-val="{{ false }}"><a class="at-btn gold" href="{{ c.loreHref }}" style="text-decoration:none;">Читати статтю →</a></sc-if>
-          <sc-if value="{{ c.isMine }}" hint-placeholder-val="{{ false }}"><button class="at-btn teal" data-id="{{ c.mineId }}" onClick="{{ openMine }}">Моя заявка · {{ c.mineSt }}</button></sc-if>
+          <sc-if value="{{ c.isMine }}" hint-placeholder-val="{{ false }}"><button class="at-btn teal" onClick="{{ c.mineClick }}">{{ c.mineL }}</button></sc-if>
         </div>
       </div>
     </div>
@@ -283,6 +283,7 @@
     <div class="at-form" onPointerDown="{{ stop }}" onWheel="{{ stopWheel }}">
       <div class="at-fh"><h2>{{ formTitle }}</h2><button class="at-btn gh" style="padding:5px 12px;" onClick="{{ cancelPropose }}">✕</button></div>
       <div class="at-fb">
+        <sc-if value="{{ f.isEdit }}" hint-placeholder-val="{{ false }}"><p class="at-small" style="margin:0;color:rgba(110,192,176,0.9);">Правка до вже прийнятого місця. Змініть що потрібно — ГМ перегляне, і після прийняття оновляться і точка, і стаття.</p></sc-if>
         <sc-if value="{{ f.hasNote }}" hint-placeholder-val="{{ false }}"><p class="at-note">ГМ: «{{ f.note }}»</p></sc-if>
         <div><label class="at-fl">Назва</label><input class="at-in" value="{{ f.name }}" data-k="name" onChange="{{ fSet }}" maxlength="80" placeholder="Як зветься місце" /></div>
         <div><span class="at-fl">Що це</span><div class="at-kinds"><sc-for list="{{ f.kinds }}" as="k" hint-placeholder-count="6"><button data-k="{{ k.k }}" data-on="{{ k.on }}" onClick="{{ fKind }}">{{ k.label }}</button></sc-for></div></div>
@@ -293,8 +294,8 @@
           </select>
           <p class="at-small">{{ f.parentHint }}</p></div>
         <div><span class="at-fl">Місце на мапі</span><p class="at-small" style="margin:0;color:{{ f.ptColor }};">{{ f.ptText }}</p></div>
-        <div><label class="at-fl">Опис</label><textarea class="at-ta" value="{{ f.body }}" data-k="body" onChange="{{ fSet }}" maxlength="6000" placeholder="Що це за місце, хто тут живе, чим воно відоме. Можна Markdown."></textarea></div>
-        <div><span class="at-fl">Картинки · до 4 · перша стане обкладинкою</span>
+        <div><label class="at-fl">Опис</label><textarea class="at-ta" value="{{ f.body }}" data-k="body" onChange="{{ fSet }}" maxlength="{{ f.maxBody }}" placeholder="Що це за місце, хто тут живе, чим воно відоме. Можна Markdown."></textarea></div>
+        <div><span class="at-fl">{{ f.imgL }}</span>
           <div class="at-ups">
             <sc-for list="{{ f.imgs }}" as="g" hint-placeholder-count="0"><span class="at-up" style="background-image:url('{{ g.url }}');border-style:solid;"><button data-i="{{ g.i }}" onClick="{{ fImgDel }}" title="Прибрати">✕</button></span></sc-for>
             <sc-if value="{{ f.canAddImg }}" hint-placeholder-val="{{ true }}"><label class="at-up">{{ f.upLabel }}<input type="file" accept="image/*" multiple onChange="{{ fImgAdd }}" style="display:none;" /></label></sc-if>
@@ -529,15 +530,32 @@ class Component extends DCLogic {
   // ── заявка ──
   _blank() {
     const ch = this._myChars()[0];
-    return { id: '', name: '', kind: 'city', parent_id: '', parentTouched: false, x: null, y: null, body: '', images: [], character_id: ch ? String(ch.id) : '', note: '' };
+    return { id: '', edit_of: '', name: '', kind: 'city', parent_id: '', parentTouched: false, x: null, y: null, body: '', images: [], character_id: ch ? String(ch.id) : '', note: '' };
   }
   _openDraft(m) {
     if (m) {
-      this.setState({ mode: 'propose', sideOpen: false, sel: '', askWd: false, draft: { id: String(m.id), name: m.name || '', kind: m.kind || 'city', parent_id: m.parent_id ? String(m.parent_id) : '', parentTouched: true,
+      this.setState({ mode: 'propose', sideOpen: false, sel: '', askWd: false, draft: { id: String(m.id), edit_of: m.edit_of ? String(m.edit_of) : '', name: m.name || '', kind: m.kind || 'city', parent_id: m.parent_id ? String(m.parent_id) : '', parentTouched: true,
         x: m.x_percent, y: m.y_percent, body: m.body || '', images: Array.isArray(m.images) ? m.images.slice() : [], character_id: m.character_id ? String(m.character_id) : '', note: m.status === 'returned' ? (m.gm_note || '') : '', status: m.status } });
       this._flyTo({ x_percent: m.x_percent, y_percent: m.y_percent }, 3);
     } else {
       this.setState({ mode: 'propose', sideOpen: false, sel: '', askWd: false, draft: this._blank() });
+    }
+  }
+  // правка до свого прийнятого місця: форма з поточними даними точки й статті
+  async _openEdit(n, orig) {
+    const ch = (orig && orig.character_id && this._myChars().find((c) => String(c.id) === String(orig.character_id))) || this._myChars()[0];
+    const lore = this._lore(n.lore_id);
+    const draft = { id: '', edit_of: String(n.id), name: n.name || '', kind: kindOf(n), parent_id: n.parent_id ? String(n.parent_id) : '', parentTouched: true,
+      x: n.x_percent, y: n.y_percent, body: String((lore && lore.content) || n.description || ''), images: [], character_id: ch ? String(ch.id) : '', note: '', status: '', loading: !!n.lore_id };
+    this.setState({ mode: 'propose', sideOpen: false, sel: '', askWd: false, draft });
+    this._flyTo(n, 3);
+    if (n.lore_id) {
+      try {
+        const r = await fetch(`${AT_URL}/lore?id=eq.${n.lore_id}&select=content`, { headers: this._h() });
+        const j = r.ok ? await r.json() : [];
+        const body = j && j[0] && typeof j[0].content === 'string' ? j[0].content : null;
+        this.setState((st) => st.draft && st.draft.edit_of === String(n.id) ? { draft: { ...st.draft, body: body != null && !st.draft.bodyTouched ? body : st.draft.body, loading: false } } : null);
+      } catch (e) { this.setState((st) => st.draft ? { draft: { ...st.draft, loading: false } } : null); }
     }
   }
   async _shrink(file) {
@@ -731,7 +749,8 @@ class Component extends DCLogic {
       const chars = charIds.map((id) => (P.characters || []).find((ch) => String(ch.id) === id)).filter(Boolean).map((ch) => ({
         key: ch.id, name: ch.name, href: '#characters/' + encodeURIComponent(ch.id), ini: String(ch.name || '?').slice(0, 1).toUpperCase(),
         avStyle: ch.image ? `background-image:url(${JSON.stringify(ch.image)});color:transparent;` : '' }));
-      const mm = mineByLoc.get(String(n.id));
+      const orig = mine.find((m) => m.status === 'accepted' && !m.edit_of && String(m.location_id) === String(n.id));
+      const openEd = mine.find((m) => m.edit_of && String(m.edit_of) === String(n.id) && m.status !== 'accepted');
       // у які зони впливу потрапляє: місто — точкою, країна/регіон — контуром (або точкою, якщо контуру нема)
       const NP = ptsOf(n.shape);
       const zin = zonesAll.filter((z) => { const P = ptsOf(z.shape); return isArea(k) && NP.length >= 3 ? overlap(P, NP) : pip(n.x_percent, n.y_percent, P); })
@@ -743,7 +762,9 @@ class Component extends DCLogic {
         zones: zin, hasZones: zin.length > 0,
         chars, hasChars: chars.length > 0, credit: n.credit || '', hasCredit: !!n.credit,
         hasLore: !!lore, loreHref: lore ? '#lore/' + encodeURIComponent(lore.id) : '',
-        isMine: false, mineId: mm ? mm.id : '', mineSt: mm ? ST_L[mm.status] : '' };
+        isMine: !!(orig || openEd),
+        mineL: openEd ? 'Моя правка · ' + (ST_L[openEd.status] || openEd.status) : '✎ Запропонувати правку',
+        mineClick: openEd ? (() => this._openDraft(openEd)) : (() => this._openEdit(n, orig)) };
     }
 
     // ── форма ──
@@ -761,7 +782,9 @@ class Component extends DCLogic {
         ptColor: d.x == null ? '#ffd76b' : 'rgba(110,192,176,0.9)',
         imgs: d.images.map((u, i) => ({ key: u, url: u, i })), canAddImg: d.images.length < 4, upLabel: s.upBusy ? '…' : '＋',
         chars: this._myChars().map((ch) => ({ key: ch.id, id: String(ch.id), name: ch.name })), charId: d.character_id,
-        busy: s.busy, sendL: s.busy ? 'Надсилаю…' : (d.id ? 'Надіслати знову' : 'Надіслати на розгляд'),
+        isEdit: !!d.edit_of, maxBody: d.edit_of ? '20000' : '6000',
+        imgL: d.edit_of ? 'Нові картинки · до 4 · перша замінить обкладинку, решта — у галерею' : 'Картинки · до 4 · перша стане обкладинкою',
+        busy: s.busy || !!d.loading, sendL: s.busy ? 'Надсилаю…' : d.loading ? 'Завантажую статтю…' : d.edit_of ? (d.id ? 'Оновити правку' : 'Надіслати правку') : (d.id ? 'Надіслати знову' : 'Надіслати на розгляд'),
         canWithdraw: !!d.id && d.status !== 'accepted', wdL: s.askWd ? 'Точно відкликати?' : 'Відкликати' };
     }
     const setD = (patch) => this.setState((st) => ({ draft: { ...st.draft, ...patch } }));
@@ -794,7 +817,7 @@ class Component extends DCLogic {
       rows, noRows: rows.length === 0,
       emptyText: q || s.kf ? 'Нічого не знайшлося.' : 'На мапі ще немає місць.',
       hasMine: mine.length > 0, worldHdr: (mine.length > 0 || (s.layer === 'zones' && zonesAll.length > 0 && !q && !s.kf)) && rows.length > 0,
-      mine: mine.map((m) => ({ key: m.id, id: m.id, name: m.name, status: m.status, stL: ST_L[m.status] || m.status, note: m.gm_note || '', hasNote: m.status === 'returned' && !!m.gm_note })),
+      mine: mine.map((m) => ({ key: m.id, id: m.id, name: m.name + (m.edit_of ? ' · правка' : ''), status: m.status, stL: ST_L[m.status] || m.status, note: m.gm_note || '', hasNote: m.status === 'returned' && !!m.gm_note })),
       openMine: (e) => {
         const m = mine.find((x) => String(x.id) === String(e.currentTarget.dataset.id)); if (!m) return;
         if (m.status === 'accepted') { const loc = by.get(String(m.location_id)); if (loc) this._select(loc); else this._say('Місце вже прийняли — воно з’явиться після оновлення сторінки.'); return; }
@@ -802,9 +825,9 @@ class Component extends DCLogic {
       },
       canPropose, startPropose: () => this._openDraft(null),
       cardOn: (!!n || !!selZ) && !proposing && !(s.sideOpen && MQ()), c,
-      formOn: !!proposing, f, formTitle: proposing && s.draft.id ? 'Моя заявка' : 'Нове місце',
+      formOn: !!proposing, f, formTitle: proposing && s.draft.edit_of ? 'Правка: ' + (s.draft.name || 'місце') : proposing && s.draft.id ? 'Моя заявка' : 'Нове місце',
       cancelPropose: () => this.setState({ mode: 'view', draft: null, askWd: false }),
-      fSet: (e) => { const k = e.currentTarget.dataset.k, v = e.target.value; setD({ [k]: v }); },
+      fSet: (e) => { const k = e.currentTarget.dataset.k, v = e.target.value; setD(k === 'body' ? { body: v, bodyTouched: true } : { [k]: v }); },
       fParent: (e) => setD({ parent_id: e.target.value, parentTouched: true }),
       fKind: (e) => { const k = e.currentTarget.dataset.k; setD(k === 'country' ? { kind: k, parent_id: '' } : { kind: k }); },
       fImgDel: (e) => { const i = +e.currentTarget.dataset.i; this.setState((st) => ({ draft: { ...st.draft, images: st.draft.images.filter((_, j) => j !== i) } })); },
@@ -832,9 +855,9 @@ class Component extends DCLogic {
         if (!d.body.trim()) { this._say('Додайте хоч кілька речень опису.'); return; }
         this.setState({ busy: true });
         try {
-          await this._rpc('place_propose', { p: { id: d.id || null, name: d.name.trim(), kind: d.kind, parent_id: d.kind === 'country' ? null : (d.parent_id || null), x: d.x, y: d.y, body: d.body.trim(), images: d.images, character_id: d.character_id || null } });
+          await this._rpc('place_propose', { p: { id: d.id || null, edit_of: d.edit_of || null, name: d.name.trim(), kind: d.kind, parent_id: d.kind === 'country' ? null : (d.parent_id || null), x: d.x, y: d.y, body: d.body.trim(), images: d.images, character_id: d.character_id || null } });
           this.setState({ busy: false, mode: 'view', draft: null });
-          this._say(d.id ? 'Заявку оновлено — ГМ перегляне її знову.' : '✦ Заявку надіслано. Статус — у «Моїх заявках» у переліку.');
+          this._say(d.edit_of ? '✎ Правку надіслано — ГМ перегляне. Статус — у «Моїх заявках».' : d.id ? 'Заявку оновлено — ГМ перегляне її знову.' : '✦ Заявку надіслано. Статус — у «Моїх заявках» у переліку.');
           this._loadMine();
         } catch (x) { this.setState({ busy: false }); this._say('Не вийшло: ' + x.message); }
       },

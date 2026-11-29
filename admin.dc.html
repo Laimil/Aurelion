@@ -5286,7 +5286,7 @@ class Component extends DCLogic {
       localStorage.setItem('aurelion-refresh', Date.now().toString());
       this.setState({ ppBusy: null });
       if (act === 'accept') {
-        this._toast('✓ «' + pr.name + '» тепер у Атласі й Довіднику');
+        this._toast(pr.edit_of ? '✓ Правку до «' + pr.name + '» застосовано' : '✓ «' + pr.name + '» тепер у Атласі й Довіднику');
         if (open && res.lore_id) {
           const idx = (this.state.data.lore || []).findIndex(x => String(x.id) === String(res.lore_id));
           if (idx >= 0) { this.setState({ tab: 'lore' }); this._openEdit('lore', idx); }

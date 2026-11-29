@@ -292,8 +292,14 @@
         <sc-if value="{{ isProp }}" hint-placeholder-val="{{ false }}">
           <div class="aa-sec"><span class="aa-sl">Від кого</span><p class="aa-note">{{ f.who }}</p></div>
           <div class="aa-sec"><span class="aa-sl">Що це · куди</span><p class="aa-note"><b style="color:#fff;">{{ f.kindL }}</b> · <span style="color:#ffd76b;">{{ f.path }}</span><br/>{{ f.ptHint }}</p></div>
+          <sc-if value="{{ f.isEdit }}" hint-placeholder-val="{{ false }}">
+            <div class="aa-sec"><span class="aa-sl"><span>Що змінено · до «{{ f.target }}»</span><button class="aa-lnk" data-id="{{ f.targetId }}" onClick="{{ pickLoc }}">до місця →</button></span>
+              <sc-for list="{{ f.diffs }}" as="d" hint-placeholder-count="0"><p class="aa-note"><b style="color:rgba(255,255,255,0.45);font-weight:400;">{{ d.k }}:</b> <s style="color:rgba(255,154,154,0.7);">{{ d.a }}</s> → <b style="color:#8fe0a8;font-weight:400;">{{ d.b }}</b></p></sc-for>
+              <sc-if value="{{ f.noDiffs }}" hint-placeholder-val="{{ false }}"><p class="aa-note">Назва, тип і точка ті самі — змінено лише текст чи картинки.</p></sc-if>
+            </div>
+          </sc-if>
           <sc-if value="{{ f.hasOld }}" hint-placeholder-val="{{ false }}"><p class="aa-ret">Ваш минулий коментар: «{{ f.old }}»</p></sc-if>
-          <div class="aa-sec"><span class="aa-sl">Опис</span><p class="aa-note" style="font-family:'EB Garamond',serif;font-size:0.92rem;color:rgba(255,255,255,0.8);white-space:pre-wrap;">{{ f.body }}</p></div>
+          <div class="aa-sec"><span class="aa-sl">{{ f.bodyL }}</span><p class="aa-note" style="font-family:'EB Garamond',serif;font-size:0.92rem;color:rgba(255,255,255,0.8);white-space:pre-wrap;">{{ f.body }}</p></div>
           <sc-if value="{{ f.hasImgs }}" hint-placeholder-val="{{ false }}"><div class="aa-sec"><span class="aa-sl"><span>Картинки · {{ f.imgN }}</span></span><div class="aa-imgs"><sc-for list="{{ f.imgs }}" as="g" hint-placeholder-count="0"><a class="aa-img" href="{{ g.url }}" target="_blank" rel="noopener" style="background-image:url('{{ g.url }}');"></a></sc-for></div></div></sc-if>
           <div class="aa-sec"><span class="aa-sl">Коментар гравцю</span><input class="aa-in" value="{{ f.note }}" data-k="note" onChange="{{ setF }}" placeholder="Обовʼязковий, якщо повертаєте" /></div>
         </sc-if>
@@ -309,7 +315,7 @@
       <sc-if value="{{ hasFoot }}" hint-placeholder-val="{{ false }}">
         <div class="aa-if">
           <sc-if value="{{ isProp }}" hint-placeholder-val="{{ false }}">
-            <button class="aa-btn aa-gold" disabled="{{ busy }}" data-a="accept" onClick="{{ decide }}">✓ Прийняти</button>
+            <button class="aa-btn aa-gold" disabled="{{ busy }}" data-a="accept" onClick="{{ decide }}">{{ acceptL }}</button>
             <button class="aa-btn" disabled="{{ busy }}" data-a="open" onClick="{{ decide }}">Прийняти й відкрити</button>
             <button class="aa-btn aa-red" disabled="{{ busy }}" data-a="return" onClick="{{ decide }}">↩ Повернути</button>
           </sc-if>
@@ -663,7 +669,7 @@ class Component extends DCLogic {
     }
     const zrows = zones.filter((x) => !q || String(x.name || '').toLowerCase().includes(q)).map((x) => ({ key: x.id, id: x.id, name: x.name, col: x.color || '#9b5de5', fill: (x.color || '#9b5de5') + '44', n: ptsOf(x.shape).length + ' т.', on: isZone && selId === String(x.id) }));
     const ST = { pending: ['нова', '#ffd700'], returned: ['повернуто', '#ff9a9a'] };
-    const ppRows = props.filter((x) => !q || String(x.name || '').toLowerCase().includes(q)).map((x) => ({ key: x.id, id: x.id, name: x.name, col: (KINDS[x.kind] || KINDS.city)[1], stL: (ST[x.status] || ST.pending)[0], stC: (ST[x.status] || ST.pending)[1], on: isProp && selId === String(x.id) }));
+    const ppRows = props.filter((x) => !q || String(x.name || '').toLowerCase().includes(q)).map((x) => ({ key: x.id, id: x.id, name: (x.edit_of ? '✎ ' : '') + x.name, col: (KINDS[x.kind] || KINDS.city)[1], stL: (ST[x.status] || ST.pending)[0], stC: (ST[x.status] || ST.pending)[1], on: isProp && selId === String(x.id) }));
     const ppPending = props.filter((x) => x.status === 'pending').length;
 
     // ── мапа: контури ──
@@ -743,11 +749,25 @@ class Component extends DCLogic {
         touch: touch.slice(0, 40).map((x) => ({ key: x.id, id: String(x.id), name: x.name })), hasTouch: touch.length > 0, touchN: String(touch.length) };
     } else if (selProp) {
       const k = KINDS[selProp.kind] ? selProp.kind : 'city', pn = selProp.parent_id ? by.get(String(selProp.parent_id)) : null;
-      I = { kind: 'Заявка · ' + (ST[selProp.status] || ST.pending)[0], col: '#6ec0b0', title: selProp.name, sub: KINDS[k][0] };
+      const tgt = selProp.edit_of ? by.get(String(selProp.edit_of)) : null;
+      const diffs = [];
+      if (tgt) {
+        const pName = (id) => { const x = id ? by.get(String(id)) : null; return x ? x.name : '— окремо'; };
+        if (String(tgt.name) !== String(selProp.name)) diffs.push(['Назва', tgt.name, selProp.name]);
+        if (kindOf(tgt) !== k) diffs.push(['Тип', KINDS[kindOf(tgt)][0], KINDS[k][0]]);
+        if (String(tgt.parent_id || '') !== String(selProp.parent_id || '')) diffs.push(['Входить до', pName(tgt.parent_id), pName(selProp.parent_id)]);
+        const dd = Math.hypot((tgt.x_percent || 0) - selProp.x_percent, (tgt.y_percent || 0) - selProp.y_percent);
+        if (dd > 0.3) diffs.push(['Точка', 'стара позиція', 'пересунуто (пунктир на мапі)']);
+        if ((selProp.images || []).length) diffs.push(['Картинки', 'як є', 'нових: ' + selProp.images.length + ' (перша — обкладинка)']);
+      }
+      I = { kind: (selProp.edit_of ? 'Правка · ' : 'Заявка · ') + (ST[selProp.status] || ST.pending)[0], col: '#6ec0b0', title: selProp.name, sub: selProp.edit_of ? (tgt ? 'до «' + tgt.name + '»' : 'місце вже видалено') : KINDS[k][0] };
       F = { who: (selProp.user_nick || 'гравець') + (selProp.character_name ? ' · від імені «' + selProp.character_name + '»' : '') + ' · ' + String(selProp.updated_at || selProp.created_at || '').slice(0, 10),
         kindL: KINDS[k][0], path: pn ? this._chain(pn).concat([pn]).map((x) => x.name).join(' › ') : 'без країни',
         ptHint: f.moved ? 'Точку пересунуто — при прийнятті місце стане сюди.' : 'Точку видно пунктиром; можна підсунути перед прийняттям.',
         body: selProp.body || '', imgs: (selProp.images || []).map((u, i) => ({ key: i, url: u })), hasImgs: (selProp.images || []).length > 0, imgN: String((selProp.images || []).length),
+        isEdit: !!selProp.edit_of, target: tgt ? tgt.name : '?', targetId: tgt ? String(tgt.id) : '',
+        diffs: diffs.map(([k2, a, b], i) => ({ key: i, k: k2, a, b })), noDiffs: !!selProp.edit_of && diffs.length === 0,
+        bodyL: selProp.edit_of ? 'Новий текст статті (замінить поточний)' : 'Опис',
         hasOld: selProp.status === 'returned' && !!selProp.gm_note, old: selProp.gm_note || '', note: f.note || '' };
     }
     const descOf = (id) => { const out = new Set([String(id)]); let grew = true; while (grew) { grew = false; for (const x of locs) if (x.parent_id && out.has(String(x.parent_id)) && !out.has(String(x.id))) { out.add(String(x.id)); grew = true; } } return out; };
@@ -827,6 +847,7 @@ class Component extends DCLogic {
       mapSize: iw ? `${iw} × ${ih}` : '—',
       stats: `${nCountry} країн · ${nRegion} регіонів · ${locs.length - nCountry - nRegion} місць · ${zones.length} зон\nбез межі: ${noShape} · без статті: ${noLore}`,
 
+      acceptL: selProp && selProp.edit_of ? '✓ Застосувати правку' : '✓ Прийняти',
       hasFoot: !!sel, isEditable: isLoc || isZone, busy: s.busy, dirty: s.dirty,
       noSave: s.busy || !s.dirty, saveL: s.busy ? 'Зберігаю…' : selId ? 'Зберегти' : (isZone ? 'Створити зону' : 'Додати на мапу'),
       save: () => this._save(), del: () => this._del(), canDel: !!selId, delL: isZone ? 'Видалити зону' : 'Видалити',
