@@ -11482,7 +11482,7 @@ class Component extends DCLogic {
           lfOpenLoc: () => this.setState({ tab: 'map', editing: null, mapAdminSelectedId: loc.id, mapAdminPlacing: false, mapAdminForm: { ...loc }, mapAdminNewX: loc.x_percent, mapAdminNewY: loc.y_percent }),
           lfPlace: () => this.setState({ tab: 'map', editing: null, mapAdminSelectedId: null, mapAdminPlacing: true, mapAdminForm: { name: row.title, lore_id: row.id, location_type: 'city', x_percent: 50, y_percent: 50 } }),
           lfInLoreBg: inLore ? 'rgba(255,215,107,0.7)' : 'rgba(255,255,255,0.15)', lfInLoreKnob: inLore ? '18px' : '2px',
-          lfInLoreText: inLore ? 'Показується й у загальній сітці Довідника' : 'Лише в Атласі та під «◎ Місця» — у загальній сітці Довідника не видно',
+          lfInLoreText: inLore ? 'Показується й у загальній сітці Довідника' : 'Лише в Атласі та в «Локаціях» — у загальній сітці Довідника не видно',
           lfToggleInLore: () => this.setState(st => ({ form: { ...st.form, in_lore: st.form.in_lore === false } })),
           lfFacts: facts.map((x, i) => ({ key: i, i, k: x.k || '', v: x.v || '' })),
           lfFactSet: (e) => { const i = +e.currentTarget.dataset.i, p = e.currentTarget.dataset.p, v = e.target.value; setFacts(a => { if (a[i]) a[i][p] = v; }); },

@@ -855,7 +855,13 @@ class Component extends DCLogic {
         if (!d.body.trim()) { this._say('Додайте хоч кілька речень опису.'); return; }
         this.setState({ busy: true });
         try {
-          await this._rpc('place_propose', { p: { id: d.id || null, edit_of: d.edit_of || null, name: d.name.trim(), kind: d.kind, parent_id: d.kind === 'country' ? null : (d.parent_id || null), x: d.x, y: d.y, body: d.body.trim(), images: d.images, character_id: d.character_id || null } });
+          const pid = await this._rpc('place_propose', { p: { id: d.id || null, edit_of: d.edit_of || null, name: d.name.trim(), kind: d.kind, parent_id: d.kind === 'country' ? null : (d.parent_id || null), x: d.x, y: d.y, body: d.body.trim(), images: d.images, character_id: d.character_id || null } });
+          // Марта стукає адмінам у лічку — сама, своїм ключем. Не дійшло — підбере крон.
+          if (typeof pid === 'string' && pid) {
+            fetch(`${AT_URL.replace('/rest/v1', '/functions/v1')}/telegram-report?knock=place&id=${pid}`, { method: 'POST', headers: this._h() })
+              .then(async (k) => { if (!k.ok) console.warn('стук про місце:', k.status, await k.text()); })
+              .catch((e) => console.warn('стук про місце:', e));
+          }
           this.setState({ busy: false, mode: 'view', draft: null });
           this._say(d.edit_of ? '✎ Правку надіслано — ГМ перегляне. Статус — у «Моїх заявках».' : d.id ? 'Заявку оновлено — ГМ перегляне її знову.' : '✦ Заявку надіслано. Статус — у «Моїх заявках» у переліку.');
           this._loadMine();
