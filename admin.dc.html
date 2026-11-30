@@ -149,8 +149,11 @@ input,textarea,select{font-size:16px}
 .lf-wiki-hit:hover,.lf-wiki-hit:focus-visible{background:rgba(255,215,0,0.08);border-color:rgba(255,215,0,0.3)}
 .lf-wiki-k{font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,215,0,0.75);flex-shrink:0;min-width:62px}
 .lf-fold{display:flex;align-items:center;gap:8px;width:100%;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:10px 14px;color:#ffd700;font-family:'Cinzel',serif;font-size:0.8rem;letter-spacing:0.05em;cursor:pointer;margin-bottom:12px;text-align:left}
-.lf-card-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+.lf-card-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}
 .lf-cardpv{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);background:#1d1c19}
+.lf-seg{display:inline-flex;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:2px}
+.lf-seg button{font-size:0.74rem;padding:6px 12px;border-radius:6px;border:none;background:none;color:rgba(255,255,255,0.7);cursor:pointer}
+.lf-seg button[data-on="true"]{background:rgba(255,215,0,0.14);color:#ffd700}
 .lf-feat{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.8);border-radius:999px;padding:7px 14px;font-size:0.78rem;cursor:pointer}
 .lf-feat[data-on="true"]{background:rgba(255,215,0,0.14);border-color:rgba(255,215,0,0.55);color:#ffd700}
 [data-focus="true"] > :not([data-edit-form]){display:none!important}
@@ -2023,7 +2026,7 @@ input,textarea,select{font-size:16px}
         <div class="lf-tabs" role="tablist">
           <button type="button" role="tab" class="lf-tab" data-k="text" data-on="{{ lfTabText }}" aria-selected="{{ lfTabText }}" onClick="{{ loreSetTab }}">Текст <span class="lf-n">{{ lfWords }}</span></button>
           <button type="button" role="tab" class="lf-tab" data-k="card" data-on="{{ lfTabCard }}" aria-selected="{{ lfTabCard }}" onClick="{{ loreSetTab }}">Картка<sc-if value="{{ lfCardWarn }}" hint-placeholder-val="{{ false }}"> <span class="lf-w" title="{{ lfCardWarnTitle }}">⚠</span></sc-if></button>
-          <button type="button" role="tab" class="lf-tab" data-k="cover" data-on="{{ lfTabCover }}" aria-selected="{{ lfTabCover }}" onClick="{{ loreSetTab }}">Обкладинка<sc-if value="{{ lfHasCover }}" hint-placeholder-val="{{ false }}"> <span class="lf-n">✓</span></sc-if></button>
+          <button type="button" role="tab" class="lf-tab" data-k="cover" data-on="{{ lfTabCover }}" aria-selected="{{ lfTabCover }}" onClick="{{ loreSetTab }}">Шапка<sc-if value="{{ lfHasCover }}" hint-placeholder-val="{{ false }}"> <span class="lf-n">✓</span></sc-if></button>
           <button type="button" role="tab" class="lf-tab" data-k="atlas" data-on="{{ lfTabAtlas }}" aria-selected="{{ lfTabAtlas }}" onClick="{{ loreSetTab }}">Атлас і факти<sc-if value="{{ lfOnMap }}" hint-placeholder-val="{{ false }}"> <span class="lf-n">◎</span></sc-if></button>
           <button type="button" role="tab" class="lf-tab" data-k="gal" data-on="{{ lfTabGal }}" aria-selected="{{ lfTabGal }}" onClick="{{ loreSetTab }}">Галерея <span class="lf-n">{{ cgCount }}</span></button>
           <button type="button" role="tab" class="lf-tab" data-k="links" data-on="{{ lfTabLinks }}" aria-selected="{{ lfTabLinks }}" onClick="{{ loreSetTab }}">Зв'язки <span class="lf-n">{{ lfLinksN }}</span></button>
@@ -2144,11 +2147,12 @@ input,textarea,select{font-size:16px}
               </div>
             </div>
             <div>
-              <p style="font-size:0.7rem;color:rgba(255,255,255,0.55);margin:0 0 8px;">Так картка виглядатиме в Довіднику:</p>
+              <p style="font-size:0.7rem;color:rgba(255,255,255,0.55);margin:0 0 8px;">Картка в Довіднику — клікни або тягни по картинці:</p>
               <div class="lf-cardpv">
-                <div style="position:relative;height:150px;overflow:hidden;">
-                  <div style="position:absolute;inset:0;{{ lfCardCoverBg }}"></div>
-                  <sc-if value="{{ lfCardNoCover }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:3rem;color:rgba(255,255,255,0.12);">✦</div></sc-if>
+                <div onPointerDown="{{ ccDown }}" onPointerMove="{{ ccMove }}" style="position:relative;aspect-ratio:4/3;overflow:hidden;background:#111;cursor:{{ ccCursor }};touch-action:none;user-select:none;">
+                  <div style="position:absolute;inset:0;pointer-events:none;{{ lfCardCoverBg }}"></div>
+                  <sc-if value="{{ lfCardNoCover }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:3rem;color:rgba(255,255,255,0.12);pointer-events:none;">✦</div></sc-if>
+                  <sc-if value="{{ ccHasImg }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{ ccDotX }};top:{{ ccDotY }};width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #ffd700;box-shadow:0 0 0 2px rgba(0,0,0,0.55),0 0 12px rgba(255,215,0,0.5);pointer-events:none;"></div></sc-if>
                 </div>
                 <div style="padding:12px 14px 14px;">
                   <p style="font-size:0.6rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,215,0,0.8);margin:0;">{{ lfCardCat }}</p>
@@ -2156,14 +2160,36 @@ input,textarea,select{font-size:16px}
                   <p style="font-size:0.76rem;color:rgba(255,255,255,0.66);line-height:1.5;margin:0;">{{ lfCardEx }}</p>
                 </div>
               </div>
-            </div>
+              <sc-if value="{{ ccHasImg }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+                  <label for="cc-zoom" style="margin:0;font-size:0.74rem;color:rgba(255,255,255,0.6);text-transform:none;letter-spacing:0;">Масштаб</label>
+                  <input id="cc-zoom" type="range" min="100" max="300" step="5" value="{{ ccZoom }}" onInput="{{ ccSetZoom }}" onChange="{{ ccSetZoom }}" style="flex:1;accent-color:#ffd700;padding:0;" />
+                  <span style="font-size:0.74rem;color:#ffd700;min-width:40px;text-align:right;">{{ ccZoomLabel }}</span>
+                </div>
+                <p style="font-size:0.68rem;color:rgba(255,255,255,0.5);margin:6px 0 0;line-height:1.5;">{{ ccLabel }}<sc-if value="{{ ccCustom }}" hint-placeholder-val="{{ false }}"> <button type="button" onClick="{{ ccResetFrame }}" style="background:none;border:none;padding:0;font-size:0.68rem;color:#ffd76b;cursor:pointer;">Скинути кадр</button></sc-if></p>
+              </sc-if>
+              <div style="margin-top:14px;">
+                <p style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin:0 0 6px;">Картинка картки</p>
+                <div class="lf-seg" role="group" aria-label="Картинка картки">
+                  <button type="button" data-on="{{ ccSame }}" onClick="{{ ccUseSame }}">Як у шапці</button>
+                  <button type="button" data-on="{{ ccOwn }}" onClick="{{ ccPick }}">Своя…</button>
+                </div>
+                <input type="file" accept="image/*" onChange="{{ ccUpload }}" data-cardpick="1" style="display:none;" />
+                <sc-if value="{{ ccOwn }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <input value="{{ formCardCover }}" onChange="{{ handleInput }}" data-field="card_cover" aria-label="Адреса картинки картки" placeholder="адреса картинки…" style="font-size:0.76rem;padding:6px 9px;" />
+                    <button type="button" onClick="{{ ccPick }}" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.75);border-radius:6px;padding:6px 12px;font-size:0.76rem;cursor:pointer;white-space:nowrap;">Інша</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ ccBusy }}" hint-placeholder-val="{{ false }}"><p style="font-size:0.7rem;color:#ffd76b;margin:6px 0 0;">Завантажую…</p></sc-if>
+              </div>
           </div>
         </sc-if>
 
         <!-- ═══ Обкладинка ═══ -->
         <sc-if value="{{ lfTabCover }}" hint-placeholder-val="{{ false }}">
         <div style="margin-bottom:14px;">
-          <label>Обкладинка (необов'язково)</label>
+          <label>Обкладинка шапки (необов'язково)</label>
           <input type="file" accept="image/*" onChange="{{ handleCoverUpload }}" data-coverpick="1" style="display:none;" />
           <div class="drop-zone" data-over="{{ coverDropOver }}" onDragOver="{{ onCoverDragOver }}" onDragLeave="{{ onCoverDragLeave }}" onDrop="{{ onCoverDrop }}" onClick="{{ triggerCoverPick }}" style="padding:14px;min-height:80px;display:flex;align-items:center;justify-content:center;">
             <sc-if value="{{ currentCover }}" hint-placeholder-val="{{ false }}">
@@ -2183,13 +2209,13 @@ input,textarea,select{font-size:16px}
             </sc-if>
           </div>
           <input value="{{ formCover }}" onChange="{{ handleInput }}" data-field="cover" placeholder="або встав URL напряму…" style="margin-top:7px;font-size:0.8rem;padding:7px 10px;" />
-          <p style="font-size:0.68rem;color:rgba(255,255,255,0.2);margin-top:4px;">Зображення для картки у Довіднику. Без нього картка отримає тематичний градієнт за категорією.</p>
+          <p style="font-size:0.68rem;color:rgba(255,255,255,0.45);margin-top:4px;">Обкладинка шапки статті. Картка в Довіднику типово бере її ж — або свою, у вкладці «Картка».</p>
         </div>
         <!-- Кадр обкладинки: точка фокусу, масштаб, висота шапки -->
         <sc-if value="{{ cfShow }}" hint-placeholder-val="{{ false }}">
           <div style="margin:-4px 0 16px;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:9px;">
             <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px;">
-              <label style="flex:1;margin:0;">Кадр обкладинки <span style="color:rgba(255,255,255,0.42);font-weight:400;">(шапка статті й картка)</span></label>
+              <label style="flex:1;margin:0;">Кадр шапки <span style="color:rgba(255,255,255,0.42);font-weight:400;">(верх сторінки статті)</span></label>
               <sc-if value="{{ cfCustom }}" hint-placeholder-val="{{ false }}">
                 <button type="button" onClick="{{ cfReset }}" style="background:none;border:none;padding:0;font-size:0.72rem;color:rgba(255,215,0,0.8);cursor:pointer;">Скинути</button>
               </sc-if>
@@ -2211,12 +2237,7 @@ input,textarea,select{font-size:16px}
                 <button type="button" data-h="{{ o.v }}" data-active="{{ o.active }}" onClick="{{ cfSetHeight }}" class="cf-h" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.14);border-radius:999px;padding:4px 12px;font-size:0.72rem;color:rgba(255,255,255,0.72);cursor:pointer;">{{ o.label }}</button>
               </sc-for>
             </div>
-            <div style="display:flex;align-items:flex-start;gap:12px;margin-top:12px;">
-              <div style="position:relative;width:132px;aspect-ratio:16/10;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);flex-shrink:0;background:#111;">
-                <div style="position:absolute;inset:0;{{ cfCardBg }}"></div>
-              </div>
-              <p style="font-size:0.7rem;color:rgba(255,255,255,0.5);line-height:1.55;margin:0;">Клікни або тягни по шапці — точка лишається в кадрі, масштаб збільшує навколо неї. Ліворуч — як виглядатиме картка в Довіднику (там лише точка, без масштабу). На вузьких екранах шапка нижча. {{ cfLabel }}</p>
-            </div>
+            <p style="font-size:0.7rem;color:rgba(255,255,255,0.55);line-height:1.55;margin:12px 0 0;">Клікни або тягни по шапці — точка лишається в кадрі, масштаб збільшує навколо неї. На вузьких екранах шапка нижча. Картку в сітці Довідника налаштовуєш окремо — вкладка «Картка». {{ cfLabel }}</p>
           </div>
         </sc-if>
         </sc-if>
@@ -4571,8 +4592,9 @@ function parseReading(raw) {
 // X/Y — точка фокусу у відсотках (0–100), зум — у відсотках (100–300),
 // висота — шапки статті в пікселях (180–560). Порожньо — як було: центр, 100%, 280.
 function loreCoverFocus(v) {
-  const n = String(v == null ? '' : v).trim().split(/\s+/).map(Number);
-  const ok = (i) => n.length > i && isFinite(n[i]) && String(v).trim() !== '';
+  const raw = String(v == null ? '' : v).trim();
+  const n = raw ? raw.split(/\s+/).map(Number) : [];
+  const ok = (i) => n.length > i && isFinite(n[i]);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   return {
     x: ok(0) ? clamp(Math.round(n[0]), 0, 100) : 50,
@@ -4583,6 +4605,22 @@ function loreCoverFocus(v) {
   };
 }
 function loreCoverFocusStr(f) { return f.x + ' ' + f.y + ' ' + f.z + ' ' + f.h; }
+// Картка статті довідника може мати свою картинку (lore.card_cover) і свій кадр
+// (lore.card_focus: "X Y [зум]"). Порожньо — картка бере обкладинку шапки
+// й точку фокусу з cover_focus, як раніше.
+function loreCardLook(it) {
+  it = it || {};
+  const own = String(it.card_cover || '').trim();
+  const img = own || String(it.cover || '').trim();
+  const n = String(it.card_focus || '').trim().split(/\s+/).map(Number);
+  const set = String(it.card_focus || '').trim() !== '' && n.length >= 2 && isFinite(n[0]) && isFinite(n[1]);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const head = loreCoverFocus(it.cover_focus);
+  const x = set ? clamp(Math.round(n[0]), 0, 100) : (own ? 50 : head.x);
+  const y = set ? clamp(Math.round(n[1]), 0, 100) : (own ? 50 : head.y);
+  const z = set && n.length > 2 && isFinite(n[2]) ? clamp(Math.round(n[2]), 100, 300) : 100;
+  return { img, own: !!own, x, y, z, custom: set };
+}
 // Текст статті без розмітки — для уривка картки й лічильника слів.
 function lorePlain(t, dropHeads) {
   let s = String(t || '');
@@ -4606,7 +4644,7 @@ function loreExcerptFrom(t) {
 }
 
 const SECTION_FIELDS = {
-  lore:       ['title', 'category', 'excerpt', 'cover', 'cover_focus', 'content', 'sort_order'],
+  lore:       ['title', 'category', 'excerpt', 'cover', 'cover_focus', 'card_cover', 'card_focus', 'content', 'sort_order'],
   stories:    ['title', 'author_name', 'author_telegram', 'description', 'chapters', 'telegraph_url', 'content', 'tags', 'sort_order', 'status_label', 'status_color', 'cover_color', 'cover_ornament', 'cover_icon', 'author_label'],
   chronicles: ['title', 'subtitle', 'character_id', 'cover', 'period', 'gm', 'status', 'summary', 'content', 'tags', 'sort_order', 'arc', 'is_hidden'],
   characters: ['name', 'alias', 'role', 'image', 'telegraph_url', 'age', 'height', 'weight', 'build', 'bio', 'content', 'card_caption', 'character_type', 'is_active', 'is_draft', 'is_dead', 'died_at', 'deity', 'tags', 'connections', 'open_effect', 'hero_focus', 'sort_order'],
@@ -10587,7 +10625,7 @@ class Component extends DCLogic {
       allowed.forEach(k => {
         const v = s.form[k];
         // connections може бути порожнім рядком (всі знайомства знято) — надсилаємо завжди
-        const alwaysSend = k === 'connections' || k === 'build' || k === 'status_label' || k === 'status_color' || k === 'cover_color' || k === 'cover_ornament' || k === 'cover_icon' || (k === 'hero_focus' && v === '' && s.form._hfTouched) || (k === 'cover_focus' && v === '' && s.form._cfTouched) || ((k === 'died_at' || k === 'is_dead') && s.form._deadTouched);
+        const alwaysSend = k === 'connections' || k === 'build' || k === 'status_label' || k === 'status_color' || k === 'cover_color' || k === 'cover_ornament' || k === 'cover_icon' || (k === 'hero_focus' && v === '' && s.form._hfTouched) || (k === 'cover_focus' && v === '' && s.form._cfTouched) || ((k === 'card_cover' || k === 'card_focus') && v === '' && s.form._ccTouched) || ((k === 'died_at' || k === 'is_dead') && s.form._deadTouched);
         if (alwaysSend ? (v !== undefined) : (v !== '' && v !== undefined && v !== null)) body[k] = v === null ? '' : v;
       });
       // Дата смерті: порожнє = NULL (дата не приймає «»). Графи йдуть лише після
@@ -11788,10 +11826,10 @@ class Component extends DCLogic {
         const rows = loreList.filter(pass).map(it => {
           const w = warnOf(it);
           const words = loreWords(it.content);
-          const f = loreCoverFocus(it.cover_focus);
+          const f = loreCardLook(it);
           return { ...it,
             isOpen: !!(edLore && edLore.index === it._index),
-            thumbBg: it.cover ? 'background-image:url(' + JSON.stringify(String(it.cover)) + ');background-position:' + f.x + '% ' + f.y + '%;' : 'background-image:linear-gradient(135deg,#3a3220,#1c1a14);',
+            thumbBg: f.img ? 'background-image:url(' + JSON.stringify(f.img) + ');background-position:' + f.x + '% ' + f.y + '%;' : 'background-image:linear-gradient(135deg,#3a3220,#1c1a14);',
             sub: [String(it.category || '').trim() || 'Без категорії', words ? words.toLocaleString('uk-UA') + ' сл.' : 'без тексту', it.in_lore === false ? 'лише Атлас' : ''].filter(Boolean).join(' · '),
             isFeat: !!featId && String(it.id) === featId,
             onMap: onMapIds.has(String(it.id)),
@@ -11912,10 +11950,55 @@ class Component extends DCLogic {
           },
           lfIsFeat: isFeat,
           lfFeatLabel: isFeat ? '★ Обрана — прибрати' : '☆ Зробити «Обраною»',
-          lfCardCoverBg: form.cover
-            ? 'background-image:url(' + JSON.stringify(String(form.cover)) + ');background-size:cover;background-position:' + cf.x + '% ' + cf.y + '%;'
-            : 'background:linear-gradient(135deg,#3a3220,#1c1a14);',
-          lfCardNoCover: !form.cover,
+          ...(() => {
+            const k = loreCardLook(form);
+            const put = (patch) => this.setState(st => {
+              const c = loreCardLook(st.form);
+              const nx = { x: c.x, y: c.y, z: c.z, ...patch };
+              return { form: { ...st.form, card_focus: nx.x + ' ' + nx.y + ' ' + nx.z } };
+            });
+            const pick = (e) => {
+              if (!k.img) return;
+              const r = e.currentTarget.getBoundingClientRect();
+              put({ x: Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100),
+                    y: Math.round(Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * 100) });
+            };
+            return {
+              lfCardCoverBg: k.img
+                ? 'background-image:url(' + JSON.stringify(k.img) + ');background-size:cover;background-repeat:no-repeat;background-position:' + k.x + '% ' + k.y + '%;'
+                  + 'transform:scale(' + (k.z / 100) + ');transform-origin:' + k.x + '% ' + k.y + '%;'
+                : 'background:linear-gradient(135deg,#3a3220,#1c1a14);',
+              lfCardNoCover: !k.img,
+              ccHasImg: !!k.img, ccCursor: k.img ? 'crosshair' : 'default',
+              ccDotX: k.x + '%', ccDotY: k.y + '%',
+              ccZoom: String(k.z), ccZoomLabel: k.z + '%',
+              ccCustom: k.custom,
+              ccLabel: k.custom ? ('Свій кадр картки: ' + k.x + '% · ' + k.y + '%, ' + k.z + '%.') : (k.own ? 'Своя картинка, кадр по центру.' : 'Кадр узято з шапки — потягни, щоб задати окремий.'),
+              ccDown: (e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} pick(e); },
+              ccMove: (e) => { if (e.buttons & 1) pick(e); },
+              ccSetZoom: (e) => put({ z: +e.currentTarget.value }),
+              ccResetFrame: () => this.setState(st => ({ form: { ...st.form, card_focus: '', _ccTouched: true } })),
+              ccSame: !k.own, ccOwn: k.own,
+              ccUseSame: () => this.setState(st => ({ form: { ...st.form, card_cover: '', card_focus: '', _ccTouched: true } })),
+              ccPick: () => { const el = document.querySelector('[data-cardpick]'); if (el) { el.value = ''; el.click(); } },
+              ccBusy: !!s.ccBusy,
+              ccUpload: async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                this.setState({ ccBusy: true });
+                try {
+                  const url = await this._uploadImage(file, 'character-images');
+                  // Нова картинка — старий кадр картки до неї не пасує.
+                  this.setState(st => ({ ccBusy: false, form: { ...st.form, card_cover: url, card_focus: '', _ccTouched: true } }));
+                  this._toast('✓ Картинку картки завантажено — натисни «Зберегти»');
+                } catch (err) {
+                  this.setState({ ccBusy: false });
+                  this._toast('✗ Не вдалося завантажити картинку');
+                }
+              },
+              formCardCover: form.card_cover || '',
+            };
+          })(),
           lfCardCat: curCat || 'Без категорії',
           lfCardEx: ex.trim() || (lorePlain(form.content, true).slice(0, 180) + (lorePlain(form.content, true).length > 180 ? '…' : '')) || '…',
         };

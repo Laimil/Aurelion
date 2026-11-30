@@ -210,11 +210,11 @@ a:hover{color:#a8c4f7;}
 /* ── Путівник (lore) картки ── */
 .lore-card{transition:transform 0.28s ease,box-shadow 0.28s ease,background 0.28s ease}
 .lore-card:hover{transform:translateY(-5px)!important;box-shadow:0 14px 36px rgba(0,0,0,0.6)!important}
-.lore-cover{transition:transform 0.55s cubic-bezier(.22,.68,0,1)}
-.lore-card:hover .lore-cover{transform:scale(1.06)}
+.lore-cover{transition:transform 0.55s cubic-bezier(.22,.68,0,1);transform:scale(var(--z,1))}
+.lore-card:hover .lore-cover{transform:scale(calc(var(--z,1) * 1.06))}
 .lore-feature{transition:transform 0.28s ease,box-shadow 0.28s ease}
 .lore-feature:hover{box-shadow:0 18px 46px rgba(0,0,0,0.62)!important}
-.lore-feature:hover .lore-cover{transform:scale(1.04)}
+.lore-feature:hover .lore-cover{transform:scale(calc(var(--z,1) * 1.04))}
 .chron-reader-grid{display:grid;grid-template-columns:228px 1fr;gap:46px;align-items:start;max-width:1060px;margin:0 auto;}
 .chron-reader-grid > div:first-child{align-self:stretch;}
 .chron-toc-sticky{position:sticky;top:84px;max-height:calc(100vh - 108px);overflow-y:auto;}
@@ -4024,8 +4024,9 @@ const HEAVY_TABLES = ['characters', 'lore', 'stories', 'chronicles'];
 // X/Y — точка фокусу у відсотках (0–100), зум — у відсотках (100–300),
 // висота — шапки статті в пікселях (180–560). Порожньо — як було: центр, 100%, 280.
 function loreCoverFocus(v) {
-  const n = String(v == null ? '' : v).trim().split(/\s+/).map(Number);
-  const ok = (i) => n.length > i && isFinite(n[i]) && String(v).trim() !== '';
+  const raw = String(v == null ? '' : v).trim();
+  const n = raw ? raw.split(/\s+/).map(Number) : [];
+  const ok = (i) => n.length > i && isFinite(n[i]);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   return {
     x: ok(0) ? clamp(Math.round(n[0]), 0, 100) : 50,
@@ -4036,6 +4037,22 @@ function loreCoverFocus(v) {
   };
 }
 function loreCoverFocusStr(f) { return f.x + ' ' + f.y + ' ' + f.z + ' ' + f.h; }
+// Картка статті довідника може мати свою картинку (lore.card_cover) і свій кадр
+// (lore.card_focus: "X Y [зум]"). Порожньо — картка бере обкладинку шапки
+// й точку фокусу з cover_focus, як раніше.
+function loreCardLook(it) {
+  it = it || {};
+  const own = String(it.card_cover || '').trim();
+  const img = own || String(it.cover || '').trim();
+  const n = String(it.card_focus || '').trim().split(/\s+/).map(Number);
+  const set = String(it.card_focus || '').trim() !== '' && n.length >= 2 && isFinite(n[0]) && isFinite(n[1]);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const head = loreCoverFocus(it.cover_focus);
+  const x = set ? clamp(Math.round(n[0]), 0, 100) : (own ? 50 : head.x);
+  const y = set ? clamp(Math.round(n[1]), 0, 100) : (own ? 50 : head.y);
+  const z = set && n.length > 2 && isFinite(n[2]) ? clamp(Math.round(n[2]), 100, 300) : 100;
+  return { img, own: !!own, x, y, z, custom: set };
+}
 
 
 // ── Мʼякий збіг слів ───────────────────────────────────────
@@ -4787,7 +4804,7 @@ class Component extends DCLogic {
     push((data.lore || []).filter(it => it && it.title).map(it => ({
       kind: 'Довідник', accent: '#ffd76b', orn: '❖', title: it.title,
       sub: flat(it.excerpt || it.content, 74) || (it.category || ''),
-      img: it.cover || '', href: '#lore/' + encodeURIComponent(it.id),
+      img: it.card_cover || it.cover || '', href: '#lore/' + encodeURIComponent(it.id),
     })));
     push((data.stories || []).filter(it => it && it.title).map(it => ({
       kind: 'Сюжет', accent: (it.cover_color || '').trim() || '#6495ed',
@@ -5082,7 +5099,7 @@ class Component extends DCLogic {
     });
     (data.lore || []).forEach(it => add({
       kind: 'Довідник', accent: '#ffd76b', title: it.title || '', sub: it.category || '',
-      img: it.cover || '', href: '#lore/' + encodeURIComponent(it.id), when: it.created_at,
+      img: it.card_cover || it.cover || '', href: '#lore/' + encodeURIComponent(it.id), when: it.created_at,
     }));
     (data.stories || []).forEach(it => add({
       kind: 'Історія', accent: '#7aa8f5', title: it.title || '',
@@ -6785,7 +6802,8 @@ class Component extends DCLogic {
     try {
       res = await Promise.all([
         // in_lore/facts — з supabase_atlas_migration.sql; без неї звичайний список.
-        this._get(`lore?select=${LIST_SELECT.lore},in_lore,facts,cover_focus&order=sort_order.asc,created_at.asc`)
+        this._get(`lore?select=${LIST_SELECT.lore},in_lore,facts,cover_focus,card_cover,card_focus&order=sort_order.asc,created_at.asc`)
+          .catch((e) => { console.warn('довідник: без граф card_cover/card_focus —', e && e.message); return this._get(`lore?select=${LIST_SELECT.lore},in_lore,facts,cover_focus&order=sort_order.asc,created_at.asc`); })
           .catch((e) => { console.warn('довідник: без графи cover_focus —', e && e.message); return this._get(`lore?select=${LIST_SELECT.lore},in_lore,facts&order=sort_order.asc,created_at.asc`); })
           .catch((e) => { console.warn('довідник: без граф in_lore/facts —', e && e.message); return this._get(`lore?select=${LIST_SELECT.lore}&order=sort_order.asc,created_at.asc`); }),
         this._get(`stories?select=${LIST_SELECT.stories}&order=sort_order.asc,created_at.asc`),
@@ -10409,7 +10427,8 @@ class Component extends DCLogic {
         const hsh = (str) => { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; };
         const enrich = (it) => {
           const p = PAL[hsh(it.category || it.title || 'x') % PAL.length];
-          const hc = !!it.cover;
+          const look = loreCardLook(it);
+          const hc = !!look.img;
           return {
             ...it,
             excerpt: it.excerpt || (it.content ? stripMarkdown(it.content).slice(0, 180) + '…' : ''),
@@ -10417,7 +10436,8 @@ class Component extends DCLogic {
             accent: p.accent,
             hasCover: hc, noCover: !hc,
             coverStyle: hc
-              ? ((f) => 'background-image:url(' + JSON.stringify(it.cover) + ');background-size:cover;background-position:' + f.x + '% ' + f.y + '%;')(loreCoverFocus(it.cover_focus))
+              ? ('background-image:url(' + JSON.stringify(look.img) + ');background-size:cover;background-position:' + look.x + '% ' + look.y + '%;'
+                 + (look.z > 100 ? '--z:' + (look.z / 100) + ';transform-origin:' + look.x + '% ' + look.y + '%;' : ''))
               : ('background:' + p.grad + ';'),
           };
         };
