@@ -115,6 +115,55 @@ input,textarea,select{font-size:16px}
 .sort-chip{padding:8px 14px;font-size:0.8rem}
 }
 .cf-h[data-active="true"]{background:rgba(255,215,0,0.14)!important;border-color:rgba(255,215,0,0.5)!important;color:#ffd700!important;}
+
+/* ── Довідник: список і тека ── */
+.lore-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lore-tools{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.lore-chip{font-size:0.7rem;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:none;color:rgba(255,255,255,0.72);cursor:pointer}
+.lore-chip[data-on="true"]{border-color:rgba(255,215,0,0.6);color:#ffd700;background:rgba(255,215,0,0.08)}
+.lore-chip[data-warn="true"]{border-color:rgba(229,154,163,0.45);color:#e59aa3}
+.lore-chip[data-warn="true"][data-on="true"]{background:rgba(229,154,163,0.12)}
+.lore-row[data-active="true"]{background:rgba(255,215,0,0.09)!important;box-shadow:inset 3px 0 0 #ffd700}
+.lore-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:none;padding:2px;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.lore-open:focus-visible{outline:2px solid #ffd700;outline-offset:2px;border-radius:6px}
+.lore-thumb{width:42px;height:42px;border-radius:6px;flex-shrink:0;background-color:#222;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,0.08);display:block}
+.lore-badge{font-size:0.66rem;padding:2px 6px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.72);line-height:1.3}
+.lore-badge[data-k="star"]{border-color:rgba(255,215,0,0.55);color:#ffd700}
+.lore-badge[data-k="map"]{border-color:rgba(110,192,176,0.5);color:#6ec0b0}
+.lore-badge[data-k="warn"]{border-color:rgba(229,154,163,0.5);color:#e59aa3}
+.lf-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-22px -22px 0;padding:14px 22px;position:sticky;top:0;z-index:21;background:rgba(28,28,28,0.97);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);border-radius:10px 10px 0 0}
+.lf-tabs{display:flex;gap:2px;margin:0 -22px 18px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,0.1);overflow-x:auto;scrollbar-width:none}
+.lf-tabs::-webkit-scrollbar{display:none}
+.lf-tab{font-size:0.78rem;padding:11px 12px;border:none;background:none;color:rgba(255,255,255,0.62);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.lf-tab:hover{color:#fff}
+.lf-tab[data-on="true"]{color:#ffd76b;border-bottom-color:#ffd76b}
+.lf-n{font-size:0.62rem;background:rgba(255,255,255,0.1);border-radius:999px;padding:1px 6px;color:rgba(255,255,255,0.8)}
+.lf-w{font-size:0.62rem;background:rgba(229,154,163,0.18);border-radius:999px;padding:1px 6px;color:#e59aa3}
+.lf-editor{display:block}
+.lf-ta{min-height:300px;height:62vh;font-family:ui-monospace,Consolas,'Courier New',monospace;font-size:0.84rem;line-height:1.62;resize:vertical}
+.lf-pv{height:62vh;min-height:300px;overflow-y:auto;border:1px solid rgba(255,255,255,0.1);border-radius:8px;background:rgba(0,0,0,0.18)}
+.lf-pv .lore-preview-box{border:none!important;margin:0!important;min-height:0!important;max-height:none!important}
+.lf-editor[data-view="split"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.lf-wiki{position:absolute;right:0;top:100%;margin-top:6px;width:min(340px,86vw);z-index:30;background:#222;border:1px solid rgba(255,255,255,0.18);border-radius:9px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,0.55)}
+.lf-wiki-hit{display:flex;align-items:center;gap:8px;width:100%;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;color:#fff;font-size:0.78rem;text-align:left;cursor:pointer}
+.lf-wiki-hit:hover,.lf-wiki-hit:focus-visible{background:rgba(255,215,0,0.08);border-color:rgba(255,215,0,0.3)}
+.lf-wiki-k{font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,215,0,0.75);flex-shrink:0;min-width:62px}
+.lf-fold{display:flex;align-items:center;gap:8px;width:100%;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:10px 14px;color:#ffd700;font-family:'Cinzel',serif;font-size:0.8rem;letter-spacing:0.05em;cursor:pointer;margin-bottom:12px;text-align:left}
+.lf-card-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+.lf-cardpv{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);background:#1d1c19}
+.lf-feat{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.8);border-radius:999px;padding:7px 14px;font-size:0.78rem;cursor:pointer}
+.lf-feat[data-on="true"]{background:rgba(255,215,0,0.14);border-color:rgba(255,215,0,0.55);color:#ffd700}
+[data-focus="true"] > :not([data-edit-form]){display:none!important}
+[data-focus="true"]{max-width:1500px!important;display:block!important}
+@media (max-width:899px){
+.lf-desk{display:none!important}
+.lf-editor[data-view="split"]{display:block}
+.lf-editor[data-view="split"] .lf-pv{display:none}
+.lf-card-grid{grid-template-columns:minmax(0,1fr)}
+.lf-head{margin:-16px -16px 0;padding:12px 16px}
+.lf-tabs{margin:0 -16px 16px;padding:0 10px}
+.lf-ta,.lf-pv{height:55vh}
+}
 </style>
 </helmet>
 
@@ -1907,78 +1956,212 @@ input,textarea,select{font-size:16px}
 
 <!-- LORE TAB -->
 <sc-if value="{{ showLore }}" hint-placeholder-val="{{ false }}">
-  <div data-split="{{ splitOn }}" data-editing="{{ editOn }}" style="max-width:860px;margin:0 auto;padding:28px 24px 80px;">
+  <div data-split="{{ splitOn }}" data-editing="{{ editOn }}" data-focus="{{ loreFocusOn }}" style="max-width:860px;margin:0 auto;padding:28px 24px 80px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <h2 style="font-family:'Cinzel',serif;font-size:1.05rem;color:#ffd700;letter-spacing:0.07em;">📜 Лор-статті</h2>
+      <h2 style="font-family:'Cinzel',serif;font-size:1.05rem;color:#ffd700;letter-spacing:0.07em;">📜 Довідник · {{ loreTotal }}</h2>
       <button data-section="lore" onClick="{{ startAdd }}" style="background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.28);color:#ffd700;border-radius:6px;padding:7px 16px;font-size:0.8rem;" style-hover="background:rgba(255,215,0,0.18);">+ Нова стаття</button>
     </div>
-    <p style="font-size:0.72rem;color:rgba(255,255,255,0.32);margin-bottom:12px;line-height:1.5;">★ — познач картку як «Обране» (велика картка вгорі Довідника). Обрати можна лише одну; повторний клік прибирає.</p>
+    <!-- Пошук і фільтри -->
+    <div class="lore-tools">
+      <label for="lore-q" class="lore-sr">Пошук статей</label>
+      <input id="lore-q" type="search" value="{{ loreQ }}" onInput="{{ loreSetQ }}" onChange="{{ loreSetQ }}" placeholder="⌕ Пошук за назвою й текстом…" style="font-size:0.82rem;padding:8px 11px;" />
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <sc-for list="{{ loreChips }}" as="c" hint-placeholder-count="5">
+          <button type="button" class="lore-chip" data-k="{{ c.k }}" data-on="{{ c.on }}" data-warn="{{ c.warn }}" onClick="{{ loreSetCat }}">{{ c.label }}</button>
+        </sc-for>
+      </div>
+    </div>
     <div class="sort-chips">
-      <span style="font-size:0.67rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.22);">Сорт.:</span>
+      <span style="font-size:0.67rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);">Сорт.:</span>
       <button class="sort-chip" data-section="lore" data-sort="az" onClick="{{ quickSort }}">A → Я</button>
       <button class="sort-chip" data-section="lore" data-sort="za" onClick="{{ quickSort }}">Я → A</button>
+      <sc-if value="{{ loreDragOff }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.66rem;color:rgba(255,255,255,0.45);">Порядок перетягуванням — коли фільтр і пошук порожні.</span></sc-if>
     </div>
     <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:24px;">
-      <sc-for list="{{ loreList }}" as="item" hint-placeholder-count="3">
-        <div class="item-row {{ item.dragTargetClass }}"
-             draggable="{{ true }}"
+      <sc-for list="{{ loreRows }}" as="item" hint-placeholder-count="3">
+        <div class="item-row lore-row {{ item.dragTargetClass }}"
+             draggable="{{ loreDragOn }}"
              data-section="lore"
              data-index="{{ item._index }}"
+             data-active="{{ item.isOpen }}"
              onDragStart="{{ handleDragStart }}"
              onDragOver="{{ handleDragOver }}"
              onDrop="{{ handleDrop }}"
              onDragEnd="{{ handleDragEnd }}"
-             style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:7px;background:rgba(255,255,255,0.03);transition:all 0.15s;cursor:default;">
-          <span class="drag-handle" title="Перетягни для зміни порядку">⋮⋮</span>
-          <div style="flex:1;min-width:0;">
-            <p style="font-size:0.88rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.title }}</p>
-            <p style="font-size:0.74rem;color:rgba(255,255,255,0.35);margin-top:2px;">{{ item.category }}</p>
-          </div>
-          <div style="display:flex;gap:6px;flex-shrink:0;">
-            <button data-id="{{ item.id }}" onClick="{{ setLoreFeatured }}" title="{{ item.featTitle }}" style="border-radius:5px;padding:4px 10px;font-size:0.82rem;line-height:1;cursor:pointer;{{ item.featStyle }}" style-hover="filter:brightness(1.2);">★</button>
-            <button data-section="lore" data-index="{{ item._index }}" onClick="{{ startEdit }}" style="background:rgba(100,149,237,0.1);border:1px solid rgba(100,149,237,0.22);color:#6495ed;border-radius:5px;padding:4px 12px;font-size:0.76rem;" style-hover="background:rgba(100,149,237,0.2);">Ред.</button>
-            <button data-section="lore" data-index="{{ item._index }}" onClick="{{ deleteItem }}" style="background:rgba(255,77,77,0.08);border:1px solid rgba(255,77,77,0.2);color:rgba(255,77,77,0.7);border-radius:5px;padding:4px 12px;font-size:0.76rem;" style-hover="background:rgba(255,77,77,0.18);">Вид.</button>
-          </div>
+             style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,0.03);transition:all 0.15s;">
+          <sc-if value="{{ loreDragOn }}" hint-placeholder-val="{{ true }}"><span class="drag-handle" title="Перетягни для зміни порядку">⋮⋮</span></sc-if>
+          <button type="button" class="lore-open" data-index="{{ item._index }}" onClick="{{ loreOpenRow }}" title="Відкрити статтю">
+            <span class="lore-thumb" style="{{ item.thumbBg }}"></span>
+            <span style="flex:1;min-width:0;display:block;">
+              <span style="display:block;font-size:0.86rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.title }}</span>
+              <span style="display:block;font-size:0.7rem;color:rgba(255,255,255,0.55);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.sub }}</span>
+            </span>
+            <span style="display:flex;gap:4px;flex-shrink:0;">
+              <sc-if value="{{ item.isFeat }}" hint-placeholder-val="{{ false }}"><span class="lore-badge" data-k="star" title="«Обране» — велика картка вгорі Довідника">★</span></sc-if>
+              <sc-if value="{{ item.onMap }}" hint-placeholder-val="{{ false }}"><span class="lore-badge" data-k="map" title="Має точку в Атласі">◎</span></sc-if>
+              <sc-if value="{{ item.warn }}" hint-placeholder-val="{{ false }}"><span class="lore-badge" data-k="warn" title="{{ item.warnTitle }}">⚠</span></sc-if>
+            </span>
+          </button>
         </div>
       </sc-for>
+      <sc-if value="{{ loreNoRows }}" hint-placeholder-val="{{ false }}"><p style="font-size:0.78rem;color:rgba(255,255,255,0.5);padding:14px 4px;">Нічого не знайшлося.</p></sc-if>
     </div>
     <sc-if value="{{ showLoreForm }}" hint-placeholder-val="{{ false }}">
       <div data-edit-form style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:22px;">
-        <p style="font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,215,0,0.7);margin-bottom:18px;">{{ editLabel }}</p>
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;">
-          <div><label>Заголовок</label><input value="{{ formTitle }}" onChange="{{ handleInput }}" data-field="title" /></div>
-          <div><label>Категорія</label><input value="{{ formCategory }}" onChange="{{ handleInput }}" data-field="category" /></div>
-        </div>
-        <div style="margin-bottom:14px;"><label>Уривок (для картки)</label><input value="{{ formExcerpt }}" onChange="{{ handleInput }}" data-field="excerpt" /></div>
-        <!-- Атлас: точка на мапі, факти, видимість у Довіднику -->
-        <div style="margin-bottom:16px;padding:14px 16px;border-radius:10px;border:1px solid rgba(255,215,107,0.22);background:rgba(255,215,107,0.03);display:flex;flex-direction:column;gap:11px;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:#ffd76b;">◎ Атлас</span>
-            <span style="flex:1;min-width:180px;font-size:0.82rem;color:rgba(255,255,255,0.7);">{{ lfMapText }}</span>
-            <sc-if value="{{ lfHasLoc }}" hint-placeholder-val="{{ false }}"><button onClick="{{ lfOpenLoc }}" style="background:rgba(255,215,107,0.1);border:1px solid rgba(255,215,107,0.35);color:#ffd76b;border-radius:999px;padding:5px 14px;font-size:0.76rem;cursor:pointer;">Точка в Атласі →</button></sc-if>
-            <sc-if value="{{ lfCanPlace }}" hint-placeholder-val="{{ false }}"><button onClick="{{ lfPlace }}" style="background:rgba(255,215,107,0.1);border:1px solid rgba(255,215,107,0.35);color:#ffd76b;border-radius:999px;padding:5px 14px;font-size:0.76rem;cursor:pointer;">＋ Поставити на мапу</button></sc-if>
+        <!-- Шапка теки: назва, стан, дії -->
+        <div class="lf-head">
+          <div style="flex:1;min-width:0;">
+            <p style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,215,0,0.75);margin:0 0 3px;">{{ editLabel }}</p>
+            <p style="font-family:'Cinzel',serif;font-size:1rem;color:#fff;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ lfHeadTitle }}</p>
           </div>
-          <sc-if value="{{ lfHasLoc }}" hint-placeholder-val="{{ false }}">
-            <div onClick="{{ lfToggleInLore }}" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-              <div style="width:36px;height:20px;border-radius:999px;position:relative;flex:none;background:{{ lfInLoreBg }};"><div style="position:absolute;top:2px;left:{{ lfInLoreKnob }};width:16px;height:16px;border-radius:50%;background:#fff;"></div></div>
-              <span style="font-size:0.8rem;color:rgba(255,255,255,0.75);">{{ lfInLoreText }}</span>
+          <sc-if value="{{ lfDirty }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.72rem;color:#ffd76b;white-space:nowrap;">● незбережено</span></sc-if>
+          <sc-if value="{{ lfHasId }}" hint-placeholder-val="{{ false }}"><a href="{{ lfSiteUrl }}" target="_blank" rel="noopener" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.75);border-radius:6px;padding:6px 12px;font-size:0.76rem;cursor:pointer;text-decoration:none;white-space:nowrap;">На сайті ↗</a></sc-if>
+          <button type="button" class="lf-desk" onClick="{{ loreToggleFocus }}" title="Сховати список — більше місця тексту" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.75);border-radius:6px;padding:6px 12px;font-size:0.76rem;cursor:pointer;text-decoration:none;white-space:nowrap;">{{ loreFocusLabel }}</button>
+          <sc-if value="{{ lfHasId }}" hint-placeholder-val="{{ false }}"><button type="button" data-section="lore" data-index="{{ lfIndex }}" onClick="{{ deleteItem }}" style="background:rgba(255,77,77,0.08);border:1px solid rgba(255,77,77,0.3);color:#ff9a9a;border-radius:6px;padding:6px 12px;font-size:0.76rem;cursor:pointer;">Видалити</button></sc-if>
+        </div>
+        <!-- Вкладки теки -->
+        <div class="lf-tabs" role="tablist">
+          <button type="button" role="tab" class="lf-tab" data-k="text" data-on="{{ lfTabText }}" aria-selected="{{ lfTabText }}" onClick="{{ loreSetTab }}">Текст <span class="lf-n">{{ lfWords }}</span></button>
+          <button type="button" role="tab" class="lf-tab" data-k="card" data-on="{{ lfTabCard }}" aria-selected="{{ lfTabCard }}" onClick="{{ loreSetTab }}">Картка<sc-if value="{{ lfCardWarn }}" hint-placeholder-val="{{ false }}"> <span class="lf-w" title="{{ lfCardWarnTitle }}">⚠</span></sc-if></button>
+          <button type="button" role="tab" class="lf-tab" data-k="cover" data-on="{{ lfTabCover }}" aria-selected="{{ lfTabCover }}" onClick="{{ loreSetTab }}">Обкладинка<sc-if value="{{ lfHasCover }}" hint-placeholder-val="{{ false }}"> <span class="lf-n">✓</span></sc-if></button>
+          <button type="button" role="tab" class="lf-tab" data-k="atlas" data-on="{{ lfTabAtlas }}" aria-selected="{{ lfTabAtlas }}" onClick="{{ loreSetTab }}">Атлас і факти<sc-if value="{{ lfOnMap }}" hint-placeholder-val="{{ false }}"> <span class="lf-n">◎</span></sc-if></button>
+          <button type="button" role="tab" class="lf-tab" data-k="gal" data-on="{{ lfTabGal }}" aria-selected="{{ lfTabGal }}" onClick="{{ loreSetTab }}">Галерея <span class="lf-n">{{ cgCount }}</span></button>
+          <button type="button" role="tab" class="lf-tab" data-k="links" data-on="{{ lfTabLinks }}" aria-selected="{{ lfTabLinks }}" onClick="{{ loreSetTab }}">Зв'язки <span class="lf-n">{{ lfLinksN }}</span></button>
+        </div>
+
+        <!-- ═══ Текст ═══ -->
+        <sc-if value="{{ lfTabText }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-bottom:14px;"><label for="lf-title">Заголовок</label><input id="lf-title" value="{{ formTitle }}" onChange="{{ handleInput }}" data-field="title" /></div>
+          <div style="margin-bottom:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <label style="margin-bottom:0;">Повний текст</label>
+              <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;position:relative;">
+                <button type="button" class="md-tb" onClick="{{ mdBold }}" title="**жирний**" style="font-weight:700;">Ж</button>
+                <button type="button" class="md-tb" onClick="{{ mdItalic }}" title="*курсив*"><em>К</em></button>
+                <div style="width:1px;height:14px;background:rgba(255,255,255,0.1);margin:0 2px;flex-shrink:0;align-self:center;"></div>
+                <button type="button" class="md-tb" onClick="{{ mdH2 }}" title="## Заголовок">H2</button>
+                <button type="button" class="md-tb" onClick="{{ mdH3 }}" title="### Підзаголовок">H3</button>
+                <div style="width:1px;height:14px;background:rgba(255,255,255,0.1);margin:0 2px;flex-shrink:0;align-self:center;"></div>
+                <button type="button" class="md-tb" onClick="{{ mdQuote }}" title="цитата">❝</button>
+                <button type="button" class="md-tb" onClick="{{ mdHr }}" title="розділювач">—</button>
+                <button type="button" class="md-tb" data-active="{{ lfWikiOpen }}" onClick="{{ lfWikiToggle }}" title="[[Назва матеріалу]] — знайти матеріал і вставити посилання">[[]]</button>
+                <button type="button" class="md-tb" onClick="{{ mdLink }}" title="[текст](адреса) — зовнішнє посилання">🔗</button>
+                <button type="button" class="md-tb" onClick="{{ mdImg }}" title="![Підпис](адреса) — картинка в тексті; |left = врізка ліворуч, текст обтікає">🖼</button>
+                <div style="width:1px;height:14px;background:rgba(255,255,255,0.1);margin:0 2px;flex-shrink:0;align-self:center;"></div>
+                <button type="button" class="md-tb" data-k="text" data-active="{{ lfViewText }}" onClick="{{ loreSetView }}" title="Лише розмітка">✎ Текст</button>
+                <button type="button" class="md-tb lf-desk" data-k="split" data-active="{{ lfViewSplit }}" onClick="{{ loreSetView }}" title="Розмітка й сторінка поруч">⇆ Поруч</button>
+                <button type="button" class="md-tb" data-k="preview" data-active="{{ lfViewPreview }}" onClick="{{ loreSetView }}" title="Як на сайті">👁 Перегляд</button>
+                <sc-if value="{{ lfWikiOpen }}" hint-placeholder-val="{{ false }}">
+                  <div class="lf-wiki">
+                    <label for="lf-wiki-q" class="lore-sr">Знайти матеріал</label>
+                    <input id="lf-wiki-q" value="{{ lfWikiQ }}" onInput="{{ lfWikiSetQ }}" onChange="{{ lfWikiSetQ }}" placeholder="Знайти статтю, персонажа, бога…" style="font-size:0.8rem;padding:7px 10px;" />
+                    <div style="display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:260px;overflow-y:auto;">
+                      <sc-for list="{{ lfWikiHits }}" as="w" hint-placeholder-count="0">
+                        <button type="button" class="lf-wiki-hit" data-name="{{ w.name }}" onClick="{{ lfWikiPick }}"><span class="lf-wiki-k">{{ w.kind }}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ w.name }}</span></button>
+                      </sc-for>
+                      <sc-if value="{{ lfWikiNone }}" hint-placeholder-val="{{ false }}"><p style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin:6px 2px;">Нічого. Можна вставити порожні [[ ]] і вписати самому:</p><button type="button" class="lf-wiki-hit" onClick="{{ mdWiki }}">[[ … ]]</button></sc-if>
+                    </div>
+                    <p style="font-size:0.66rem;color:rgba(255,255,255,0.45);margin:6px 2px 0;line-height:1.45;">Виділене в тексті слово стане підписом посилання: [[Назва|слово]].</p>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+            <div class="lf-editor" data-view="{{ lfView }}">
+              <sc-if value="{{ lfShowTa }}" hint-placeholder-val="{{ true }}">
+                <textarea value="{{ formContent }}" onChange="{{ handleInput }}" onScroll="{{ lfSyncScroll }}" onBlur="{{ lfRememberCaret }}" data-field="content" aria-label="Повний текст статті" class="lf-ta"></textarea>
+              </sc-if>
+              <sc-if value="{{ lfShowPv }}" hint-placeholder-val="{{ false }}">
+                <div class="lf-pv" data-lf-pv="1">{{ lorePreviewEl }}</div>
+              </sc-if>
+            </div>
+            <p style="font-size:0.67rem;color:rgba(255,255,255,0.42);margin-top:5px;line-height:1.55;">✦ Markdown: **жирний**, *курсив*, ## Заголовок, &gt; цитата, --- розділювач, [[Назва матеріалу]] → посилання в архів, [текст](адреса). Ctrl+S — зберегти.</p>
+          </div>
+          <!-- Імпорт: згорнутий, потрібен рідко -->
+          <button type="button" onClick="{{ lfDocxToggle }}" class="lf-fold" aria-expanded="{{ lfDocxShow }}">✦ Імпорт з .docx або .md <span style="color:rgba(255,255,255,0.5);">{{ lfDocxChevron }}</span></button>
+          <sc-if value="{{ lfDocxShow }}" hint-placeholder-val="{{ false }}">
+        <!-- Імпорт .docx -->
+        <div style="margin:20px 0 18px;padding:16px 18px;background:rgba(100,149,237,0.05);border:1px solid rgba(100,149,237,0.2);border-radius:9px;">
+          <h4 style="font-family:'Cinzel',serif;font-size:0.82rem;color:#9db8f5;letter-spacing:0.06em;margin-bottom:5px;">✦ Імпорт з .docx або .md</h4>
+          <p style="font-size:0.68rem;color:rgba(255,255,255,0.3);line-height:1.55;margin-bottom:14px;">{{ dxIntro }}</p>
+          <input type="file" accept=".docx,.md,.markdown,.txt" onChange="{{ dxPick }}" data-docxpick="1" style="display:none;" />
+          <div class="drop-zone" data-over="{{ dxOver }}" onDragOver="{{ dxDragOver }}" onDragLeave="{{ dxDragLeave }}" onDrop="{{ dxDrop }}" onClick="{{ dxOpen }}" style="padding:14px;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;">
+            <p style="font-size:0.8rem;color:rgba(255,255,255,0.38);">{{ dxDropLabel }}</p>
+          </div>
+          <sc-if value="{{ dxHasMsg }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size:0.75rem;line-height:1.5;color:{{ dxMsgColor }};margin-top:10px;">{{ dxMsg }}</p>
+          </sc-if>
+          <sc-if value="{{ dxHasRes }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:14px;">
+              <p style="font-size:0.72rem;color:rgba(255,215,0,0.75);margin-bottom:8px;">{{ dxSummary }}</p>
+              <div class="lore-md" style="max-height:280px;overflow:auto;padding:14px 16px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:0.86rem;">{{ dxPreviewEl }}</div>
+              <sc-if value="{{ dxHasImages }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                  <span style="font-size:0.7rem;color:rgba(255,255,255,0.35);">Картинки з файлу:</span>
+                  <button type="button" onClick="{{ dxSideWide }}" data-active="{{ dxSideIsWide }}" style="background:{{ dxWideBg }};border:1px solid {{ dxWideBd }};color:{{ dxWideCol }};border-radius:999px;padding:4px 12px;font-size:0.72rem;cursor:pointer;">на всю ширину</button>
+                  <button type="button" onClick="{{ dxSideLeft }}" data-active="{{ dxSideIsLeft }}" style="background:{{ dxLeftBg }};border:1px solid {{ dxLeftBd }};color:{{ dxLeftCol }};border-radius:999px;padding:4px 12px;font-size:0.72rem;cursor:pointer;">врізкою ліворуч</button>
+                </div>
+              </sc-if>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                <button type="button" onClick="{{ dxReplace }}" style="background:rgba(255,215,0,0.14);border:1px solid rgba(255,215,0,0.35);color:#ffd700;border-radius:7px;padding:7px 16px;font-size:0.78rem;cursor:pointer;">{{ dxReplaceLabel }}</button>
+                <button type="button" onClick="{{ dxAppend }}" style="background:rgba(100,149,237,0.12);border:1px solid rgba(100,149,237,0.3);color:#6495ed;border-radius:7px;padding:7px 16px;font-size:0.78rem;cursor:pointer;">Дописати в кінець</button>
+                <button type="button" onClick="{{ dxCancel }}" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.45);border-radius:7px;padding:7px 16px;font-size:0.78rem;cursor:pointer;">Скасувати</button>
+              </div>
             </div>
           </sc-if>
-          <div>
-            <label>Картка фактів (збоку статті)</label>
-            <div style="display:flex;flex-direction:column;gap:6px;">
-              <sc-for list="{{ lfFacts }}" as="f" hint-placeholder-count="0">
-                <div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 30px;gap:6px;">
-                  <input value="{{ f.k }}" data-i="{{ f.i }}" data-p="k" onChange="{{ lfFactSet }}" placeholder="Править" style="font-size:0.82rem;padding:7px 10px;" />
-                  <input value="{{ f.v }}" data-i="{{ f.i }}" data-p="v" onChange="{{ lfFactSet }}" placeholder="Кабала Темряви" style="font-size:0.82rem;padding:7px 10px;" />
-                  <button data-i="{{ f.i }}" onClick="{{ lfFactDel }}" title="Прибрати" style="background:none;border:1px solid rgba(255,77,77,0.3);color:rgba(255,140,140,0.8);border-radius:6px;cursor:pointer;">✕</button>
-                </div>
-              </sc-for>
-              <button onClick="{{ lfFactAdd }}" style="align-self:flex-start;background:none;border:1px dashed rgba(255,255,255,0.2);color:rgba(255,255,255,0.55);border-radius:6px;padding:5px 12px;font-size:0.76rem;cursor:pointer;">+ рядок</button>
-            </div>
-            <p style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:5px;">Тип, Країну й Регіон для місць сайт підставляє сам з Атласу.</p>
-          </div>
         </div>
+          </sc-if>
+        </sc-if>
+
+        <!-- ═══ Картка ═══ -->
+        <sc-if value="{{ lfTabCard }}" hint-placeholder-val="{{ false }}">
+          <div class="lf-card-grid">
+            <div>
+              <div style="margin-bottom:14px;">
+                <label for="lf-cat">Категорія</label>
+                <input id="lf-cat" list="lf-cats" value="{{ formCategory }}" onChange="{{ handleInput }}" data-field="category" placeholder="Обери зі списку або впиши нову" />
+                <datalist id="lf-cats"><sc-for list="{{ lfCats }}" as="c" hint-placeholder-count="0"><option value="{{ c }}"></option></sc-for></datalist>
+                <sc-if value="{{ lfCatNew }}" hint-placeholder-val="{{ false }}"><p style="font-size:0.7rem;color:#ffd76b;margin-top:5px;">Нова категорія — на сайті з'явиться окремим фільтром. Наявні: {{ lfCatsText }}.</p></sc-if>
+                <sc-if value="{{ lfCatEmpty }}" hint-placeholder-val="{{ false }}"><p style="font-size:0.7rem;color:#e59aa3;margin-top:5px;">Без категорії стаття не потрапляє в жоден фільтр Довідника.</p></sc-if>
+              </div>
+              <div style="margin-bottom:14px;">
+                <div style="display:flex;align-items:baseline;gap:8px;">
+                  <label for="lf-ex" style="flex:1;">Уривок для картки</label>
+                  <span style="font-size:0.7rem;color:{{ lfExColor }};">{{ lfExCount }} / 160</span>
+                </div>
+                <textarea id="lf-ex" value="{{ formExcerpt }}" onChange="{{ handleInput }}" data-field="excerpt" placeholder="Порожньо — картка візьме початок тексту" style="min-height:76px;resize:vertical;"></textarea>
+                <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap;">
+                  <button type="button" onClick="{{ lfExFromText }}" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.75);border-radius:6px;padding:6px 12px;font-size:0.76rem;cursor:pointer;text-decoration:none;white-space:nowrap;">Взяти з тексту</button>
+                  <span style="font-size:0.68rem;color:rgba(255,255,255,0.45);">Перше речення-два статті, без розмітки.</span>
+                </div>
+              </div>
+              <div style="margin-bottom:6px;">
+                <label>Обране</label>
+                <sc-if value="{{ lfHasId }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" data-id="{{ lfId }}" onClick="{{ setLoreFeatured }}" data-on="{{ lfIsFeat }}" class="lf-feat">{{ lfFeatLabel }}</button>
+                  <p style="font-size:0.68rem;color:rgba(255,255,255,0.45);margin-top:5px;">Велика картка вгорі Довідника. Обрана лише одна; пишеться одразу.</p>
+                </sc-if>
+                <sc-if value="{{ lfNoId }}" hint-placeholder-val="{{ false }}"><p style="font-size:0.72rem;color:rgba(255,255,255,0.5);">Спершу збережи статтю.</p></sc-if>
+              </div>
+            </div>
+            <div>
+              <p style="font-size:0.7rem;color:rgba(255,255,255,0.55);margin:0 0 8px;">Так картка виглядатиме в Довіднику:</p>
+              <div class="lf-cardpv">
+                <div style="position:relative;height:150px;overflow:hidden;">
+                  <div style="position:absolute;inset:0;{{ lfCardCoverBg }}"></div>
+                  <sc-if value="{{ lfCardNoCover }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:3rem;color:rgba(255,255,255,0.12);">✦</div></sc-if>
+                </div>
+                <div style="padding:12px 14px 14px;">
+                  <p style="font-size:0.6rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,215,0,0.8);margin:0;">{{ lfCardCat }}</p>
+                  <p style="font-family:'Cinzel',serif;font-size:0.92rem;color:#fff;margin:5px 0 6px;line-height:1.3;">{{ lfHeadTitle }}</p>
+                  <p style="font-size:0.76rem;color:rgba(255,255,255,0.66);line-height:1.5;margin:0;">{{ lfCardEx }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ═══ Обкладинка ═══ -->
+        <sc-if value="{{ lfTabCover }}" hint-placeholder-val="{{ false }}">
         <div style="margin-bottom:14px;">
           <label>Обкладинка (необов'язково)</label>
           <input type="file" accept="image/*" onChange="{{ handleCoverUpload }}" data-coverpick="1" style="display:none;" />
@@ -2036,6 +2219,43 @@ input,textarea,select{font-size:16px}
             </div>
           </div>
         </sc-if>
+        </sc-if>
+
+        <!-- ═══ Атлас і факти ═══ -->
+        <sc-if value="{{ lfTabAtlas }}" hint-placeholder-val="{{ false }}">
+        <!-- Атлас: точка на мапі, факти, видимість у Довіднику -->
+        <div style="margin-bottom:16px;padding:14px 16px;border-radius:10px;border:1px solid rgba(255,215,107,0.22);background:rgba(255,215,107,0.03);display:flex;flex-direction:column;gap:11px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:#ffd76b;">◎ Атлас</span>
+            <span style="flex:1;min-width:180px;font-size:0.82rem;color:rgba(255,255,255,0.7);">{{ lfMapText }}</span>
+            <sc-if value="{{ lfHasLoc }}" hint-placeholder-val="{{ false }}"><button onClick="{{ lfOpenLoc }}" style="background:rgba(255,215,107,0.1);border:1px solid rgba(255,215,107,0.35);color:#ffd76b;border-radius:999px;padding:5px 14px;font-size:0.76rem;cursor:pointer;">Точка в Атласі →</button></sc-if>
+            <sc-if value="{{ lfCanPlace }}" hint-placeholder-val="{{ false }}"><button onClick="{{ lfPlace }}" style="background:rgba(255,215,107,0.1);border:1px solid rgba(255,215,107,0.35);color:#ffd76b;border-radius:999px;padding:5px 14px;font-size:0.76rem;cursor:pointer;">＋ Поставити на мапу</button></sc-if>
+          </div>
+          <sc-if value="{{ lfHasLoc }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ lfToggleInLore }}" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <div style="width:36px;height:20px;border-radius:999px;position:relative;flex:none;background:{{ lfInLoreBg }};"><div style="position:absolute;top:2px;left:{{ lfInLoreKnob }};width:16px;height:16px;border-radius:50%;background:#fff;"></div></div>
+              <span style="font-size:0.8rem;color:rgba(255,255,255,0.75);">{{ lfInLoreText }}</span>
+            </div>
+          </sc-if>
+          <div>
+            <label>Картка фактів (збоку статті)</label>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <sc-for list="{{ lfFacts }}" as="f" hint-placeholder-count="0">
+                <div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 30px;gap:6px;">
+                  <input value="{{ f.k }}" data-i="{{ f.i }}" data-p="k" onChange="{{ lfFactSet }}" placeholder="Править" style="font-size:0.82rem;padding:7px 10px;" />
+                  <input value="{{ f.v }}" data-i="{{ f.i }}" data-p="v" onChange="{{ lfFactSet }}" placeholder="Кабала Темряви" style="font-size:0.82rem;padding:7px 10px;" />
+                  <button data-i="{{ f.i }}" onClick="{{ lfFactDel }}" title="Прибрати" style="background:none;border:1px solid rgba(255,77,77,0.3);color:rgba(255,140,140,0.8);border-radius:6px;cursor:pointer;">✕</button>
+                </div>
+              </sc-for>
+              <button onClick="{{ lfFactAdd }}" style="align-self:flex-start;background:none;border:1px dashed rgba(255,255,255,0.2);color:rgba(255,255,255,0.55);border-radius:6px;padding:5px 12px;font-size:0.76rem;cursor:pointer;">+ рядок</button>
+            </div>
+            <p style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:5px;">Тип, Країну й Регіон для місць сайт підставляє сам з Атласу.</p>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ═══ Галерея ═══ -->
+        <sc-if value="{{ lfTabGal }}" hint-placeholder-val="{{ false }}">
         <!-- Галерея -->
         <div style="margin:20px 0 18px;padding:16px 18px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:9px;">
           <h4 style="font-family:'Cinzel',serif;font-size:0.82rem;color:#ffd700;letter-spacing:0.06em;margin-bottom:5px;">✦ Галерея · {{ cgCount }}</h4>
@@ -2085,63 +2305,10 @@ input,textarea,select{font-size:16px}
             </sc-if>
           </sc-if>
         </div>
-        <!-- Імпорт .docx -->
-        <div style="margin:20px 0 18px;padding:16px 18px;background:rgba(100,149,237,0.05);border:1px solid rgba(100,149,237,0.2);border-radius:9px;">
-          <h4 style="font-family:'Cinzel',serif;font-size:0.82rem;color:#9db8f5;letter-spacing:0.06em;margin-bottom:5px;">✦ Імпорт з .docx або .md</h4>
-          <p style="font-size:0.68rem;color:rgba(255,255,255,0.3);line-height:1.55;margin-bottom:14px;">{{ dxIntro }}</p>
-          <input type="file" accept=".docx,.md,.markdown,.txt" onChange="{{ dxPick }}" data-docxpick="1" style="display:none;" />
-          <div class="drop-zone" data-over="{{ dxOver }}" onDragOver="{{ dxDragOver }}" onDragLeave="{{ dxDragLeave }}" onDrop="{{ dxDrop }}" onClick="{{ dxOpen }}" style="padding:14px;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;">
-            <p style="font-size:0.8rem;color:rgba(255,255,255,0.38);">{{ dxDropLabel }}</p>
-          </div>
-          <sc-if value="{{ dxHasMsg }}" hint-placeholder-val="{{ false }}">
-            <p style="font-size:0.75rem;line-height:1.5;color:{{ dxMsgColor }};margin-top:10px;">{{ dxMsg }}</p>
-          </sc-if>
-          <sc-if value="{{ dxHasRes }}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top:14px;">
-              <p style="font-size:0.72rem;color:rgba(255,215,0,0.75);margin-bottom:8px;">{{ dxSummary }}</p>
-              <div class="lore-md" style="max-height:280px;overflow:auto;padding:14px 16px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:0.86rem;">{{ dxPreviewEl }}</div>
-              <sc-if value="{{ dxHasImages }}" hint-placeholder-val="{{ false }}">
-                <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
-                  <span style="font-size:0.7rem;color:rgba(255,255,255,0.35);">Картинки з файлу:</span>
-                  <button type="button" onClick="{{ dxSideWide }}" data-active="{{ dxSideIsWide }}" style="background:{{ dxWideBg }};border:1px solid {{ dxWideBd }};color:{{ dxWideCol }};border-radius:999px;padding:4px 12px;font-size:0.72rem;cursor:pointer;">на всю ширину</button>
-                  <button type="button" onClick="{{ dxSideLeft }}" data-active="{{ dxSideIsLeft }}" style="background:{{ dxLeftBg }};border:1px solid {{ dxLeftBd }};color:{{ dxLeftCol }};border-radius:999px;padding:4px 12px;font-size:0.72rem;cursor:pointer;">врізкою ліворуч</button>
-                </div>
-              </sc-if>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-                <button type="button" onClick="{{ dxReplace }}" style="background:rgba(255,215,0,0.14);border:1px solid rgba(255,215,0,0.35);color:#ffd700;border-radius:7px;padding:7px 16px;font-size:0.78rem;cursor:pointer;">{{ dxReplaceLabel }}</button>
-                <button type="button" onClick="{{ dxAppend }}" style="background:rgba(100,149,237,0.12);border:1px solid rgba(100,149,237,0.3);color:#6495ed;border-radius:7px;padding:7px 16px;font-size:0.78rem;cursor:pointer;">Дописати в кінець</button>
-                <button type="button" onClick="{{ dxCancel }}" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.45);border-radius:7px;padding:7px 16px;font-size:0.78rem;cursor:pointer;">Скасувати</button>
-              </div>
-            </div>
-          </sc-if>
-        </div>
-        <div style="margin-bottom:18px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <label style="margin-bottom:0;">Повний текст</label>
-            <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">
-              <button type="button" class="md-tb" onClick="{{ mdBold }}" title="**жирний**" style="font-weight:700;">Ж</button>
-              <button type="button" class="md-tb" onClick="{{ mdItalic }}" title="*курсив*"><em>К</em></button>
-              <div style="width:1px;height:14px;background:rgba(255,255,255,0.1);margin:0 2px;flex-shrink:0;align-self:center;"></div>
-              <button type="button" class="md-tb" onClick="{{ mdH2 }}" title="## Заголовок">H2</button>
-              <button type="button" class="md-tb" onClick="{{ mdH3 }}" title="### Підзаголовок">H3</button>
-              <div style="width:1px;height:14px;background:rgba(255,255,255,0.1);margin:0 2px;flex-shrink:0;align-self:center;"></div>
-              <button type="button" class="md-tb" onClick="{{ mdQuote }}" title="цитата">❝</button>
-              <button type="button" class="md-tb" onClick="{{ mdHr }}" title="розділювач">—</button>
-              <button type="button" class="md-tb" onClick="{{ mdWiki }}" title="[[Назва матеріалу]] — посилання в архів">[[]]</button>
-              <button type="button" class="md-tb" onClick="{{ mdLink }}" title="[текст](адреса) — зовнішнє посилання">🔗</button>
-              <button type="button" class="md-tb" onClick="{{ mdImg }}" title="![Підпис](адреса) — картинка в тексті; |left = врізка ліворуч, текст обтікає">🖼</button>
-              <div style="width:1px;height:14px;background:rgba(255,255,255,0.1);margin:0 2px;flex-shrink:0;align-self:center;"></div>
-              <button type="button" class="md-tb" data-active="{{ lorePreviewActive }}" onClick="{{ toggleLorePreview }}">{{ lorePreviewLabel }}</button>
-            </div>
-          </div>
-          <sc-if value="{{ showLoreTextarea }}" hint-placeholder-val="{{ true }}">
-            <textarea value="{{ formContent }}" onChange="{{ handleInput }}" data-field="content" style="min-height:300px;font-family:ui-monospace,Consolas,'Courier New',monospace;font-size:0.84rem;line-height:1.62;resize:vertical;"></textarea>
-            <p style="font-size:0.67rem;color:rgba(255,255,255,0.2);margin-top:5px;line-height:1.55;">✦ Markdown: **жирний**, *курсив*, # Заголовок, &gt; цитата, --- розділювач, [[Назва матеріалу]] → посилання в архів, [текст](адреса)</p>
-          </sc-if>
-          <sc-if value="{{ showLorePreview }}" hint-placeholder-val="{{ false }}">
-            {{ lorePreviewEl }}
-          </sc-if>
-        </div>
+        </sc-if>
+
+        <!-- ═══ Зв'язки ═══ -->
+        <sc-if value="{{ lfTabLinks }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ showLinksPanel }}" hint-placeholder-val="{{ false }}">
           <div style="margin:20px 0 18px;padding:16px 18px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:9px;">
             <h4 style="font-family:'Cinzel',serif;font-size:0.82rem;color:#ffd700;letter-spacing:0.06em;margin-bottom:5px;">✦ Зв'язки матеріалу</h4>
@@ -2198,9 +2365,11 @@ input,textarea,select{font-size:16px}
             <button type="button" onClick="{{ linkRebuild }}" title="Перечитати вікі-посилання в усіх матеріалах" style="margin-top:14px;background:none;border:none;color:rgba(100,149,237,0.6);font-size:0.7rem;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;">{{ linkRebuildLabel }}</button>
           </div>
         </sc-if>
+        </sc-if>
+
         <div style="display:flex;gap:8px;">
-          <button onClick="{{ saveItem }}" style="background:#ffd700;color:#1a1a1a;border:none;border-radius:6px;padding:8px 20px;font-weight:700;font-size:0.82rem;" style-hover="box-shadow:0 0 14px rgba(255,215,0,0.35);">Зберегти</button><sc-if value="{{ hasSavedNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.76rem;color:#6fcf8e;white-space:nowrap;">{{ savedNote }}</span></sc-if>
-          <button onClick="{{ cancelEdit }}" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.5);border-radius:6px;padding:8px 16px;font-size:0.82rem;">Скасувати</button>
+          <button onClick="{{ saveItem }}" style="background:#ffd700;color:#1a1a1a;border:none;border-radius:6px;padding:8px 20px;font-weight:700;font-size:0.82rem;" style-hover="box-shadow:0 0 14px rgba(255,215,0,0.35);">Зберегти</button><sc-if value="{{ hasSavedNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.76rem;color:#6fcf8e;white-space:nowrap;">{{ savedNote }}</span></sc-if><sc-if value="{{ lfDirty }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.74rem;color:#ffd76b;white-space:nowrap;">● незбережено</span></sc-if>
+          <button onClick="{{ loreCancel }}" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.6);border-radius:6px;padding:8px 16px;font-size:0.82rem;">Скасувати</button>
         </div>
       </div>
     </sc-if>
@@ -4414,6 +4583,27 @@ function loreCoverFocus(v) {
   };
 }
 function loreCoverFocusStr(f) { return f.x + ' ' + f.y + ' ' + f.z + ' ' + f.h; }
+// Текст статті без розмітки — для уривка картки й лічильника слів.
+function lorePlain(t, dropHeads) {
+  let s = String(t || '');
+  if (dropHeads) s = s.replace(/^#{1,6}\s.*$/gm, '');
+  return s.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[\[([^\]|\n]+)\|([^\]\n]+)\]\]/g, '$2').replace(/\[\[([^\]\n]+)\]\]/g, '$1')
+    .replace(/\[([^\]\n]+)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '').replace(/^>\s?/gm, '').replace(/^\s*-{3,}\s*$/gm, '')
+    .replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
+}
+function loreWords(t) { const p = lorePlain(t); return p ? p.split(' ').length : 0; }
+function loreFold(v) { return String(v == null ? '' : v).toLowerCase().replace(/[ʼ'’`]/g, "'").replace(/ё/g, 'е'); }
+// Перше речення-два, не довше за 160 знаків.
+function loreExcerptFrom(t) {
+  const p = lorePlain(t, true);
+  if (p.length <= 160) return p;
+  const cut = p.slice(0, 160);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.lastIndexOf('… '));
+  if (end >= 60) return cut.slice(0, end + 1);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:—–-]+$/, '') + '…';
+}
 
 const SECTION_FIELDS = {
   lore:       ['title', 'category', 'excerpt', 'cover', 'cover_focus', 'content', 'sort_order'],
@@ -6797,7 +6987,8 @@ class Component extends DCLogic {
         });
         form.connections = [...cur].join(',');
       }
-      this.setState({ editing: { section, index }, form, linkManual: [], linkSearch: '', dxRes: null, dxMsg: '', dxBad: false, dxBusy: false });
+      if (!keepScroll) this._lfCaret = null;
+      this.setState({ editing: { section, index }, form, linkManual: [], linkSearch: '', dxRes: null, dxMsg: '', dxBad: false, dxBusy: false, lfWikiOpen: false });
       this._loadManualLinks(section, item.id);
       if (section === 'characters') this._loadCharLinks(item.id);
       this._loadGalImages(section, item.id);
@@ -9466,7 +9657,16 @@ class Component extends DCLogic {
       }) };
     }
     const raw = document.querySelector('[data-field="content"]');
-    if (!raw) return null;
+    if (!raw) {
+      // Довідник: текст на іншій вкладці — вставляємо туди, де курсор стояв востаннє
+      // (або в кінець), щоб «→ у текст» з галереї працювало й без відкритого тексту.
+      const ed = this.state.editing;
+      if (!ed || ed.section !== 'lore') return null;
+      const cur = String(this.state.form.content || '');
+      const at = Math.min(this._lfCaret == null ? cur.length : this._lfCaret, cur.length);
+      const fake = { selectionStart: at, selectionEnd: at, focus() {}, setSelectionRange() {} };
+      return { el: fake, cur, put: (v) => { this._lfCaret = at; this.setState(st => ({ form: { ...st.form, content: v } })); this._toast('✓ Вставлено в текст — вкладка «Текст»'); } };
+    }
     return { el: raw, cur: this.state.form.content || '', put: (v) => this.setState(st => ({ form: { ...st.form, content: v } })) };
   }
   _mdNoTarget() {
@@ -9525,6 +9725,13 @@ class Component extends DCLogic {
       tick();
     }
     this._checkSession();
+    this._onSaveKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.code !== 'KeyS') return;
+      if (!this.state.editing || !this._saveItem) return;
+      e.preventDefault();
+      this._saveItem();
+    };
+    window.addEventListener('keydown', this._onSaveKey);
     this._onResize = () => {
       const wide = window.innerWidth >= 900, wide3 = window.innerWidth >= 1200;
       if (wide === this.state.wide && wide3 === this.state.wide3) return;
@@ -11551,6 +11758,168 @@ class Component extends DCLogic {
       mdWiki:   () => this._mdWrap('[[', ']]'),
       mdLink:   () => this._mdWrap('[', '](https://)'),
       mdImg:    () => this._mdInsert('\n\n![Підпис](https://)\n\n'),
+      // ── Довідник: список (пошук, фільтри, позначки) і тека по вкладках ──
+      ...(() => {
+        const lore = data.lore || [];
+        const locs = data.map_locations || [];
+        const onMapIds = new Set(locs.map(l => l.lore_id).filter(Boolean).map(String));
+        const featId = String((data.site && data.site.lore_featured_id) || '');
+        const warnOf = (it) => [!String(it.category || '').trim() ? 'немає категорії' : '', !String(it.excerpt || '').trim() ? 'порожній уривок' : '', !String(it.content || '').trim() ? 'немає тексту' : ''].filter(Boolean);
+        const q = loreFold(String(s.loreQ || '').trim());
+        const cat = s.loreCat || 'all';
+        const counts = {};
+        lore.forEach(it => { const c = String(it.category || '').trim(); counts[c] = (counts[c] || 0) + 1; });
+        const named = Object.keys(counts).filter(Boolean).sort((x, y) => counts[y] - counts[x] || x.localeCompare(y, 'uk'));
+        const nWarn = lore.filter(it => warnOf(it).length).length;
+        const chips = [{ k: 'all', label: 'Усі · ' + lore.length }]
+          .concat(named.map(c => ({ k: 'c:' + c, label: c + ' · ' + counts[c] })))
+          .concat(counts[''] ? [{ k: 'none', label: 'Без категорії · ' + counts[''] }] : [])
+          .concat(nWarn ? [{ k: 'warn', label: '⚠ Потребують уваги · ' + nWarn, warn: true }] : [])
+          .map(c => ({ ...c, warn: !!c.warn, on: cat === c.k }));
+        const pass = (it) => {
+          const c = String(it.category || '').trim();
+          if (cat === 'none' && c) return false;
+          if (cat === 'warn' && !warnOf(it).length) return false;
+          if (cat.indexOf('c:') === 0 && c !== cat.slice(2)) return false;
+          if (q && loreFold([it.title, it.category, it.excerpt, it.content].join(' ')).indexOf(q) === -1) return false;
+          return true;
+        };
+        const edLore = ed && ed.section === 'lore' ? ed : null;
+        const rows = loreList.filter(pass).map(it => {
+          const w = warnOf(it);
+          const words = loreWords(it.content);
+          const f = loreCoverFocus(it.cover_focus);
+          return { ...it,
+            isOpen: !!(edLore && edLore.index === it._index),
+            thumbBg: it.cover ? 'background-image:url(' + JSON.stringify(String(it.cover)) + ');background-position:' + f.x + '% ' + f.y + '%;' : 'background-image:linear-gradient(135deg,#3a3220,#1c1a14);',
+            sub: [String(it.category || '').trim() || 'Без категорії', words ? words.toLocaleString('uk-UA') + ' сл.' : 'без тексту', it.in_lore === false ? 'лише Атлас' : ''].filter(Boolean).join(' · '),
+            isFeat: !!featId && String(it.id) === featId,
+            onMap: onMapIds.has(String(it.id)),
+            warn: w.length > 0, warnTitle: w.join(', ') };
+        });
+        const filtered = cat !== 'all' || !!q;
+
+        // Тека
+        const row = edLore && edLore.index >= 0 ? lore[edLore.index] : null;
+        const norm = (v) => v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+        const factsNorm = (v) => JSON.stringify((Array.isArray(v) ? v : []).map(x => ({ k: String((x && x.k) || '').trim(), v: String((x && x.v) || '').trim() })).filter(x => x.k && x.v));
+        let dirty = false;
+        if (edLore) {
+          if (row) {
+            dirty = (SECTION_FIELDS.lore || []).some(k => k in form && norm(form[k]) !== norm(row[k]))
+              || ('facts' in form && factsNorm(form.facts) !== factsNorm(row.facts))
+              || ('in_lore' in form && (form.in_lore !== false) !== (row.in_lore !== false));
+          } else {
+            dirty = ['title', 'content', 'excerpt', 'category', 'cover'].some(k => String(form[k] || '').trim());
+          }
+        }
+        const tab = s.loreTab || 'text';
+        const view = s.loreView || (s.wide ? 'split' : 'text');
+        const cats = named;
+        const curCat = String(form.category || '').trim();
+        const ex = String(form.excerpt || '');
+        const cf = loreCoverFocus(form.cover_focus);
+        const targets = new Set(extractWikiTargets(form.content || '').map(x => String(x).trim().toLowerCase()));
+        const isFeat = !!row && !!featId && String(row.id) === featId;
+        const cardWarn = [!curCat ? 'немає категорії' : '', !ex.trim() ? 'порожній уривок' : ''].filter(Boolean);
+
+        // Пошук матеріалу для [[ ]]
+        const wq = loreFold(String(s.lfWikiQ || '').trim());
+        const pool = [];
+        const add = (arr, kind, key) => (arr || []).forEach(x => { const n = String((x && x[key]) || '').trim(); if (n) pool.push({ kind, name: n }); });
+        add(data.lore, 'Довідник', 'title'); add(data.characters, 'Персонаж', 'name'); add(data.pantheon, 'Пантеон', 'name');
+        add(data.stories, 'Історія', 'title'); add(data.chronicles, 'Хроніка', 'title');
+        add(data.map_locations, 'Атлас', 'name');
+        const seen = new Set();
+        const hits = pool.filter(p => { const k = p.kind + '|' + p.name; if (seen.has(k)) return false; seen.add(k); return !wq || loreFold(p.name).indexOf(wq) !== -1; })
+          .filter(p => !row || p.name !== row.title).slice(0, 14);
+        const closeFresh = { editing: null, form: {}, lorePreview: false, storiesPreview: false, linkManual: [], linkSearch: '', galRows: [], galCtx: null, dxRes: null, dxMsg: '', dxBad: false, dxBusy: false, loreFocus: false, lfWikiOpen: false };
+
+        return {
+          loreTotal: lore.length,
+          loreQ: s.loreQ || '',
+          loreSetQ: (e) => this.setState({ loreQ: e.currentTarget.value }),
+          loreChips: chips,
+          loreSetCat: (e) => this.setState({ loreCat: e.currentTarget.dataset.k }),
+          loreRows: rows, loreNoRows: rows.length === 0,
+          loreDragOn: !filtered, loreDragOff: filtered,
+          loreOpenRow: (e) => {
+            const idx = parseInt(e.currentTarget.dataset.index);
+            if (isNaN(idx) || (edLore && edLore.index === idx)) return;
+            if (dirty && !window.confirm('У відкритій статті є незбережені зміни. Відкрити іншу без збереження?')) return;
+            this._openEdit('lore', idx);
+          },
+          loreFocusOn: !!(s.loreFocus && edLore),
+          loreFocusLabel: s.loreFocus ? '⇤ Показати список' : '⛶ Фокус',
+          loreToggleFocus: () => this.setState(st => ({ loreFocus: !st.loreFocus })),
+          loreCancel: () => {
+            if (dirty && !window.confirm('Скасувати незбережені зміни?')) return;
+            this.setState(closeFresh);
+          },
+          lfHeadTitle: String(form.title || '').trim() || 'Без назви',
+          lfDirty: dirty,
+          lfHasId: !!row, lfNoId: !row, lfId: row ? String(row.id) : '', lfIndex: edLore ? String(edLore.index) : '',
+          lfSiteUrl: row ? 'Aurelion.dc.html#lore/' + encodeURIComponent(row.id) : '',
+          loreSetTab: (e) => this.setState({ loreTab: e.currentTarget.dataset.k, lfWikiOpen: false }),
+          lfTabText: tab === 'text', lfTabCard: tab === 'card', lfTabCover: tab === 'cover',
+          lfTabAtlas: tab === 'atlas', lfTabGal: tab === 'gal', lfTabLinks: tab === 'links',
+          lfWords: loreWords(form.content).toLocaleString('uk-UA'),
+          lfCardWarn: cardWarn.length > 0, lfCardWarnTitle: cardWarn.join(', '),
+          lfHasCover: !!form.cover,
+          lfOnMap: !!row && onMapIds.has(String(row.id)),
+          lfLinksN: String(targets.size + (s.linkManual || []).length),
+          loreSetView: (e) => this.setState({ loreView: e.currentTarget.dataset.k }),
+          lfView: view, lfViewText: view === 'text', lfViewSplit: view === 'split', lfViewPreview: view === 'preview',
+          lfShowTa: view !== 'preview', lfShowPv: view !== 'text',
+          lfSyncScroll: (e) => {
+            if (view !== 'split') return;
+            const ta = e.currentTarget, pv = document.querySelector('[data-lf-pv]');
+            if (!pv) return;
+            const k = ta.scrollTop / Math.max(1, ta.scrollHeight - ta.clientHeight);
+            pv.scrollTop = k * Math.max(0, pv.scrollHeight - pv.clientHeight);
+          },
+          lfRememberCaret: (e) => { this._lfCaret = e.currentTarget.selectionStart; },
+          lfDocxShow: !!(s.lfDocxOpen || s.dxRes || s.dxBusy),
+          lfDocxChevron: (s.lfDocxOpen || s.dxRes || s.dxBusy) ? '▴' : '▾',
+          lfDocxToggle: () => this.setState(st => ({ lfDocxOpen: !st.lfDocxOpen })),
+          lfWikiOpen: !!s.lfWikiOpen,
+          lfWikiToggle: () => this.setState(st => ({ lfWikiOpen: !st.lfWikiOpen, lfWikiQ: '' })),
+          lfWikiQ: s.lfWikiQ || '',
+          lfWikiSetQ: (e) => this.setState({ lfWikiQ: e.currentTarget.value }),
+          lfWikiHits: hits, lfWikiNone: hits.length === 0,
+          lfWikiPick: (e) => {
+            const name = e.currentTarget.dataset.name;
+            const t = this._mdTarget();
+            if (!t) { this._mdNoTarget(); return; }
+            const el = t.el, cur = t.cur;
+            const a0 = el.selectionStart, b0 = el.selectionEnd;
+            const sel = cur.slice(a0, b0).trim();
+            const ins = sel && sel !== name ? '[[' + name + '|' + sel + ']]' : '[[' + name + ']]';
+            t.put(cur.slice(0, a0) + ins + cur.slice(b0));
+            this.setState({ lfWikiOpen: false, lfWikiQ: '' });
+            setTimeout(() => { try { el.focus(); el.setSelectionRange(a0 + ins.length, a0 + ins.length); } catch (_) {} }, 0);
+          },
+          lfCats: cats,
+          lfCatsText: cats.join(', ') || '—',
+          lfCatNew: !!curCat && cats.indexOf(curCat) === -1 && !(row && String(row.category || '').trim() === curCat),
+          lfCatEmpty: !curCat,
+          lfExCount: String(ex.length),
+          lfExColor: ex.length > 160 ? '#e59aa3' : 'rgba(255,255,255,0.55)',
+          lfExFromText: () => {
+            const v = loreExcerptFrom(this.state.form.content);
+            if (!v) { this._toast('✗ У тексті ще нічого немає'); return; }
+            this.setState(st => ({ form: { ...st.form, excerpt: v } }));
+          },
+          lfIsFeat: isFeat,
+          lfFeatLabel: isFeat ? '★ Обрана — прибрати' : '☆ Зробити «Обраною»',
+          lfCardCoverBg: form.cover
+            ? 'background-image:url(' + JSON.stringify(String(form.cover)) + ');background-size:cover;background-position:' + cf.x + '% ' + cf.y + '%;'
+            : 'background:linear-gradient(135deg,#3a3220,#1c1a14);',
+          lfCardNoCover: !form.cover,
+          lfCardCat: curCat || 'Без категорії',
+          lfCardEx: ex.trim() || (lorePlain(form.content, true).slice(0, 180) + (lorePlain(form.content, true).length > 180 ? '…' : '')) || '…',
+        };
+      })(),
       toggleLorePreview: () => this.setState(st => ({ lorePreview: !st.lorePreview })),
       ...(() => {
         const ed = s.editing && s.editing.section === 'lore' ? s.editing : null;
