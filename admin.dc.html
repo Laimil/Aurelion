@@ -114,6 +114,7 @@ input,textarea,select{font-size:16px}
 .item-row button{min-height:40px;min-width:44px}
 .sort-chip{padding:8px 14px;font-size:0.8rem}
 }
+.cf-h[data-active="true"]{background:rgba(255,215,0,0.14)!important;border-color:rgba(255,215,0,0.5)!important;color:#ffd700!important;}
 </style>
 </helmet>
 
@@ -2001,6 +2002,40 @@ input,textarea,select{font-size:16px}
           <input value="{{ formCover }}" onChange="{{ handleInput }}" data-field="cover" placeholder="або встав URL напряму…" style="margin-top:7px;font-size:0.8rem;padding:7px 10px;" />
           <p style="font-size:0.68rem;color:rgba(255,255,255,0.2);margin-top:4px;">Зображення для картки у Довіднику. Без нього картка отримає тематичний градієнт за категорією.</p>
         </div>
+        <!-- Кадр обкладинки: точка фокусу, масштаб, висота шапки -->
+        <sc-if value="{{ cfShow }}" hint-placeholder-val="{{ false }}">
+          <div style="margin:-4px 0 16px;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:9px;">
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px;">
+              <label style="flex:1;margin:0;">Кадр обкладинки <span style="color:rgba(255,255,255,0.42);font-weight:400;">(шапка статті й картка)</span></label>
+              <sc-if value="{{ cfCustom }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ cfReset }}" style="background:none;border:none;padding:0;font-size:0.72rem;color:rgba(255,215,0,0.8);cursor:pointer;">Скинути</button>
+              </sc-if>
+            </div>
+            <div onPointerDown="{{ cfDown }}" onPointerMove="{{ cfMove }}" style="position:relative;width:100%;{{ cfBannerStyle }}border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:#111;cursor:crosshair;touch-action:none;user-select:none;">
+              <div style="position:absolute;inset:0;pointer-events:none;{{ cfBannerBg }}"></div>
+              <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(24,22,17,0.97) 8%,rgba(24,22,17,0.72) 52%,rgba(24,22,17,0.5) 100%);"></div>
+              <p style="position:absolute;left:5%;bottom:10%;margin:0;pointer-events:none;font-family:'Cinzel',Georgia,serif;font-size:clamp(0.9rem,2.6vw,1.3rem);font-weight:700;color:#fff;letter-spacing:0.05em;">{{ formTitle }}</p>
+              <div style="position:absolute;left:{{ cfDotX }};top:{{ cfDotY }};width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #ffd700;box-shadow:0 0 0 2px rgba(0,0,0,0.55),0 0 14px rgba(255,215,0,0.5);pointer-events:none;"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;">
+              <label for="cf-zoom" style="margin:0;font-size:0.76rem;color:rgba(255,255,255,0.6);">Масштаб</label>
+              <input id="cf-zoom" type="range" min="100" max="300" step="5" value="{{ cfZoom }}" onInput="{{ cfSetZoom }}" onChange="{{ cfSetZoom }}" style="flex:1;min-width:140px;accent-color:#ffd700;padding:0;" />
+              <span style="font-size:0.76rem;color:#ffd700;min-width:42px;text-align:right;">{{ cfZoomLabel }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;">
+              <span style="font-size:0.76rem;color:rgba(255,255,255,0.6);margin-right:4px;">Висота шапки</span>
+              <sc-for list="{{ cfHeights }}" as="o" hint-placeholder-count="4">
+                <button type="button" data-h="{{ o.v }}" data-active="{{ o.active }}" onClick="{{ cfSetHeight }}" class="cf-h" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.14);border-radius:999px;padding:4px 12px;font-size:0.72rem;color:rgba(255,255,255,0.72);cursor:pointer;">{{ o.label }}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px;margin-top:12px;">
+              <div style="position:relative;width:132px;aspect-ratio:16/10;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);flex-shrink:0;background:#111;">
+                <div style="position:absolute;inset:0;{{ cfCardBg }}"></div>
+              </div>
+              <p style="font-size:0.7rem;color:rgba(255,255,255,0.5);line-height:1.55;margin:0;">Клікни або тягни по шапці — точка лишається в кадрі, масштаб збільшує навколо неї. Ліворуч — як виглядатиме картка в Довіднику (там лише точка, без масштабу). На вузьких екранах шапка нижча. {{ cfLabel }}</p>
+            </div>
+          </div>
+        </sc-if>
         <!-- Галерея -->
         <div style="margin:20px 0 18px;padding:16px 18px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:9px;">
           <h4 style="font-family:'Cinzel',serif;font-size:0.82rem;color:#ffd700;letter-spacing:0.06em;margin-bottom:5px;">✦ Галерея · {{ cgCount }}</h4>
@@ -4363,8 +4398,25 @@ function parseReading(raw) {
   try { const a = JSON.parse(raw || '[]'); return Array.isArray(a) ? a.filter(x => x && x.key) : []; }
   catch (e) { return []; }
 }
+// Кадр обкладинки статті довідника (lore.cover_focus): "X Y [зум] [висота]".
+// X/Y — точка фокусу у відсотках (0–100), зум — у відсотках (100–300),
+// висота — шапки статті в пікселях (180–560). Порожньо — як було: центр, 100%, 280.
+function loreCoverFocus(v) {
+  const n = String(v == null ? '' : v).trim().split(/\s+/).map(Number);
+  const ok = (i) => n.length > i && isFinite(n[i]) && String(v).trim() !== '';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  return {
+    x: ok(0) ? clamp(Math.round(n[0]), 0, 100) : 50,
+    y: ok(1) ? clamp(Math.round(n[1]), 0, 100) : 50,
+    z: ok(2) ? clamp(Math.round(n[2]), 100, 300) : 100,
+    h: ok(3) ? clamp(Math.round(n[3]), 180, 560) : 280,
+    custom: ok(1),
+  };
+}
+function loreCoverFocusStr(f) { return f.x + ' ' + f.y + ' ' + f.z + ' ' + f.h; }
+
 const SECTION_FIELDS = {
-  lore:       ['title', 'category', 'excerpt', 'cover', 'content', 'sort_order'],
+  lore:       ['title', 'category', 'excerpt', 'cover', 'cover_focus', 'content', 'sort_order'],
   stories:    ['title', 'author_name', 'author_telegram', 'description', 'chapters', 'telegraph_url', 'content', 'tags', 'sort_order', 'status_label', 'status_color', 'cover_color', 'cover_ornament', 'cover_icon', 'author_label'],
   chronicles: ['title', 'subtitle', 'character_id', 'cover', 'period', 'gm', 'status', 'summary', 'content', 'tags', 'sort_order', 'arc', 'is_hidden'],
   characters: ['name', 'alias', 'role', 'image', 'telegraph_url', 'age', 'height', 'weight', 'build', 'bio', 'content', 'card_caption', 'character_type', 'is_active', 'is_draft', 'is_dead', 'died_at', 'deity', 'tags', 'connections', 'open_effect', 'hero_focus', 'sort_order'],
@@ -10328,7 +10380,7 @@ class Component extends DCLogic {
       allowed.forEach(k => {
         const v = s.form[k];
         // connections може бути порожнім рядком (всі знайомства знято) — надсилаємо завжди
-        const alwaysSend = k === 'connections' || k === 'build' || k === 'status_label' || k === 'status_color' || k === 'cover_color' || k === 'cover_ornament' || k === 'cover_icon' || (k === 'hero_focus' && v === '' && s.form._hfTouched) || ((k === 'died_at' || k === 'is_dead') && s.form._deadTouched);
+        const alwaysSend = k === 'connections' || k === 'build' || k === 'status_label' || k === 'status_color' || k === 'cover_color' || k === 'cover_ornament' || k === 'cover_icon' || (k === 'hero_focus' && v === '' && s.form._hfTouched) || (k === 'cover_focus' && v === '' && s.form._cfTouched) || ((k === 'died_at' || k === 'is_dead') && s.form._deadTouched);
         if (alwaysSend ? (v !== undefined) : (v !== '' && v !== undefined && v !== null)) body[k] = v === null ? '' : v;
       });
       // Дата смерті: порожнє = NULL (дата не приймає «»). Графи йдуть лише після
@@ -10930,6 +10982,39 @@ class Component extends DCLogic {
       currentImage:    form.image || '',
       noCurrentImage:  !form.image,
       currentImageBg:  form.image ? 'background-image:url(' + JSON.stringify(form.image) + ');background-size:cover;background-position:center top;background-repeat:no-repeat;' : '',
+      // ── Кадр обкладинки статті (lore.cover_focus) ──
+      ...(() => {
+        const f = loreCoverFocus(form.cover_focus);
+        const put = (patch) => this.setState(st => {
+          const cur = loreCoverFocus(st.form.cover_focus);
+          return { form: { ...st.form, cover_focus: loreCoverFocusStr({ ...cur, ...patch }) } };
+        });
+        const pick = (e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          put({ x: Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100),
+                y: Math.round(Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * 100) });
+        };
+        const H = [{ v: 200, l: 'Низька' }, { v: 280, l: 'Звичайна' }, { v: 380, l: 'Висока' }, { v: 480, l: 'Дуже висока' }];
+        const url = JSON.stringify(String(form.cover || ''));
+        return {
+          cfShow: !!form.cover,
+          // Прев'ю шапки: ширина як у статті (1060), висота — обрана.
+          cfBannerStyle: 'aspect-ratio:1060/' + f.h + ';',
+          cfBannerBg: 'background-image:url(' + url + ');background-size:cover;background-repeat:no-repeat;background-position:' + f.x + '% ' + f.y + '%;'
+            + 'transform:scale(' + (f.z / 100) + ');transform-origin:' + f.x + '% ' + f.y + '%;',
+          cfCardBg: 'background-image:url(' + url + ');background-size:cover;background-repeat:no-repeat;background-position:' + f.x + '% ' + f.y + '%;',
+          cfDotX: f.x + '%', cfDotY: f.y + '%',
+          cfZoom: String(f.z), cfZoomLabel: f.z + '%',
+          cfHeights: H.map(o => ({ v: String(o.v), label: o.l + ' · ' + o.v, active: f.h === o.v })),
+          cfCustom: f.custom,
+          cfLabel: f.custom ? ('Фокус ' + f.x + '% · ' + f.y + '%, масштаб ' + f.z + '%, висота ' + f.h + ' px.') : 'Зараз — типовий кадр: центр, без збільшення, висота 280 px.',
+          cfDown: (e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} pick(e); },
+          cfMove: (e) => { if (e.buttons & 1) pick(e); },
+          cfSetZoom: (e) => put({ z: +e.currentTarget.value }),
+          cfSetHeight: (e) => put({ h: +e.currentTarget.dataset.h }),
+          cfReset: () => this.setState(st => ({ form: { ...st.form, cover_focus: '', _cfTouched: true } })),
+        };
+      })(),
       currentCover:    form.cover || '',
       noCurrentCover:  !form.cover,
       currentCoverBg:  form.cover ? 'background-image:url(' + JSON.stringify(form.cover) + ');background-size:cover;background-position:center;background-repeat:no-repeat;' : '',
@@ -10979,7 +11064,7 @@ class Component extends DCLogic {
         this.setState({ uploadingImage: true });
         try {
           const url = await this._uploadImage(file, 'character-images');
-          this.setState(st => ({ form: { ...st.form, cover: url }, uploadingImage: false }));
+          this.setState(st => ({ form: { ...st.form, cover: url, ...(st.form.cover_focus ? { cover_focus: '', _cfTouched: true } : {}) }, uploadingImage: false }));
           this._toast('✓ Обкладинку завантажено!');
         } catch(err) {
           this.setState({ uploadingImage: false });
@@ -10996,7 +11081,7 @@ class Component extends DCLogic {
         this.setState({ uploadingImage: true });
         try {
           const url = await this._uploadImage(file, 'character-images');
-          this.setState(st => ({ form: { ...st.form, cover: url }, uploadingImage: false }));
+          this.setState(st => ({ form: { ...st.form, cover: url, ...(st.form.cover_focus ? { cover_focus: '', _cfTouched: true } : {}) }, uploadingImage: false }));
           this._toast('✓ Обкладинку завантажено!');
         } catch(err) {
           this.setState({ uploadingImage: false });
