@@ -34,7 +34,7 @@
   </sc-if>
 
   <sc-if value="{{ showShop }}" hint-placeholder-val="{{ false }}">
-    <dc-import name="FamiliarShop" demo="{{ demoShop }}" hint-size="100%,640px"></dc-import>
+    <dc-import name="FamiliarShop" demo="{{ demoShop }}" view="{{ shopView }}" hint-size="100%,640px"></dc-import>
   </sc-if>
 
   <sc-if value="{{ showMain }}" hint-placeholder-val="{{ false }}">
@@ -531,14 +531,14 @@ class Component extends DCLogic {
     const seeds = n => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'зернятко' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'зернятка' : 'зерняток'}`; };
     const tab = shop ? s.tab : 'fam';
     Object.assign(out, {
-      showTabs: !!shop, showShop: tab === 'shop', demoShop: !!this.props.demo,
-      tabs: [['fam', 'Фамільяр'], ['shop', 'Крамниця']].map(([v, label]) => ({ label, c: tab === v ? '#ffd700' : 'rgba(255,255,255,0.6)', bd: tab === v ? '#ffd700' : 'transparent', on: () => this.setState({ tab: v, note: '' }) })),
+      showTabs: !!shop, showShop: tab === 'shop' || tab === 'inv', shopView: tab === 'inv' ? 'inv' : 'shop', demoShop: !!this.props.demo,
+      tabs: [['fam', 'Фамільяр'], ['shop', 'Крамниця'], ['inv', 'Інвентар']].map(([v, label]) => ({ label, c: tab === v ? '#ffd700' : 'rgba(255,255,255,0.6)', bd: tab === v ? '#ffd700' : 'transparent', on: () => this.setState({ tab: v, note: '' }) })),
       balanceText: shop ? seeds(Number(shop.balance) || 0) : '', hasShop: !!shop, toShop: () => this.setState({ tab: 'shop' }),
       mainBg: (F.BG && F.BG[eqp.bg]) || (F.BG && F.BG.none) || '#1a1a1a', mainGlow: F.glow ? F.glow(bl && bl.g) : '0 12px 34px rgba(0,0,0,0.42)',
       hasTitle: !!eqp.title, titleText: eqp.title || '',
       hasBless: !!god, blessCol: god ? god[1] : '#fff', blessHead: god ? `✦ Благословення: ${god[0]} · ${F.blessLeft ? F.blessLeft(bl) : `ще ${blDays} дн.`}` : '', blessPerk: god ? god[2] : '',
     });
-    if (tab === 'shop') return out;
+    if (tab === 'shop' || tab === 'inv') return out;
     Object.assign(out, {
       showMain: true,
       famSub: `${spName} · з ${day(fam.created_at)}${fam.pets ? ` · гладили ${fam.pets} р.` : ''}`,
