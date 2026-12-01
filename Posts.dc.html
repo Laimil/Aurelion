@@ -132,6 +132,9 @@
                   <sc-if value="{{ p.unread }}" hint-placeholder-val="{{ false }}">
                     <span title="Ще не читали" style="width:6px;height:6px;border-radius:999px;background:#6495ed;flex:none;"></span>
                   </sc-if>
+                  <sc-if value="{{ p.isFb }}" hint-placeholder-val="{{ false }}">
+                    <span title="Допис-флешбек: події з минулого персонажів" style="flex:none;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid rgba(227,199,158,0.5);color:#e3c79e;background:rgba(227,199,158,0.08);white-space:nowrap;">↺ флешбек</span>
+                  </sc-if>
                   <sc-if value="{{ p.isDup }}" hint-placeholder-val="{{ false }}">
                     <span title="{{ p.dupHint }}" style="flex:none;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,77,77,0.45);color:#ff7a7a;">дубль</span>
                   </sc-if>
@@ -193,6 +196,9 @@
               </sc-if>
               <span style="font-size:0.72rem;color:rgba(255,255,255,0.42);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.meta }}</span>
             </div>
+            <sc-if value="{{ r.isFb }}" hint-placeholder-val="{{ false }}">
+              <span title="Допис-флешбек: події з минулого персонажів" style="flex:none;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid rgba(227,199,158,0.5);color:#e3c79e;background:rgba(227,199,158,0.08);white-space:nowrap;font-size:0.66rem;padding:4px 10px;">↺ Флешбек</span>
+            </sc-if>
             <button onClick="{{ r.copyLink }}" title="Скопіювати посилання на цей допис" style="cursor:pointer;flex:none;border:none;background:none;padding:6px;color:rgba(255,255,255,0.4);font-size:0.74rem;text-decoration:underline;">{{ r.linkLabel }}</button>
             <sc-if value="{{ r.canEdit }}" hint-placeholder-val="{{ false }}">
               <button onClick="{{ r.edToggle }}" title="Хто пише і в якій арці — виправити для цього допису" style="cursor:pointer;flex:none;border-radius:999px;padding:5px 12px;font-size:0.72rem;background:{{ r.edBtnBg }};border:1px solid rgba(100,149,237,0.45);color:#8fb0f0;transition:all 0.3s ease;" style-hover="background:rgba(100,149,237,0.16);color:#fff;">Теги</button>
@@ -404,6 +410,7 @@ function fbSplit(name) {
   if (t === s) t = s.replace(FB_TAIL, '');
   return t === s ? { title: s, fb: false } : { title: t.trim(), fb: true };
 }
+const isFbPost = (p) => splitArcs(p && p.tag_arc).some((a) => fbSplit(a).fb);
 function arcLabel(a) { const x = fbSplit(a); return x.fb ? (x.title ? x.title + ' ↺' : '↺ флешбек') : a; }
 function splitArcs(v) {
   return String(v || '').split(ARC_SEP).map((s) => s.trim()).filter(Boolean);
@@ -1340,6 +1347,7 @@ class Component extends DCLogic {
       const segN = Math.min(s.pages, 12);
       return {
         id: p.id,
+        isFb: isFbPost(p),
         name: p.character_name || p.tag_name || 'Без підпису',
         nameInk: isSel ? '#ffd700' : 'rgba(255,255,255,0.82)',
         whenShort: this._fmtShort(p.created_at),
@@ -1393,6 +1401,7 @@ class Component extends DCLogic {
         href: p.character_id ? `#characters/${p.character_id}` : '#',
         hasImg: !!this._imgBg(p), imgBg: this._imgBg(p),
         blocks: this._blocks(p.body),
+        isFb: isFbPost(p),
         copyLink: () => this._copyLink(p.id),
         canDrop: s.admin,
         dropIdle: String(s.drop) !== String(p.id),
