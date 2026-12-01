@@ -100,7 +100,7 @@
           <a href="{{ c.href }}" style="display:flex;flex-direction:column;text-decoration:none;color:inherit;background:rgba(255,255,255,0.05);border:1px solid {{ c.ring }};border-radius:15px;overflow:hidden;box-shadow:{{ c.shadow }};transition:all 0.3s ease;" style-hover="transform:translateY(-5px);border-color:rgba(255,215,0,0.4);box-shadow:0 18px 40px rgba(0,0,0,0.5);">
             <div style="position:relative;height:190px;background:#0f0e0c;overflow:hidden;">
               <sc-if value="{{ c.hasCover }}" hint-placeholder-val="{{ false }}">
-                <div style="position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;background-image:url({{ c.coverUrl }});background-position:{{ c.coverPos }};"></div>
+                <div style="position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;background-image:url({{ c.coverUrl }});background-position:{{ c.coverPos }};filter:{{ c.fbFilter }};"></div>
               </sc-if>
               <sc-for list="{{ c.strips }}" as="s" hint-placeholder-count="0">
                 <div style="position:absolute;top:0;bottom:0;background-size:cover;background-repeat:no-repeat;background-position:center 18%;{{ s.style }}"></div>
@@ -120,8 +120,14 @@
               <sc-if value="{{ c.isBundle }}" hint-placeholder-val="{{ false }}">
                 <p style="font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:#8fb0f0;margin:0;">{{ c.bundleLine }}</p>
               </sc-if>
+              <sc-if value="{{ c.isFb }}" hint-placeholder-val="{{ false }}">
+                <p style="font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:#e3c79e;margin:0;">{{ c.fbLine }}</p>
+              </sc-if>
               <h3 style="font-family:'Cinzel',Georgia,serif;font-size:1.18rem;font-weight:700;letter-spacing:0.04em;line-height:1.2;margin:0;color:#fff;text-wrap:balance;">{{ c.name }}</h3>
               <p style="font-size:0.76rem;color:rgba(255,255,255,0.45);margin:0;">{{ c.meta }}</p>
+              <sc-if value="{{ c.isMixed }}" hint-placeholder-val="{{ false }}">
+                <p style="font-size:0.7rem;color:#e3c79e;margin:0;display:flex;align-items:center;gap:8px;">{{ c.mixLine }}<span style="flex:1;max-width:90px;height:4px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;"><span style="display:block;height:100%;width:{{ c.mixW }};background:#e3c79e;"></span></span></p>
+              </sc-if>
               <div style="display:flex;align-items:center;margin-top:4px;">
                 <sc-for list="{{ c.faces }}" as="f" hint-placeholder-count="3">
                   <span title="{{ f.name }}" style="width:26px;height:26px;border-radius:999px;border:1.5px solid #1f1e1c;margin-right:-6px;background:#2a2826;background-size:cover;background-position:center 20%;display:inline-flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:0.6rem;color:rgba(255,215,0,0.6);{{ f.style }}">{{ f.letter }}</span>
@@ -178,7 +184,7 @@
       <div style="position:relative;max-width:1200px;min-height:480px;margin:0 auto;border-radius:15px;overflow:hidden;background:#1a1a1a;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:flex-end;">
         <div style="position:absolute;top:0;right:0;bottom:0;width:max(62%,min(100%,560px));background:#0f0e0c;">
           <sc-if value="{{ a.hasCover }}" hint-placeholder-val="{{ false }}">
-            <div style="position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;background-image:url({{ a.coverUrl }});background-position:{{ a.coverPos }};"></div>
+            <div style="position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;background-image:url({{ a.coverUrl }});background-position:{{ a.coverPos }};filter:{{ a.fbFilter }};"></div>
           </sc-if>
           <sc-for list="{{ a.strips }}" as="s" hint-placeholder-count="0">
             <div style="position:absolute;top:0;bottom:0;background-size:cover;background-repeat:no-repeat;background-position:center 16%;{{ s.style }}"></div>
@@ -193,6 +199,13 @@
         <div style="position:relative;padding:clamp(150px,24vw,170px) clamp(22px,5vw,56px) clamp(30px,5vw,52px);max-width:620px;box-sizing:border-box;">
           <p style="font-size:0.72rem;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,215,0,0.72);margin:0 0 12px;">{{ a.overline }} <span style="margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid rgba(100,149,237,0.45);color:#6495ed;font-size:0.6rem;">бета</span></p>
           <h1 style="font-family:'Cinzel',Georgia,serif;font-size:clamp(2.1rem,4.6vw,4rem);font-weight:700;letter-spacing:0.05em;line-height:1.04;color:#fff;margin:0;text-shadow:0 0 40px rgba(255,215,0,0.15);overflow-wrap:break-word;text-wrap:balance;">{{ a.name }}</h1>
+          <sc-if value="{{ a.isFb }}" hint-placeholder-val="{{ false }}">
+            <p style="margin:14px 0 0;"><span style="display:inline-flex;align-items:center;gap:6px;font-size:0.64rem;letter-spacing:0.14em;text-transform:uppercase;padding:4px 11px;border-radius:999px;color:#e3c79e;border:1px solid rgba(227,199,158,0.45);background:rgba(15,14,12,0.6);">{{ a.fbPill }}</span></p>
+            <p style="font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:1.02rem;line-height:1.45;color:rgba(240,226,204,0.72);margin:10px 0 0;max-width:520px;">{{ a.fbNote }}</p>
+          </sc-if>
+          <sc-if value="{{ a.isMixed }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size:0.8rem;color:#e3c79e;margin:12px 0 0;">{{ a.mixLine }}</p>
+          </sc-if>
           <sc-if value="{{ a.hasAlt }}" hint-placeholder-val="{{ false }}">
             <p style="font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:1.1rem;color:rgba(255,255,255,0.45);margin:10px 0 0;">{{ a.altLine }}</p>
           </sc-if>
@@ -238,6 +251,13 @@
               <label style="display:flex;align-items:center;gap:8px;font-size:0.76rem;color:rgba(255,255,255,0.55);">↑ ↓<input type="range" min="0" max="100" value="{{ ed.fy }}" data-k="fy" onInput="{{ setFocus }}" onChange="{{ setFocus }}" style="width:150px;accent-color:#ffd700;"></label>
             </div>
           </sc-if>
+          <div style="display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:#e3c79e;">↺ Флешбек</span>
+            <div style="display:inline-flex;border:1px solid rgba(255,255,255,0.14);border-radius:999px;overflow:hidden;">
+              <sc-for list="{{ ed.fbModes }}" as="m" hint-placeholder-count="3"><button data-m="{{ m.id }}" onClick="{{ setFbMode }}" style="cursor:pointer;border:none;padding:6px 13px;font-size:0.74rem;background:{{ m.bg }};color:{{ m.ink }};">{{ m.label }}</button></sc-for>
+            </div>
+            <input type="text" value="{{ ed.fbWhen }}" onInput="{{ setFbWhen }}" onChange="{{ setFbWhen }}" maxlength="80" placeholder="Коли це було — напр. «за 12 років до основних подій»" style="flex:1 1 260px;min-width:0;box-sizing:border-box;border-radius:999px;padding:7px 14px;font-size:0.8rem;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);color:#fff;outline:none;">
+          </div>
           <textarea value="{{ ed.blurb }}" onInput="{{ setBlurb }}" onChange="{{ setBlurb }}" rows="3" maxlength="1200" placeholder="Вступ від рецепції — необовʼязково. Стоїть над згенерованим зведенням." style="width:100%;box-sizing:border-box;resize:vertical;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:10px 14px;color:#fff;font-family:'EB Garamond',Georgia,serif;font-size:1.02rem;line-height:1.5;outline:none;"></textarea>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <button onClick="{{ save }}" disabled="{{ ed.busy }}" style="background:#ffd700;border:1px solid #ffd700;color:#1a1a1a;border-radius:999px;padding:8px 20px;font-family:'Cinzel',serif;font-size:0.8rem;font-weight:700;letter-spacing:0.04em;cursor:pointer;transition:all 0.3s ease;" style-hover="box-shadow:0 0 22px rgba(255,215,0,0.4);transform:scale(1.03);">{{ ed.saveLabel }}</button>
@@ -376,6 +396,20 @@ function arcKey(s) {
     .replace(/[yу]/g, 'у').replace(/ґ/g, 'г')
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
+// ── Флешбеки (2026-12-01): слово «флешбек» на краю назви арки або окремим тегом.
+// Назву в базі не чіпаємо (ключ арки, підписки, черга, хронологія — з неї), лише показ:
+// «Перша зустріч флешбек» → «Перша зустріч» + ↺. «Пожежа» і «Пожежа флешбек» — дві різні арки.
+const FB_HEAD = /^[\s(\[]*флешбеки?(?![\p{L}\p{N}])[\s)\]:\-–—_.,]*/iu;
+const FB_TAIL = /[\s(\[:\-–—_.,]*(?<![\p{L}\p{N}])флешбеки?[\s)\]]*$/iu;
+function fbSplit(name) {
+  const s = String(name || '');
+  let t = s.replace(FB_HEAD, '');
+  if (t === s) t = s.replace(FB_TAIL, '');
+  return t === s ? { title: s, fb: false } : { title: t.trim(), fb: true };
+}
+const isFbTag = (v) => { const x = fbSplit(v); return x.fb && !x.title; };
+const FB_INK = '#e3c79e';
+const FB_SEPIA = 'sepia(0.7) saturate(0.75) brightness(0.88)';
 const splitArcs = (v) => String(v || '').split(' / ').map((s) => s.trim()).filter(Boolean);
 function editDist(a, b) {
   if (a === b) return 0;
@@ -758,7 +792,7 @@ class Component extends DCLogic {
   }
   async _pages() {
     try {
-      const r = await this._api(`${SUPA_URL}/arc_pages?select=akey,arc,cover,cover_focus,blurb`);
+      const r = await this._api(`${SUPA_URL}/arc_pages?select=*`);
       if (!r.ok) { console.warn('арки: arc_pages —', await r.text(), '(прогнати supabase_arc_pages_migration.sql)'); return null; }
       const m = {};
       for (const p of await r.json()) m[p.akey] = p;
@@ -784,6 +818,8 @@ class Component extends DCLogic {
     const spell = new Map();
     for (const g of groups) {
       g.key = arcKey(g.name); g.posts = 0; g.first = null; g.last = null; g.cast = new Map(); g.times = [];
+      const fs = fbSplit(g.name);
+      g.fbName = fs.fb; g.collector = fs.fb && !fs.title; g.title = g.collector ? 'Флешбеки без арки' : fs.title; g.fbN = 0;
       for (const v of g.all) spell.set(v, g);
     }
     for (const p of posts) {
@@ -796,11 +832,14 @@ class Component extends DCLogic {
       const who = (ch && ch.name) || (npc && npc.name) || String(p.character_name || '').trim() || String(p.tag_name || '').trim() || '';
       const pic = (ch && ch.image) || (npc && npc.image) || '';
       const seen = new Set();
-      for (const a of splitArcs(p.tag_arc)) {
+      // Голий #флешбек поруч з іншою аркою — позначка цьому допису, а не окрема «арка»
+      const pcs = splitArcs(p.tag_arc), rest = pcs.filter((v) => !isFbTag(v)), fbPost = rest.length < pcs.length && rest.length > 0;
+      for (const a of (rest.length ? rest : pcs)) {
         const g = spell.get(a);
         if (!g || seen.has(g)) continue;
         seen.add(g);
         g.posts++; g.times.push(at);
+        if (fbPost) g.fbN++;
         if (!g.first || at < g.first.at) g.first = { at, id: p.id, who };
         if (!g.last || at >= g.last.at) g.last = { at, id: p.id, who };
         if (!who) continue;
@@ -818,6 +857,16 @@ class Component extends DCLogic {
       g.times.sort((a, b) => a - b);
     }
     return groups.filter((g) => g.posts > 0);
+  }
+  // Флешбек чи ні: ручне рішення рецепції (arc_pages.flashback) → інакше авто:
+  // слово в назві або ≥ 60% дописів з голим #флешбек.
+  _fb(g) {
+    if (!g || g.bundle) return { on: false, n: 0, mixed: false, when: '', mode: 'auto', auto: false };
+    const pg = this._page(g), mode = (pg && pg.flashback) || 'auto';
+    const n = g.fbName ? g.posts : (g.fbN || 0);
+    const auto = !!g.fbName || (g.posts > 0 && n / g.posts >= 0.6);
+    const on = mode === 'yes' ? true : mode === 'no' ? false : auto;
+    return { on, n, mixed: !on && n > 0, when: String((pg && pg.fb_when) || '').trim(), mode, auto };
   }
   _page(g) {
     const P = this.state.pages || {};
@@ -871,6 +920,8 @@ class Component extends DCLogic {
       cover: ed.cover || null,
       cover_focus: ed.cover ? `${Math.round(ed.fx)} ${Math.round(ed.fy)}` : null,
       blurb: String(ed.blurb || '').trim() || null,
+      flashback: ed.fbMode === 'yes' || ed.fbMode === 'no' ? ed.fbMode : null,
+      fb_when: String(ed.fbWhen || '').trim() || null,
       updated_at: new Date().toISOString(),
     };
     try {
@@ -882,7 +933,7 @@ class Component extends DCLogic {
       if (!r.ok) {
         const t = await r.text();
         console.warn('арки: збереження —', t);
-        this.setState((s) => ({ edit: { ...s.edit, busy: false, msg: /arc_pages/.test(t) ? 'Немає таблиці — прогнати міграцію.' : 'Не збереглося. Ви адмін?', bad: true } }));
+        this.setState((s) => ({ edit: { ...s.edit, busy: false, msg: /flashback|fb_when/.test(t) ? 'Для флешбеків треба прогнати supabase_arc_flashback_migration.sql.' : /arc_pages/.test(t) ? 'Немає таблиці — прогнати міграцію.' : 'Не збереглося. Ви адмін?', bad: true } }));
         return;
       }
       this.setState((s) => ({ pages: { ...s.pages, [g.key]: row }, noPages: false, edit: null }));
@@ -902,7 +953,7 @@ class Component extends DCLogic {
       coverPos: `${fx}% ${fy}%`,
       strips: cover ? [] : collage(urls, seed(g.key) % 2 === 1),
       noImg: !cover && !urls.length,
-      initials: initials(g.name),
+      initials: initials(g.title || g.name),
       urls,
     };
   }
@@ -910,17 +961,23 @@ class Component extends DCLogic {
   _cards() {
     const s = this.state;
     const q = arcKey(s.q);
-    let list = s.arcs.filter((g) => s.filt === 'all' || (s.filt === 'bundle' ? g.bundle : g.state === s.filt));
+    let list = s.arcs.filter((g) => s.filt === 'all' || (s.filt === 'bundle' ? g.bundle : s.filt === 'fb' ? this._fb(g).on : g.state === s.filt));
     if (s.mineOnly) list = list.filter((g) => g.mine);
     if (q) list = list.filter((g) => arcKey(g.all.join(' ')).includes(q) || g.castList.some((c) => arcKey(c.name).includes(q)));
-    list = list.slice().sort(s.sort === 'size' ? (a, b) => b.posts - a.posts : (a, b) => b.last.at - a.last.at);
+    const by = s.sort === 'size' ? (a, b) => b.posts - a.posts : (a, b) => b.last.at - a.last.at;
+    list = list.slice().sort((a, b) => (a.collector ? 1 : 0) - (b.collector ? 1 : 0) || by(a, b));
     return list.map((g) => {
       const cv = this._coverOf(g, null);
       const k = g.castList.length;
+      const fb = this._fb(g);
       return {
         ...cv,
         href: '#arcs/' + encodeURIComponent(g.name),
-        name: g.name,
+        name: g.title || g.name,
+        isFb: fb.on, fbLine: '↺ ' + (g.collector ? 'Дописи-флешбеки без арки' : 'Флешбек' + (fb.when ? ' · ' + fb.when : '')),
+        fbFilter: fb.on ? FB_SEPIA : 'none',
+        ...(fb.on && Array.isArray(cv.strips) ? { strips: cv.strips.map((x) => ({ ...x, style: String(x.style || '') + 'filter:' + FB_SEPIA + ';' })) } : {}),
+        isMixed: fb.mixed, mixLine: `↺ ${fb.n} з ${g.posts} ${plural(g.posts, POSTS_W)} — флешбек`, mixW: Math.max(4, Math.round(fb.n / Math.max(1, g.posts) * 100)) + '%',
         meta: `${g.posts} ${plural(g.posts, POSTS_W)} · ${k} ${plural(k, ['учасник', 'учасники', 'учасників'])} · востаннє ${rel(g.last.at)}`,
         status: STATE_UA[g.state],
         pillBg: g.live ? 'rgba(255,215,0,0.14)' : g.state === 'closed' ? 'rgba(15,14,12,0.78)' : 'rgba(10,9,8,0.6)',
@@ -1007,9 +1064,15 @@ class Component extends DCLogic {
     const charHref = (c) => c.ch ? '#characters/' + encodeURIComponent(c.ch.id) : '#arcs/' + encodeURIComponent(g.name);
     const blurb = ed ? String(ed.blurb || '').trim() : String((pg && pg.blurb) || '').trim();
     const alt = g.all.filter((v) => v !== g.name);
+    const fb = this._fb(g);
     return {
       ...cv,
-      name: g.name,
+      name: g.title || g.name,
+      isFb: fb.on, fbPill: '↺ флешбек' + (fb.when ? ' · ' + fb.when : ''),
+      fbNote: g.collector ? 'Тут зібрано дописи з тегом #флешбек, які не мають іншої арки.' : 'Це спогад: події арки відбуваються раніше за теперішній час гри. У «Хронології» її ставлять туди, де вона сталася, а не де її грали.',
+      isMixed: fb.mixed, mixLine: `↺ ${fb.n} з ${g.posts} ${plural(g.posts, POSTS_W)} цієї арки — флешбек (тег #флешбек поруч із назвою арки).`,
+      fbFilter: fb.on ? FB_SEPIA : 'none',
+      ...(fb.on && Array.isArray(cv.strips) ? { strips: cv.strips.map((x) => ({ ...x, style: String(x.style || '') + 'filter:' + FB_SEPIA + ';' })) } : {}),
       overline: (g.bundle ? '✦ Збірка · ' : '✦ Арка · ') + STATE_UA[g.state],
       readTitle: g.bundle ? 'Уся збірка' : 'Уся арка',
       hasMembers: !!g.bundle,
@@ -1073,6 +1136,9 @@ class Component extends DCLogic {
       mini: collage(urls, seed(g.key) % 2 === 1),
       comboBorder: ed.cover ? 'rgba(255,255,255,0.12)' : '#ffd700',
       fx: ed.fx, fy: ed.fy, blurb: ed.blurb || '',
+      fbWhen: ed.fbWhen || '',
+      fbModes: [['auto', 'Авто · ' + (this._fb(g).auto ? 'так' : 'ні')], ['yes', 'Так'], ['no', 'Ні']].map(([id, label]) => ({ key: id, id, label,
+        bg: (ed.fbMode || 'auto') === id ? 'rgba(227,199,158,0.16)' : 'transparent', ink: (ed.fbMode || 'auto') === id ? '#e3c79e' : 'rgba(255,255,255,0.6)' })),
       hasFocus: !!ed.cover, busy: !!ed.busy,
       saveLabel: ed.busy ? 'Зберігаю…' : 'Зберегти',
       hasMsg: !!ed.msg, msg: ed.msg || '', msgInk: ed.bad ? '#ff4d4d' : 'rgba(255,215,0,0.85)',
@@ -1095,7 +1161,7 @@ class Component extends DCLogic {
   _saved(id) {
     return (this.state.chrono[id] || []).slice().sort((a, b) => a.pos - b.pos).map((r) => {
       const g = this._grpOf(r.akey, r.arc);
-      return { key: g ? g.key : r.akey, name: g ? g.name : r.arc, note: r.note || '' };
+      return { key: g ? g.key : r.akey, name: g ? (g.title || g.name) + (this._fb(g).on ? ' ↺' : '') : r.arc, note: r.note || '' };
     });
   }
   // ── Хронологія (бета): дерево на гнучкій шкалі (варіант 2b); «весь світ» прибрано 2026-10-19 ──
@@ -1112,7 +1178,7 @@ class Component extends DCLogic {
         g.cmap = new Map();
         if (g.bundle) continue;
         // «Флешбек» — збірна арка, не сюжет: у хронологію не йде (порожня cmap = арки немає)
-        if (/^\s*флешбеки?\s*$/i.test(g.name || '')) continue;
+        if (g.collector) continue;
         for (const c of g.castList) if (c.ch && this._cm[String(c.ch.id)]) g.cmap.set(String(c.ch.id), { first: c.first || g.first.at, last: c.last || g.last.at, n: c.n });
       }
       this._cmArcs = s.arcs;
@@ -1309,7 +1375,8 @@ class Component extends DCLogic {
     });
     for (const n of lay.nodes) {
       const p = pts.get(n.key), multi = n.P.length > 1, side = !multi && lay.tr && lay.tr[n.P[0]].get(n.key);
-      const tip = n.g.name + (multi ? ' · ' + n.P.map((i) => this._cm[lay.lanes[i].id].name).join(', ') : '') + (side ? ' · паралельно з іншою аркою' : '');
+      const nfb = this._fb(n.g).on;
+      const tip = (nfb ? '↺ флешбек · ' : '') + (n.g.title || n.g.name) + (multi ? ' · ' + n.P.map((i) => this._cm[lay.lanes[i].id].name).join(', ') : '') + (side ? ' · паралельно з іншою аркою' : '');
       const parts = [h('title', { key: 't' }, tip)];
       if (o.style === 'metro') {
         if (multi) {
@@ -1327,6 +1394,7 @@ class Component extends DCLogic {
         parts.push(h('circle', { key: 'n', cx: p.x, cy: p.cy, r: o.big ? 8 : 6.5, fill: '#1a1a1a', stroke: c, strokeWidth: 2.5, opacity: fade }));
         parts.push(h('circle', { key: 'i', cx: p.x, cy: p.cy, r: 2.6, fill: c, opacity: fade }));
       } else parts.push(h('circle', { key: 'n', cx: p.x, cy: p.per.get(n.P[0]), r: o.dot || 5, fill: o.color(n.P[0]), opacity: o.op(n.P[0]) }));
+      if (nfb) { const cy0 = multi ? p.cy : p.per.get(n.P[0]); if (cy0 != null) parts.push(h('circle', { key: 'fb', cx: p.x, cy: cy0, r: 10, fill: 'none', stroke: FB_INK, strokeWidth: 1.4, strokeDasharray: '2 3', opacity: 0.9 })); }
       const lab = o.label && o.label(n, p);
       if (lab) parts.push(h('text', { key: 'l', x: lab.x, y: lab.y, fill: lab.fill, fontSize: lab.size || 12.5, fontFamily: "'EB Garamond', Georgia, serif", textAnchor: lab.anchor || 'middle', transform: lab.rot ? `rotate(${lab.rot} ${lab.x} ${lab.y})` : undefined, opacity: lab.op == null ? 1 : lab.op }, lab.text));
       kids.push(h('a', { key: 'a' + n.key, href: '#arcs/' + encodeURIComponent(n.g.name) }, parts));
@@ -1442,7 +1510,7 @@ class Component extends DCLogic {
     const T = this._timeAxis(lay, 'steps', { X0: LM + 50, MIN: 70, STEP: 96, top: TOP - 40, bottom });
     out.b2Svg = this._draw(lay, { uid: 'b2', LM, style: 'curve', ribbon: true, ribGap: 4, capR: 7, forkGap: 20, extra: T.extra, tail: this._liveTail(lay, T.todayX), leadOp: 0.25,
       X: (n) => T.xs[n.key], Y: (i) => TOP + i * G, color: (i) => TCOL[sel.indexOf(lay.lanes[i].id) % TMAX], width: () => 2.5, op: () => 1, dot: 4.5,
-      label: (n, p) => ({ text: tCut(n.g.name, 30), x: p.x + 4, y: Math.min(...p.per.values()) - (n.P.length > 1 ? 14 : 10), rot: -32, anchor: 'start', fill: n.P.length > 1 ? '#ffe9a3' : 'rgba(255,255,255,0.7)', size: 12 }),
+      label: (n, p) => ({ text: (this._fb(n.g).on ? '↺ ' : '') + tCut(n.g.title || n.g.name, 30), x: p.x + 4, y: Math.min(...p.per.values()) - (n.P.length > 1 ? 14 : 10), rot: -32, anchor: 'start', fill: n.P.length > 1 ? '#ffe9a3' : 'rgba(255,255,255,0.7)', size: 12 }),
       W: T.todayX + 80, H: T.H });
     return out;
   }
@@ -1478,6 +1546,7 @@ class Component extends DCLogic {
     const nMine = s.arcs.filter((x) => x.mine).length;
     const nShut = s.arcs.filter((x) => !x.bundle && x.state === 'closed').length;
     const nBund = s.arcs.filter((x) => x.bundle).length;
+    const nFb = s.arcs.filter((x) => this._fb(x).on).length;
     const nArc = s.arcs.length - nBund;
     const mOn = s.mineOnly;
     return {
@@ -1499,7 +1568,7 @@ class Component extends DCLogic {
       showArc: !!g,
       q: s.q,
       setQ: (e) => this.setState({ q: e.target.value }),
-      filtTabs: FILT.concat(nBund ? [['bundle', 'Збірки']] : []).map(([id, label]) => ({
+      filtTabs: FILT.concat(nBund ? [['bundle', 'Збірки']] : []).concat(nFb ? [['fb', '↺ Флешбеки · ' + nFb]] : []).map(([id, label]) => ({
         label,
         bg: s.filt === id ? 'rgba(255,215,0,0.14)' : 'transparent',
         border: s.filt === id ? 'rgba(255,215,0,0.32)' : 'transparent',
@@ -1548,13 +1617,15 @@ class Component extends DCLogic {
         if (s.edit) { this.setState({ edit: null }); return; }
         const pg = this._page(g);
         const [fx, fy] = focusOf(pg && pg.cover_focus);
-        this.setState({ edit: { cover: (pg && pg.cover) || null, fx, fy, blurb: (pg && pg.blurb) || '' } });
+        this.setState({ edit: { cover: (pg && pg.cover) || null, fx, fy, blurb: (pg && pg.blurb) || '', fbMode: (pg && pg.flashback) || 'auto', fbWhen: (pg && pg.fb_when) || '' } });
         this._loadGal(g);
       },
       pickCombo: () => setEd({ cover: null }),
       pickCover: (e) => setEd({ cover: e.currentTarget.getAttribute('data-u') }),
       setFocus: (e) => setEd({ [e.target.getAttribute('data-k')]: Number(e.target.value) }),
       setBlurb: (e) => setEd({ blurb: e.target.value }),
+      setFbMode: (e) => setEd({ fbMode: e.currentTarget.getAttribute('data-m') }),
+      setFbWhen: (e) => setEd({ fbWhen: e.target.value }),
       save: () => g && this._saveEdit(g),
       readFeed: () => g && this._feed(g, false),
       toReader: () => { try { const el = document.getElementById('arc-reader'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' }); } catch (e) {} },

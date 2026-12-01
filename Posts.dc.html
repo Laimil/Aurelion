@@ -92,7 +92,7 @@
                       <div style="display:flex;flex-wrap:wrap;gap:6px;">
                         <sc-for list="{{ arcChips }}" as="a" hint-placeholder-count="3">
                           <button onClick="{{ pickArc }}" data-v="{{ a.name }}" title="{{ a.title }}" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:999px;padding:6px 12px;font-size:0.78rem;background:{{ a.bg }};border:1px solid {{ a.border }};color:{{ a.color }};">
-                            {{ a.name }}
+                            {{ a.label }}
                             <sc-if value="{{ a.hasAlt }}" hint-placeholder-val="{{ false }}">
                               <span style="font-size:0.64rem;opacity:0.55;">✎ {{ a.altLabel }}</span>
                             </sc-if>
@@ -395,6 +395,16 @@ function arcKey(s) {
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 const ARC_SEP = ' / ';
+// Флешбеки (як в Arcs.dc.html): «флешбек» на краю назви арки → показ без слова й з ↺; голий #флешбек — позначка допису.
+const FB_HEAD = /^[\s(\[]*флешбеки?(?![\p{L}\p{N}])[\s)\]:\-–—_.,]*/iu;
+const FB_TAIL = /[\s(\[:\-–—_.,]*(?<![\p{L}\p{N}])флешбеки?[\s)\]]*$/iu;
+function fbSplit(name) {
+  const s = String(name || '');
+  let t = s.replace(FB_HEAD, '');
+  if (t === s) t = s.replace(FB_TAIL, '');
+  return t === s ? { title: s, fb: false } : { title: t.trim(), fb: true };
+}
+function arcLabel(a) { const x = fbSplit(a); return x.fb ? (x.title ? x.title + ' ↺' : '↺ флешбек') : a; }
 function splitArcs(v) {
   return String(v || '').split(ARC_SEP).map((s) => s.trim()).filter(Boolean);
 }
@@ -1363,7 +1373,7 @@ class Component extends DCLogic {
       const len = plainOf(p.body).length;
       const bits = [];
       const arcs = splitArcs(p.tag_arc);
-      if (arcs.length) bits.push(arcs.join(' / '));
+      if (arcs.length) bits.push(arcs.map(arcLabel).join(' / '));
       bits.push(this._fmt(p.created_at));
       bits.push(len.toLocaleString('uk-UA') + ' знаків');
       if (parts > 1) bits.push(parts + ' ' + this._partsWord(parts));
@@ -1545,7 +1555,7 @@ class Component extends DCLogic {
         const bits = [];
         if (all.length > 1) bits.push('Зведено написання: ' + all.join(' · '));
         if (who.length) bits.push('Причетні: ' + who.join(', '));
-        return { name: a, hasAlt: all.length > 1, altLabel: all.length + ' написання', title: bits.length ? bits.join('\n') : a, ...this._pill(s.fArc.includes(a)) };
+        return { name: a, label: arcLabel(a), hasAlt: all.length > 1, altLabel: all.length + ' написання', title: bits.length ? bits.join('\n') : a, ...this._pill(s.fArc.includes(a)) };
       }),
       hasArcs: s.arcs.length > 0,
       q: s.q,
