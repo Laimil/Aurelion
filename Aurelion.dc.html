@@ -464,7 +464,7 @@ a:hover{color:#a8c4f7;}
   <dc-import name="Nav" nav-items="{{ navItems }}" nav-open="{{ navOpen }}" toggle-nav="{{ toggleNav }}" close-nav="{{ closeNav }}" nav-burger-label="{{ navBurgerLabel }}" nav-join-active="{{ navJoinActive }}" show-nav-search="{{ showNavSearch }}" home-search-val="{{ homeSearchVal }}" set-home-search="{{ setHomeSearch }}" home-search-key="{{ homeSearchKey }}" home-search-active="{{ homeSearchActive }}" home-search-results="{{ homeSearchResults }}" home-search-empty="{{ homeSearchEmpty }}" open-search-result="{{ openSearchResult }}" user-chip-active="{{ userChipActive }}" user-chip-title="{{ userChipTitle }}" user-chip-bg="{{ userChipBg }}" user-chip-border="{{ userChipBorder }}" user-chip-color="{{ userChipColor }}" user-chip-glyph="{{ userChipGlyph }}" user-chip-label="{{ userChipLabel }}" turns-has="{{ turnsHas }}" turns-num="{{ turnsNum }}" turns-p-has="{{ turnsPHas }}" turns-p-num="{{ turnsPNum }}" nav-style-opts="{{ navStyleOpts }}" set-nav-style="{{ setNavStyle }}" hint-size="100%,0px"></dc-import>
 </sc-if>
 <sc-if value="{{ navNew }}" hint-placeholder-val="{{ true }}">
-  <dc-import name="Nav New" site-admin="{{ siteAdmin }}" chron-on="{{ chronOn }}" page="{{ navPage }}" char-mode="{{ navCharMode }}" fun-tabs="{{ funTabs }}" life-tabs="{{ lifeTabs }}" audio-dock-show="{{ audioDockShow }}" toggle-audio-dock="{{ toggleAudioDock }}" signed-in="{{ signedIn }}" user-chip-title="{{ userChipTitle }}" turns-has="{{ turnsHas }}" turns-num="{{ turnsNum }}" turns-p-has="{{ turnsPHas }}" turns-p-num="{{ turnsPNum }}" home-search-val="{{ homeSearchVal }}" set-home-search="{{ setHomeSearch }}" home-search-key="{{ homeSearchKey }}" home-search-results="{{ homeSearchResults }}" home-search-empty="{{ homeSearchEmpty }}" open-search-result="{{ openSearchResult }}" clear-home-search="{{ clearHomeSearch }}" set-nav-style="{{ setNavStyle }}" hint-size="100%,0px"></dc-import>
+  <dc-import name="Nav New" site-admin="{{ siteAdmin }}" chron-on="{{ chronOn }}" page="{{ navPage }}" char-mode="{{ navCharMode }}" fun-tabs="{{ funTabs }}" life-tabs="{{ lifeTabs }}" audio-dock-show="{{ audioDockShow }}" toggle-audio-dock="{{ toggleAudioDock }}" signed-in="{{ signedIn }}" notices="{{ noticesList }}" notices-unread="{{ noticesUnread }}" notices-on="{{ noticesOn }}" notices-seen="{{ noticesSeen }}" notices-refresh="{{ noticesRefresh }}" user-chip-title="{{ userChipTitle }}" turns-has="{{ turnsHas }}" turns-num="{{ turnsNum }}" turns-p-has="{{ turnsPHas }}" turns-p-num="{{ turnsPNum }}" home-search-val="{{ homeSearchVal }}" set-home-search="{{ setHomeSearch }}" home-search-key="{{ homeSearchKey }}" home-search-results="{{ homeSearchResults }}" home-search-empty="{{ homeSearchEmpty }}" open-search-result="{{ openSearchResult }}" clear-home-search="{{ clearHomeSearch }}" set-nav-style="{{ setNavStyle }}" hint-size="100%,0px"></dc-import>
 </sc-if>
 <!-- ═══ ПУТІВНИК ═══ язичок «? Що тут» + шторка (Guide.dc.html). Вмикається в адмінці
      («Налаштування» → Путівник, site_settings.guide_on); адміни бачать його завжди. -->
@@ -7506,7 +7506,7 @@ class Component extends DCLogic {
       // «увійдіть у віконце знову» обіцяв би те, чого без перезавантаження
       // сторінки не буває. Це одна спроба на вхід, а не повторення по колу.
       this._arcReq = {};
-      this.setState({ userNick: nick, userStatus: status, userId: uid, charArcsFail: {} }, () => this._loadTurns(true));
+      this.setState({ userNick: nick, userStatus: status, userId: uid, charArcsFail: {} }, () => { this._loadTurns(true); this._loadNotices(true); });
     }
   };
 
@@ -7560,7 +7560,54 @@ class Component extends DCLogic {
     this._turnsAt = Date.now();
     if (n !== (this.state.turnsN || 0) || p !== (this.state.turnsP || 0)) this.setState({ turnsN: n, turnsP: p });
   };
-  _turnsTick = () => { if (document.visibilityState === 'visible') this._loadTurns(); };
+  // ── Дзвіночок: сповіщення гравця (supabase_notices_migration.sql) ──
+  // my_notices() сам дописує «фамільяр повернувся», коли час розвідки минув.
+  // Без міграції — 404, і дзвіночок просто не показується до перезавантаження.
+  _loadNotices = async (force) => {
+    if (this._noticesOff) return;
+    if (!this._userTok() && !this._userRef()) {
+      if ((this.state.notices || []).length || this.state.noticesUnread) this.setState({ notices: [], noticesUnread: 0, noticesReady: false });
+      return;
+    }
+    if (!force && this._noticesAt && Date.now() - this._noticesAt < 60000) return;
+    this._noticesAt = Date.now();
+    try {
+      await this._userFresh();
+      const go = () => fetch(`${SUPA_URL}/rpc/my_notices`, {
+        method: 'POST', body: '{}',
+        headers: { apikey: SUPA_KEY, 'Authorization': 'Bearer ' + this._userTok(), 'Content-Type': 'application/json' },
+      });
+      let r = await go();
+      if (r.status === 401 && await this._userRenew(true)) r = await go();
+      if (r.status === 404) { this._noticesOff = true; return; }
+      if (!r.ok) { console.warn('сповіщення:', r.status); return; }
+      const d = await r.json();
+      this.setState({ notices: Array.isArray(d && d.items) ? d.items : [], noticesUnread: Number(d && d.unread) || 0, noticesReady: true });
+    } catch (e) { console.warn('сповіщення:', String(e)); }
+  };
+  _noticesSeen = async () => {
+    this.setState(st => ({ noticesUnread: 0, notices: (st.notices || []).map(x => ({ ...x, seen: true })) }));
+    try {
+      await fetch(`${SUPA_URL}/rpc/notices_seen`, {
+        method: 'POST', body: '{}',
+        headers: { apikey: SUPA_KEY, 'Authorization': 'Bearer ' + this._userTok(), 'Content-Type': 'application/json' },
+      });
+    } catch (e) { console.warn('сповіщення (прочитано):', String(e)); }
+  };
+  _noticeWhen(at) {
+    const t = Date.parse(at || '');
+    if (!t) return '';
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'щойно';
+    if (m < 60) return m + ' хв тому';
+    const h = Math.round(m / 60);
+    if (h < 24) return h + ' год тому';
+    const d = new Date(t), y = new Date(Date.now() - 864e5);
+    if (d.toDateString() === y.toDateString()) return 'учора';
+    return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
+  }
+
+  _turnsTick = () => { if (document.visibilityState === 'visible') { this._loadTurns(); this._loadNotices(); } };
 
   // Запрошення на Головній: знеособлені числа постів, лише гостям.
   async _loadJoinTease() {
@@ -10274,6 +10321,11 @@ class Component extends DCLogic {
       turnsPHas: signedIn && !s.turnsN && !!((s.turnsP || 0) + (s.turnsA || 0)),
       turnsPNum: String(((s.turnsP || 0) + (s.turnsA || 0)) || ''),
       userChipTitle: signedIn ? (s.turnsN ? `Ваш хід в арках: ${s.turnsN} — до кабінету` : (s.turnsP || s.turnsA) ? [s.turnsP ? `Нові дописи в арках, де ви чекали: ${s.turnsP}` : '', s.turnsA ? `Тихі арки чекають відповіді: ${s.turnsA}` : ''].filter(Boolean).join(' · ') : 'Мій кабінет — анкети й плітки') : 'Увійти або записатися',
+      noticesOn: signedIn && !!s.noticesReady,
+      noticesList: (s.notices || []).map(x => ({ ...x, when: this._noticeWhen(x.at) })),
+      noticesUnread: s.noticesUnread || 0,
+      noticesSeen: this._noticesSeen,
+      noticesRefresh: () => this._loadNotices(),
       turnsHas: signedIn && !!s.turnsN,
       turnsNum: String(s.turnsN || ''),
       userChipBg: signedIn ? 'rgba(255,215,0,0.07)' : 'rgba(255,255,255,0.04)',

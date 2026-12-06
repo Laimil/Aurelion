@@ -30,6 +30,12 @@
       html.au-kb .au-fbdock,html.au-kb .au-totop,html.au-menu .au-fbdock,html.au-menu .au-totop{display:none!important}
     }
     .nv2-in::placeholder{color:rgba(255,255,255,0.32)}
+    .nv2-bellbox{position:absolute;top:64px;right:16px;width:min(390px,calc(100vw - 24px));max-height:min(72vh,620px);background:rgba(22,20,15,0.98);border:1px solid rgba(255,215,0,0.22);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,0.6);overflow:hidden;display:flex;flex-direction:column}
+    .nv2-note{display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border-radius:10px;text-decoration:none;border:1px solid transparent;transition:background 0.2s ease}
+    .nv2-note:hover,.nv2-note:focus-visible{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.08)}
+    .nv2-note[data-new="true"]{background:rgba(255,215,0,0.07);border-color:rgba(255,215,0,0.18)}
+    .nv2-note-g{flex-shrink:0;width:28px;height:28px;border-radius:50%;border:1px solid;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem;margin-top:1px}
+    @media(max-width:880px){.nv2-bellbox{top:58px;right:12px}}
     .nv2-sub::-webkit-scrollbar{display:none}
     .nv2-fade{display:none}
     html.au-sub body{padding-top:44px}
@@ -53,6 +59,9 @@
       <a href="#audio" title="Аудіотека" aria-label="Аудіотека" style="display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;background:rgba(100,149,237,0.1);border:1px solid rgba(100,149,237,0.3);color:#9db8f0;font-size:0.78rem;text-decoration:none;transition:all 0.3s ease;" style-hover="background:rgba(100,149,237,0.2);color:#fff;">♪<span class="nv2-lbl">Плеєр</span></a>
       <a href="#dice" title="Кинути кубик (d20)" aria-label="Кинути кубик" style="display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid {{ diceBd }};color:{{ diceC }};font-size:0.76rem;font-weight:600;letter-spacing:0.04em;text-decoration:none;transition:all 0.3s ease;" style-hover="border-color:rgba(255,215,0,0.45);color:#ffd700;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"></polygon><polygon points="12,7 17,15.5 7,15.5"></polygon><line x1="12" y1="2" x2="12" y2="7"></line><line x1="21" y1="7" x2="17" y2="15.5"></line><line x1="3" y1="7" x2="7" y2="15.5"></line><line x1="7" y1="15.5" x2="3" y2="17"></line><line x1="17" y1="15.5" x2="21" y2="17"></line><line x1="7" y1="15.5" x2="12" y2="22"></line><line x1="17" y1="15.5" x2="12" y2="22"></line></svg><span class="nv2-lbl" style="font-weight:500;letter-spacing:0;">Кубик</span></a>
       <button onClick="{{ openSearch }}" aria-label="Пошук" title="Пошук ( / )" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.6);font-size:0.78rem;transition:all 0.3s ease;" style-hover="border-color:rgba(255,215,0,0.45);color:#ffd700;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg><span class="nv2-lbl">Пошук</span><span class="nv2-lbl nv2-hide-m" style="font-size:0.66rem;border:1px solid rgba(255,255,255,0.18);border-radius:4px;padding:1px 5px;">/</span></button>
+      <sc-if value="{{ bellOn }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ toggleBell }}" class="nv2-bell" aria-label="{{ bellLabel }}" aria-expanded="{{ bellOpen }}" title="{{ bellLabel }}" style="cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;height:32px;width:36px;border-radius:999px;background:{{ bellBg }};border:1px solid {{ bellBd }};color:{{ bellC }};transition:all 0.3s ease;" style-hover="border-color:rgba(255,215,0,0.45);color:#ffd700;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8.5-3 8.5h18S18 15 18 8"></path><path d="M13.7 20a2 2 0 0 1-3.4 0"></path></svg><sc-if value="{{ bellHasNew }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#ffd700;color:#1a1a1a;font-size:0.64rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(255,215,0,0.5);">{{ bellNum }}</span></sc-if></button>
+      </sc-if>
       <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
         <a href="#cabinet" class="nv2-hide-m" title="{{ userChipTitle }}" style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 14px;box-sizing:border-box;border-radius:999px;background:rgba(255,215,0,0.07);border:1px solid rgba(255,215,0,0.25);color:rgba(255,215,0,0.9);font-size:0.78rem;text-decoration:none;white-space:nowrap;transition:all 0.3s ease;" style-hover="background:rgba(255,215,0,0.15);color:#ffd700;"><dc-import name="Familiar" variant="chip" hint-size="24px,24px"></dc-import>Кабінет<sc-if value="{{ turnsHas }}" hint-placeholder-val="{{ false }}"><span style="height:22px;padding:0 9px;border-radius:999px;background:#ffd700;color:#1a1a1a;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;box-shadow:0 0 12px rgba(255,215,0,0.45);">ваш хід · {{ turnsNum }}</span></sc-if><sc-if value="{{ turnsPHas }}" hint-placeholder-val="{{ false }}"><span style="height:22px;min-width:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:#6495ed;color:#fff;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">{{ turnsPNum }}</span></sc-if><sc-if value="{{ noBadge }}" hint-placeholder-val="{{ true }}"><span style="width:8px;"></span></sc-if></a>
       </sc-if>
@@ -173,6 +182,33 @@
   </sc-for>
 </div>
 
+<!-- ═══ Дзвіночок: сповіщення гравця ═══ -->
+<sc-if value="{{ bellOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeBell }}" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.35);">
+    <div onClick="{{ stop }}" class="nv2-bellbox" role="dialog" aria-label="Сповіщення">
+      <div style="display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <p style="flex:1;margin:0;font-family:'Cinzel',Georgia,serif;font-size:0.9rem;color:#ffd700;letter-spacing:0.05em;">Сповіщення</p>
+        <button type="button" onClick="{{ closeBell }}" style="cursor:pointer;font-size:0.68rem;color:rgba(255,255,255,0.55);background:none;border:1px solid rgba(255,255,255,0.15);border-radius:4px;padding:3px 7px;">Закрити</button>
+      </div>
+      <div style="overflow-y:auto;padding:6px;">
+        <sc-for list="{{ bellItems }}" as="it" hint-placeholder-count="3">
+          <a href="{{ it.href }}" onClick="{{ closeBell }}" class="nv2-note" data-new="{{ it.isNew }}">
+            <span class="nv2-note-g" style="color:{{ it.color }};border-color:{{ it.color }};" aria-hidden="true">{{ it.glyph }}</span>
+            <span style="flex:1;min-width:0;display:block;">
+              <span style="display:block;font-size:0.84rem;color:#fff;line-height:1.35;">{{ it.title }}</span>
+              <sc-if value="{{ it.hasBody }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:0.76rem;color:rgba(255,255,255,0.66);line-height:1.45;margin-top:3px;">{{ it.body }}</span></sc-if>
+              <span style="display:block;font-size:0.68rem;color:rgba(255,255,255,0.45);margin-top:4px;">{{ it.when }}</span>
+            </span>
+          </a>
+        </sc-for>
+        <sc-if value="{{ bellEmpty }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:0;padding:22px 14px;font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:1rem;line-height:1.55;color:rgba(255,255,255,0.62);text-align:center;">Поки тихо. Тут з'являтимуться рішення по ваших заявках в Атлас і правках анкет, а ще — коли фамільяр повернеться з розвідки.</p>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
 <sc-if value="{{ searchOpen }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ closeSearch }}" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.62);display:flex;justify-content:center;align-items:flex-start;padding:11vh 14px 14px;box-sizing:border-box;">
     <div onClick="{{ stop }}" style="width:min(640px,100%);background:rgba(22,20,15,0.98);border:1px solid rgba(255,215,0,0.22);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,0.6);overflow:hidden;display:flex;flex-direction:column;max-height:78vh;">
@@ -246,7 +282,7 @@ const LABEL = { world: 'Світ', chars: 'Персонажі', life: 'Спіл�
 const GLYPH = { world: '◈', chars: '◎', life: '✦', fun: '❖' };
 
 class Component extends DCLogic {
-  state = { open: null, sheet: null, search: false, admin: false, mob: false, mode: 'top' };
+  state = { open: null, sheet: null, search: false, admin: false, mob: false, mode: 'top', bell: false, bellNew: null };
   searchRef = React.createRef();
   subRef = React.createRef();
 
@@ -368,7 +404,17 @@ class Component extends DCLogic {
     const full = (g) => g ? { label: g.label, cap: g.cap, items: g.items.map(deco) } : { label: '', cap: '', items: [] };
     const open = groups.find(g => g.id === s.open) || null;
     const sheet = groups.find(g => g.id === s.sheet) || null;
-    const closeAll = () => this.setState({ open: null, sheet: null, menu: false });
+    const closeAll = () => this.setState({ open: null, sheet: null, menu: false, bell: false });
+    // ── Дзвіночок ── відкриття позначає все прочитаним на сервері, але
+    // підсвітку «нового» тримаємо до закриття: знімок id на мить відкриття.
+    const notes = Array.isArray(p.notices) ? p.notices : [];
+    const unread = Number(p.noticesUnread) || 0;
+    const bellNew = s.bellNew || null;
+    const KIND = {
+      place_accepted: ['◈', '#6ec0b0'], place_returned: ['◈', '#e8a87c'],
+      edit_applied: ['✎', '#6ec0b0'], edit_rejected: ['✎', '#e8a87c'],
+      familiar_back: ['✦', '#ffd76b'],
+    };
     const closeSearch = () => { this.setState({ search: false }); if (p.clearHomeSearch) p.clearHomeSearch(); };
     const results = p.homeSearchResults || [];
     const page = p.page || 'home';
@@ -418,6 +464,26 @@ class Component extends DCLogic {
       diceBd: page === 'dice' ? 'rgba(255,215,0,0.5)' : 'rgba(255,255,255,0.14)',
       diceC: page === 'dice' ? '#ffd700' : 'rgba(255,255,255,0.75)',
       signedIn, isGuest: !signedIn, isAdmin: !!s.admin || !!p.siteAdmin,
+      bellOn: signedIn && !!p.noticesOn,
+      bellOpen: !!s.bell,
+      bellHasNew: unread > 0, bellNum: unread > 9 ? '9+' : String(unread),
+      bellLabel: unread ? 'Сповіщення: нових ' + unread : 'Сповіщення',
+      bellBg: s.bell ? 'rgba(255,215,0,0.12)' : (unread ? 'rgba(255,215,0,0.07)' : 'rgba(255,255,255,0.04)'),
+      bellBd: s.bell || unread ? 'rgba(255,215,0,0.45)' : 'rgba(255,255,255,0.14)',
+      bellC: s.bell || unread ? '#ffd700' : 'rgba(255,255,255,0.7)',
+      bellItems: notes.map(x => {
+        const k = KIND[x.kind] || ['✦', 'rgba(255,255,255,0.6)'];
+        return { href: x.href || '#cabinet', title: x.title || '', body: x.body || '', hasBody: !!x.body, when: x.when || '',
+          isNew: bellNew ? bellNew.indexOf(x.id) !== -1 : !x.seen, glyph: k[0], color: k[1] };
+      }),
+      bellEmpty: notes.length === 0,
+      toggleBell: () => {
+        if (s.bell) { this.setState({ bell: false, bellNew: null }); return; }
+        this.setState({ bell: true, open: null, sheet: null, menu: false, search: false, bellNew: notes.filter(x => !x.seen).map(x => x.id) });
+        if (unread && p.noticesSeen) p.noticesSeen();
+        if (p.noticesRefresh) p.noticesRefresh();
+      },
+      closeBell: () => this.setState({ bell: false, bellNew: null }),
       userChipTitle: p.userChipTitle || '',
       turnsHas: !!p.turnsHas, turnsNum: p.turnsNum || '', turnsPHas: !!p.turnsPHas, turnsPNum: p.turnsPNum || '',
       noBadge: !p.turnsHas && !p.turnsPHas,
