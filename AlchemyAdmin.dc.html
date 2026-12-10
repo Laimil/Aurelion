@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aurelion-design-system-1459239c-fef4-4eaa-9ebe-ec1e057c1a17/tokens/fonts.css">
+  <style>
+    .aa{font-family:Arial,sans-serif;color:#fff;display:flex;flex-direction:column;gap:16px;container-type:inline-size}
+    .aa *{box-sizing:border-box}
+    .aa-h{font-family:'Cinzel',serif;font-size:1.3rem;color:#ffd700;margin:0;letter-spacing:0.05em}
+    .aa-sub{font-size:0.8rem;color:rgba(255,255,255,0.5);margin:4px 0 0;line-height:1.5}
+    .aa-box{background:#161616;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 16px}
+    .aa-stats{display:flex;gap:8px;flex-wrap:wrap}
+    .aa-st{flex:1;min-width:104px;display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;color:#fff;text-align:left}
+    .aa-st[data-on="true"]{border-color:rgba(255,215,0,0.5);background:rgba(255,215,0,0.05)}
+    .aa-st small{font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.45)}
+    .aa-st b{font-weight:400;font-size:0.86rem}
+    .aa-pb{height:3px;border-radius:9px;background:rgba(255,255,255,0.08);overflow:hidden}
+    .aa-pb i{display:block;height:100%;background:#8fe0a8}
+    .aa-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .aa-in{height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#fff;padding:0 11px;font-size:0.82rem;outline:none}
+    .aa-in:focus,.aa-ta:focus{border-color:rgba(255,215,0,0.5)}
+    .aa-ta{width:100%;min-height:150px;border-radius:9px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.25);color:#fff;padding:9px 11px;font-family:'EB Garamond',Georgia,serif;font-size:1rem;line-height:1.5;outline:none;resize:vertical}
+    .aa-btn{height:34px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:none;color:rgba(255,255,255,0.8);font-size:0.78rem;cursor:pointer;white-space:nowrap}
+    .aa-btn[disabled]{opacity:0.35;cursor:default}
+    .aa-gold{background:#ffd700;border-color:#ffd700;color:#1a1a1a;font-weight:700}
+    .aa-ok{border-color:rgba(143,224,168,0.55);color:#8fe0a8}
+    .aa-warn{border-color:rgba(255,140,110,0.5);color:#ff9f86}
+    .aa-pill{font-size:0.66rem;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);background:none;color:rgba(255,255,255,0.6);cursor:pointer}
+    .aa-pill[data-on="true"]{border-color:rgba(255,215,0,0.55);color:#ffd700;background:rgba(255,215,0,0.07)}
+    .aa-grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}
+    .aa-list{display:flex;flex-direction:column;gap:2px;max-height:720px;overflow-y:auto;padding-right:4px}
+    .aa-li{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:9px;border:1px solid transparent;background:none;color:#fff;cursor:pointer;text-align:left;width:100%}
+    .aa-li:hover{background:rgba(255,255,255,0.04)}
+    .aa-li[data-on="true"]{border-color:rgba(255,215,0,0.45);background:rgba(255,215,0,0.05)}
+    .aa-dot{width:8px;height:8px;border-radius:50%;flex:none}
+    .aa-ln{flex:1;min-width:0;font-size:0.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .aa-lm{font-size:0.62rem;color:rgba(255,255,255,0.38);flex:none}
+    .aa-lbl{font-size:0.6rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,215,0,0.65);margin:0 0 5px}
+    .aa-f{display:flex;flex-direction:column;gap:2px}
+    .aa-chip{font-size:0.7rem;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.78);background:none;cursor:pointer}
+    .aa-note{font-size:0.76rem;color:rgba(255,255,255,0.5);line-height:1.5;margin:0}
+    .aa-msg{font-size:0.8rem;padding:9px 12px;border-radius:9px;background:rgba(110,192,176,0.08);border:1px solid rgba(110,192,176,0.4);color:#bfeee5}
+    .aa-err{background:rgba(255,90,60,0.07);border-color:rgba(255,120,90,0.4);color:#ffc4b5}
+    .aa-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .aa-sc{display:flex;gap:8px;align-items:center;padding:6px 9px;border-radius:9px;background:rgba(214,180,120,0.06);border:1px solid rgba(214,180,120,0.25);font-size:0.78rem}
+    .aa-sug{display:flex;flex-direction:column;gap:2px;max-height:170px;overflow-y:auto}
+    @container (max-width:860px){.aa-grid,.aa-two{grid-template-columns:1fr}.aa-list{max-height:360px}}
+  </style>
+</helmet>
+
+<div class="aa">
+  <div class="aa-row" style="justify-content:space-between;align-items:flex-end;">
+    <div><p class="aa-h">✦ Алхімія · Liber Alchemiae</p><p class="aa-sub">Картки, затвердження й сувої. Гравці бачать лише затверджені картки; IV–VII кола — тільки за виданим сувоєм.</p></div>
+    <div class="aa-row">
+      <label class="aa-btn" style="display:inline-flex;align-items:center;cursor:pointer;">⇪ Завантажити CSV<input type="file" accept=".csv,text/csv" onChange="{{ onFile }}" style="display:none;" /></label>
+      <button class="aa-btn" onClick="{{ reload }}">↻</button>
+    </div>
+  </div>
+
+  <sc-if value="{{ hasMsg }}" hint-placeholder-val="{{ false }}"><div class="aa-msg" data-err="{{ msgErr }}" style="{{ msgStyle }}">{{ msg }}</div></sc-if>
+
+  <div class="aa-box aa-stats">
+    <sc-for list="{{ stats }}" as="c" hint-placeholder-count="8">
+      <button class="aa-st" data-k="{{ c.k }}" data-on="{{ c.on }}" onClick="{{ setCircle }}"><small>{{ c.l }}</small><b>{{ c.n }}</b><span class="aa-pb"><i style="width:{{ c.w }};"></i></span></button>
+    </sc-for>
+  </div>
+
+  <div class="aa-grid">
+    <div class="aa-box" style="display:flex;flex-direction:column;gap:10px;">
+      <input class="aa-in" style="width:100%;" value="{{ q }}" onChange="{{ setQ }}" placeholder="⌕ Назва, ID або напрямок" />
+      <div class="aa-row"><sc-for list="{{ sts }}" as="f" hint-placeholder-count="3"><button class="aa-pill" data-k="{{ f.k }}" data-on="{{ f.on }}" onClick="{{ setStatus }}">{{ f.l }}</button></sc-for></div>
+      <p class="aa-note">{{ listNote }}</p>
+      <div class="aa-list">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+          <button class="aa-li" data-id="{{ r.id }}" data-on="{{ r.on }}" onClick="{{ pick }}"><b class="aa-dot" style="background:{{ r.dot }};"></b><b class="aa-ln" style="font-weight:400;">{{ r.name }}</b><b class="aa-lm" style="font-weight:400;">{{ r.meta }}</b></button>
+        </sc-for>
+      </div>
+      <div class="aa-row" style="justify-content:space-between;">
+        <button class="aa-btn" disabled="{{ noPrev }}" onClick="{{ prev }}">← назад</button>
+        <span class="aa-note">{{ pageNote }}</span>
+        <button class="aa-btn" disabled="{{ noNext }}" onClick="{{ next }}">далі →</button>
+      </div>
+      <sc-if value="{{ circleSel }}" hint-placeholder-val="{{ false }}">
+        <div class="aa-row" style="border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;">
+          <button class="aa-btn aa-ok" onClick="{{ bulkOn }}">{{ bulkOnLabel }}</button>
+          <button class="aa-btn aa-warn" onClick="{{ bulkOff }}">{{ bulkOffLabel }}</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <div class="aa-box" style="display:flex;flex-direction:column;gap:12px;min-height:420px;">
+      <sc-if value="{{ noCard }}" hint-placeholder-val="{{ false }}"><p class="aa-note" style="padding:40px 0;text-align:center;">Виберіть картку ліворуч, щоб перечитати, виправити й затвердити.</p></sc-if>
+      <sc-if value="{{ hasCard }}" hint-placeholder-val="{{ true }}">
+        <div class="aa-row" style="justify-content:space-between;">
+          <span class="aa-lbl" style="margin:0;color:{{ c.col }};">{{ c.head }}</span>
+          <span class="aa-note">{{ c.stat }}</span>
+        </div>
+        <input class="aa-in" style="font-family:'Cinzel',serif;font-size:1.05rem;height:40px;" value="{{ f.name }}" data-k="name" onChange="{{ edit }}" />
+        <div class="aa-f"><p class="aa-lbl">Формула · {{ c.nComp }}</p><div class="aa-row" style="gap:5px;"><sc-for list="{{ c.comps }}" as="x" hint-placeholder-count="3"><button class="aa-chip" data-id="{{ x.id }}" onClick="{{ jump }}" title="{{ x.id }}">{{ x.label }}</button></sc-for></div></div>
+        <sc-if value="{{ c.hasRecipe }}" hint-placeholder-val="{{ false }}"><p class="aa-note" style="white-space:pre-line;">{{ c.recipe }}</p></sc-if>
+        <div class="aa-two">
+          <div class="aa-f"><p class="aa-lbl">Властивість</p><textarea class="aa-ta" data-k="prop" value="{{ f.prop }}" onChange="{{ edit }}"></textarea></div>
+          <div class="aa-f"><p class="aa-lbl">Межі та обмеження</p><textarea class="aa-ta" data-k="limits" value="{{ f.limits }}" onChange="{{ edit }}"></textarea></div>
+          <div class="aa-f"><p class="aa-lbl">Умови синтезу</p><textarea class="aa-ta" data-k="synth" value="{{ f.synth }}" onChange="{{ edit }}"></textarea></div>
+          <div class="aa-f"><p class="aa-lbl">Застосування</p><textarea class="aa-ta" data-k="usage" value="{{ f.usage }}" onChange="{{ edit }}"></textarea></div>
+        </div>
+        <div class="aa-row">
+          <button class="aa-btn aa-gold" disabled="{{ busy }}" onClick="{{ saveApprove }}">{{ saveApproveLabel }}</button>
+          <button class="aa-btn" disabled="{{ noSave }}" onClick="{{ save }}">Зберегти текст</button>
+          <sc-if value="{{ c.approved }}" hint-placeholder-val="{{ false }}"><button class="aa-btn aa-warn" disabled="{{ busy }}" onClick="{{ unapprove }}">Зняти затвердження</button></sc-if>
+          <button class="aa-btn" onClick="{{ nextWait }}" style="margin-left:auto;">Наступна на перегляді →</button>
+        </div>
+
+        <sc-if value="{{ c.needScroll }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:12px;display:flex;flex-direction:column;gap:9px;">
+            <p class="aa-lbl" style="color:#d6b478;">Сувої цієї формули · {{ c.nScrolls }}</p>
+            <sc-if value="{{ c.notApproved }}" hint-placeholder-val="{{ false }}"><p class="aa-note" style="color:#ff9f86;">Картка не затверджена: виданий сувій гравець не побачить, доки ви її не затвердите.</p></sc-if>
+            <sc-for list="{{ c.scrolls }}" as="sc" hint-placeholder-count="0">
+              <div class="aa-sc"><b style="font-weight:400;flex:1;">{{ sc.nick }}<b style="font-weight:400;color:rgba(255,255,255,0.45);"> · {{ sc.note }}</b></b><b style="font-weight:400;color:{{ sc.col }};font-size:0.7rem;">{{ sc.state }}</b><button class="aa-btn" style="height:26px;padding:0 10px;" data-u="{{ sc.user }}" onClick="{{ revoke }}">забрати</button></div>
+            </sc-for>
+            <div class="aa-row">
+              <input class="aa-in" style="flex:1;min-width:160px;" value="{{ uq }}" onChange="{{ setUq }}" placeholder="Нік гравця…" />
+              <input class="aa-in" style="flex:1;min-width:160px;" value="{{ note }}" onChange="{{ setNote }}" placeholder="За що (видно гравцеві)" />
+              <button class="aa-btn aa-gold" disabled="{{ noGive }}" onClick="{{ give }}">{{ giveLabel }}</button>
+            </div>
+            <sc-if value="{{ hasSug }}" hint-placeholder-val="{{ false }}"><div class="aa-sug"><sc-for list="{{ sug }}" as="u" hint-placeholder-count="0"><button class="aa-li" data-id="{{ u.id }}" data-on="{{ u.on }}" onClick="{{ pickUser }}"><b class="aa-ln" style="font-weight:400;">{{ u.nick }}</b><b class="aa-lm" style="font-weight:400;">{{ u.meta }}</b></button></sc-for></div></sc-if>
+          </div>
+        </sc-if>
+        <p class="aa-note">{{ c.foot }}</p>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:900}}">
+const AA_URL = 'https://ztltzghfkppuwixhylng.supabase.co/rest/v1';
+const AA_KEY = 'sb_publishable_lU6gWW3udazfKAlBljqIhw_SoTeaqID';
+const RO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const KCOL = ['', '#d9c9a8', '#8fd3c4', '#7fa8e0', '#b48fe0', '#e08fb0', '#e0a64a', '#ffd700'];
+const PAGE = 60, BATCH = 300;
+
+// ── CSV Андрія → рядки для alchemy_admin_import ──
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false, i = 0;
+  text = String(text || '').replace(/^﻿/, '');
+  while (i < text.length) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; } f += ch; i++; continue; }
+    if (ch === '"') { q = true; i++; continue; }
+    if (ch === ',') { row.push(f); f = ''; i++; continue; }
+    if (ch === '\r') { i++; continue; }
+    if (ch === '\n') { row.push(f); rows.push(row); row = []; f = ''; i++; continue; }
+    f += ch; i++;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+function liberRows(text) {
+  const t = parseCSV(text); if (!t.length) throw new Error('Порожній файл');
+  const head = t[0].map(h => h.trim().toLowerCase());
+  const col = (...names) => { for (const n of names) { const k = head.findIndex(h => h === n || h.startsWith(n)); if (k >= 0) return k; } return -1; };
+  const C = { id: col('id'), circle: col('коло'), name: col('субстанція', 'назва'), dir: col('напрямок'), recipe: col('рецептура'),
+    comps: col('id компонентів', 'id компонент'), prop: col('властивість'), limits: col('межі'), synth: col('умови'), usage: col('застосування'), status: col('статус') };
+  const miss = ['id', 'circle', 'name', 'comps', 'prop'].filter(k => C[k] < 0);
+  if (miss.length) throw new Error('У файлі немає колонок: ' + miss.join(', ') + '. Потрібен «Liber_Alchemiae_Clean».');
+  const out = [], errs = [];
+  for (let r = 1; r < t.length; r++) {
+    const g = (k) => C[k] < 0 ? '' : String(t[r][C[k]] == null ? '' : t[r][C[k]]).trim();
+    const id = g('id'), circle = parseInt(g('circle').replace(/[^0-9]/g, ''), 10) || 0;
+    const comps = g('comps').split('\n').map(x => x.replace(/^\s*\d+\.\s*/, '')).join('+').split('+').map(x => x.trim()).filter(Boolean);
+    if (!id || circle < 1 || circle > 7 || comps.length < 2 || !g('name')) { errs.push(r + 1); continue; }
+    out.push({ id, circle, name: g('name'), dir: g('dir'), recipe: g('recipe'), comps, prop: g('prop'), limits: g('limits'), synth: g('synth'), usage: g('usage'), status: g('status') });
+  }
+  // перевірка посилань: кожен складник — першоелемент або рядок цього ж файлу з нижчого кола
+  const by = {}; out.forEach(x => { by[x.id] = x; });
+  const bad = out.filter(x => x.comps.some(c => !/^PE-\d{3}$/.test(c) && (!by[c] || by[c].circle >= x.circle))).map(x => x.id);
+  return { rows: out, errs, bad };
+}
+
+class Component extends DCLogic {
+  state = { q: '', status: 'wait', circle: 0, off: 0, list: null, sel: '', card: null, form: {}, busy: false, msg: '', msgErr: false,
+    uq: '', note: '', users: [], user: null, arm: '' };
+
+  componentDidMount() { this._list(); }
+  _tok() { try { return localStorage.getItem('aur-admin-token') || ''; } catch (e) { return ''; } }
+  async _rpc(fn, body) {
+    const r = await fetch(`${AA_URL}/rpc/${fn}`, { method: 'POST', headers: { apikey: AA_KEY, Authorization: `Bearer ${this._tok()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (r.status === 404) throw new Error('Немає функцій алхімії в базі — прогнати supabase_alchemy_migration.sql');
+    if (!r.ok) throw new Error((j && j.message) || `HTTP ${r.status}`);
+    return j;
+  }
+  _say(msg, err) { this.setState({ msg, msgErr: !!err }); }
+
+  async _list(patch) {
+    const s = { ...this.state, ...(patch || {}) };
+    if (patch) this.setState(patch);
+    try {
+      const d = await this._rpc('alchemy_admin_list', { p_q: s.q, p_status: s.status === 'all' ? '' : s.status, p_circle: s.circle, p_limit: PAGE, p_offset: s.off });
+      this.setState({ list: d });
+      if (!this.state.sel && d.rows && d.rows[0]) this._open(d.rows[0].id);
+    } catch (e) { this._say(e.message, true); }
+  }
+  async _open(id) {
+    this.setState({ sel: id, user: null, uq: '', note: '', users: [], arm: '' });
+    try { const c = await this._rpc('alchemy_admin_get', { p_id: id }); this._setCard(c); } catch (e) { this._say(e.message, true); }
+  }
+  _setCard(c) { this.setState({ card: c, form: c ? { name: c.name, prop: c.prop, limits: c.limits, synth: c.synth, usage: c.usage } : {} }); }
+  _dirty() { const c = this.state.card, f = this.state.form; return !!c && ['name', 'prop', 'limits', 'synth', 'usage'].some(k => (f[k] || '') !== (c[k] || '')); }
+  async _save(approved) {
+    const c = this.state.card; if (!c || this.state.busy) return;
+    this.setState({ busy: true });
+    try {
+      const p = { id: c.id, ...this.state.form }; if (approved !== undefined) p.approved = approved;
+      const n = await this._rpc('alchemy_admin_save', { p });
+      this._setCard(n);
+      this._say(approved === true ? `«${n.name}» затверджено.` : approved === false ? `«${n.name}» знято з гри.` : 'Текст збережено.');
+      this.setState({ busy: false });
+      this._list();
+    } catch (e) { this.setState({ busy: false }); this._say(e.message, true); }
+  }
+  async _nextWait() {
+    try {
+      const d = await this._rpc('alchemy_admin_list', { p_q: '', p_status: 'wait', p_circle: this.state.circle, p_limit: 1, p_offset: 0 });
+      const r = d.rows && d.rows.find(x => x.id !== this.state.sel) || (d.rows || [])[0];
+      if (r) this._open(r.id); else this._say('На перегляді нічого не лишилось. ✦');
+    } catch (e) { this._say(e.message, true); }
+  }
+  async _users(q) {
+    this.setState({ uq: q, user: null });
+    clearTimeout(this._ut);
+    this._ut = setTimeout(async () => { try { const u = await this._rpc('alchemy_admin_users', { p_q: q }); this.setState({ users: u || [] }); } catch (e) {} }, 250);
+  }
+  async _scroll(user, on) {
+    const c = this.state.card; if (!c) return;
+    this.setState({ busy: true });
+    try {
+      const n = await this._rpc('alchemy_admin_scroll', { p_user: user, p_item: c.id, p_note: this.state.note, p_on: on });
+      this._setCard(n); this.setState({ busy: false, user: null, uq: on ? '' : this.state.uq, note: on ? '' : this.state.note, users: [] });
+      this._say(on ? 'Сувій видано.' : 'Сувій забрано.');
+    } catch (e) { this.setState({ busy: false }); this._say(e.message, true); }
+  }
+  async _bulk(on) {
+    const k = on ? 'on' : 'off', ci = this.state.circle;
+    if (this.state.arm !== k) { this.setState({ arm: k }); clearTimeout(this._at); this._at = setTimeout(() => this.setState({ arm: '' }), 4000); return; }
+    this.setState({ arm: '', busy: true });
+    try { const n = await this._rpc('alchemy_admin_approve_all', { p_circle: ci, p_on: on }); this._say(`${RO[ci]} коло: ${on ? 'затверджено' : 'знято'} ${n} карток.`); this.setState({ busy: false }); this._list(); if (this.state.sel) this._open(this.state.sel); }
+    catch (e) { this.setState({ busy: false }); this._say(e.message, true); }
+  }
+  async _import(file) {
+    let text; try { text = await file.text(); } catch (e) { this._say('Не вдалося прочитати файл.', true); return; }
+    let parsed; try { parsed = liberRows(text); } catch (e) { this._say(e.message, true); return; }
+    const { rows, errs, bad } = parsed;
+    if (bad.length) { this._say(`Імпорт зупинено: ${bad.length} формул посилаються на невідомі або не нижчі речовини (напр. ${bad.slice(0, 5).join(', ')}).`, true); return; }
+    const tot = { new: 0, updated: 0, same: 0, unapproved: 0 };
+    this.setState({ busy: true });
+    try {
+      for (let i = 0; i < rows.length; i += BATCH) {
+        this._say(`Завантажую… ${Math.min(i + BATCH, rows.length)} з ${rows.length}`);
+        const r = await this._rpc('alchemy_admin_import', { p_rows: rows.slice(i, i + BATCH) });
+        for (const k in tot) tot[k] += r[k] || 0;
+      }
+      this._say(`Готово: нових ${tot.new}, оновлено ${tot.updated}, без змін ${tot.same}.` + (tot.unapproved ? ` ${tot.unapproved} затверджених карток змінились у таблиці — повернулись на перегляд.` : '') + (errs.length ? ` Пропущено рядків: ${errs.length} (${errs.slice(0, 6).join(', ')}).` : ''));
+      this.setState({ busy: false }); this._list({ off: 0 });
+    } catch (e) { this.setState({ busy: false }); this._say('Імпорт перервано: ' + e.message + ' Можна запустити ще раз — уже залите не задвоїться.', true); }
+  }
+
+  renderVals() {
+    const s = this.state, L = s.list || { rows: [], by_circle: {}, total: 0, approved: 0, matched: 0, found_users: 0 }, c = s.card, BC = L.by_circle || {};
+    const pct = (a, b) => (b ? Math.max(1, a / b * 100) : 0) + '%';
+    const stats = [{ key: 0, k: 0, l: 'Усі кола', n: `${L.approved} / ${L.total}`, w: pct(L.approved, L.total), on: !s.circle }]
+      .concat([1, 2, 3, 4, 5, 6, 7].map(k => { const b = BC[k] || BC[String(k)] || { all: 0, ok: 0 }; return { key: k, k, l: RO[k] + ' коло', n: `${b.ok} / ${b.all}`, w: pct(b.ok, b.all), on: s.circle === k }; }));
+    const scrollRows = (c && c.scrolls || []).map(x => ({ key: x.user, user: x.user, nick: x.nick, note: x.note || 'без примітки', state: x.done ? 'зварено ✓' : 'ще не зварено', col: x.done ? '#8fe0a8' : 'rgba(255,255,255,0.45)' }));
+    const given = new Set(scrollRows.map(x => x.user));
+    const cv = c ? {
+      head: `${c.id} · ${RO[c.circle]} коло · ${c.dir || ''}`, col: KCOL[c.circle],
+      stat: c.approved ? `✓ затверджено${c.approved_by ? ' · ' + c.approved_by : ''}` : `на перегляді · у таблиці: ${c.src_status || '—'}`,
+      approved: !!c.approved, notApproved: !c.approved,
+      nComp: (c.comp_names || []).length, comps: (c.comp_names || []).map((x, i) => ({ key: i, id: x.id, label: x.circle ? `${x.name} · ${RO[x.circle]}` : x.name })),
+      hasRecipe: !!c.recipe && c.recipe !== (c.comp_names || []).map(x => x.name).join(' + '), recipe: c.recipe,
+      needScroll: c.circle >= 4, nScrolls: scrollRows.length, scrolls: scrollRows,
+      foot: [`Входить у ${c.used_in} формул`, `відкрили ${c.found_by} ${c.found_by === 1 ? 'гравець' : 'гравців'}`, c.first_nick ? `першим — ${c.first_nick}` : ''].filter(Boolean).join(' · '),
+    } : {};
+    const f = s.form;
+    return {
+      hasMsg: !!s.msg, msg: s.msg, msgErr: s.msgErr, msgStyle: s.msgErr ? 'background:rgba(255,90,60,0.07);border-color:rgba(255,120,90,0.4);color:#ffc4b5;' : '',
+      reload: () => this._list(), onFile: (e) => { const fl = e.target.files && e.target.files[0]; e.target.value = ''; if (fl) this._import(fl); },
+      stats, setCircle: (e) => this._list({ circle: +e.currentTarget.dataset.k || 0, off: 0 }),
+      q: s.q, setQ: (e) => { const v = e.target.value; this.setState({ q: v }); clearTimeout(this._qt); this._qt = setTimeout(() => this._list({ q: v, off: 0 }), 300); },
+      sts: [['wait', 'На перегляді'], ['ok', 'Затверджені'], ['all', 'Усі']].map(([k, l]) => ({ key: k, k, l, on: s.status === k })),
+      setStatus: (e) => this._list({ status: e.currentTarget.dataset.k, off: 0 }),
+      listNote: s.list ? `Знайдено ${L.matched}. Гравців з відкриттями: ${L.found_users}.` : 'Завантажую…',
+      rows: (L.rows || []).map(r => ({ key: r.id, id: r.id, name: r.name, meta: `${RO[r.circle]} · ${r.id}`, dot: r.approved ? '#8fe0a8' : 'rgba(255,255,255,0.22)', on: s.sel === r.id })),
+      pick: (e) => this._open(e.currentTarget.dataset.id),
+      noPrev: s.off <= 0, noNext: s.off + PAGE >= (L.matched || 0), pageNote: L.matched ? `${s.off + 1}–${Math.min(s.off + PAGE, L.matched)}` : '',
+      prev: () => this._list({ off: Math.max(0, s.off - PAGE) }), next: () => this._list({ off: s.off + PAGE }),
+      circleSel: !!s.circle,
+      bulkOnLabel: s.arm === 'on' ? `Точно затвердити все ${RO[s.circle]} коло?` : `Затвердити все ${RO[s.circle]} коло`,
+      bulkOffLabel: s.arm === 'off' ? 'Точно зняти все?' : 'Зняти все коло з гри',
+      bulkOn: () => this._bulk(true), bulkOff: () => this._bulk(false),
+      noCard: !c, hasCard: !!c, c: cv, f: { name: f.name || '', prop: f.prop || '', limits: f.limits || '', synth: f.synth || '', usage: f.usage || '' },
+      edit: (e) => { const k = e.currentTarget.dataset.k, v = e.target.value; this.setState(st => ({ form: { ...st.form, [k]: v } })); },
+      jump: (e) => { const id = e.currentTarget.dataset.id; if (!/^PE-/.test(id)) this._open(id); },
+      busy: s.busy, noSave: s.busy || !this._dirty(),
+      saveApproveLabel: c && c.approved ? (this._dirty() ? 'Зберегти' : '✓ Затверджено') : (this._dirty() ? 'Зберегти й затвердити' : 'Затвердити'),
+      saveApprove: () => this._save(true), save: () => this._save(), unapprove: () => this._save(false), nextWait: () => this._nextWait(),
+      uq: s.uq, setUq: (e) => this._users(e.target.value), note: s.note, setNote: (e) => this.setState({ note: e.target.value }),
+      hasSug: !!s.uq && (s.users || []).length > 0 && !s.user,
+      sug: (s.users || []).map(u => ({ key: u.id, id: u.id, nick: u.nick, meta: given.has(u.id) ? 'уже має' : `${u.found} відкриттів`, on: false })),
+      pickUser: (e) => { const u = (s.users || []).find(x => x.id === e.currentTarget.dataset.id); if (u) this.setState({ user: u, uq: u.nick }); },
+      noGive: s.busy || !s.user, giveLabel: s.user ? `Видати сувій: ${s.user.nick}` : 'Видати сувій',
+      give: () => s.user && this._scroll(s.user.id, true), revoke: (e) => this._scroll(e.currentTarget.dataset.u, false),
+    };
+  }
+}
+</script>
+</body>
+</html>

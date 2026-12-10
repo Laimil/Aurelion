@@ -4192,6 +4192,13 @@ input,textarea,select{font-size:16px}
   </div>
 </sc-if>
 
+<!-- ALCHEMY TAB: картки Liber Alchemiae, затвердження, сувої -->
+<sc-if value="{{ showAlchemy }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:16px 18px 24px;">
+    <dc-import name="AlchemyAdmin" hint-size="100%,900px"></dc-import>
+  </div>
+</sc-if>
+
 <!-- MAP TAB -->
 <sc-if value="{{ showMap }}" hint-placeholder-val="{{ false }}">
   <div style="padding:16px 18px 24px;">
@@ -7063,7 +7070,7 @@ class Component extends DCLogic {
     ];
     const play = [
       R('tests', 'Тести', { badge: c.tests, meta: len('tests') }),
-      R('posts', 'Пости'), R('dice', 'Дайс'), R('seals', 'Печатки'),
+      R('posts', 'Пости'), R('dice', 'Дайс'), R('seals', 'Печатки'), R('alchemy', 'Алхімія', { sub: 'картки й сувої' }),
       R('site', 'Налаштування'), R('guide', 'Путівник'), R('contacts', 'Сторінка «Долучитися»'), R('stats', 'Пульс'),
     ];
     const navGroups = [
@@ -10896,6 +10903,7 @@ class Component extends DCLogic {
       showNpcs:       tab === 'npcs',
       ...this._tuneVals(),
       showMap:        tab === 'map',
+      showAlchemy:    tab === 'alchemy',
       showDice:       tab === 'dice',
       showTests:      tab === 'tests',
       showGossipTab:  tab === 'gossip',
