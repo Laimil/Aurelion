@@ -84,6 +84,30 @@
     .al-ig{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;background:rgba(0,0,0,0.25);font-size:0.78rem}
     .al-msg{font-family:'EB Garamond',serif;font-size:1.05rem;line-height:1.6;color:rgba(255,255,255,0.65);padding:26px;text-align:center}
     .al-demo{font-size:0.72rem;color:rgba(255,255,255,0.5);padding:8px 20px;border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(100,149,237,0.06)}
+    .al-pw{display:flex;align-items:center;gap:4px}
+    .al-pi[data-on="true"]{background:rgba(255,215,0,0.08);border-color:rgba(255,215,0,0.5)}
+    .al-cnt{min-width:26px;height:20px;padding:0 7px;border-radius:999px;background:#ffd700;color:#1a1408;font-size:0.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+    .al-minus{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;font-size:0.85rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+    .al-skins{display:inline-flex;gap:3px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:999px;padding:3px;align-self:flex-end}
+    .al-sk{padding:4px 11px;border-radius:999px;font-family:'Cinzel',Georgia,serif;font-size:0.68rem;color:rgba(255,255,255,0.55);border:1px solid transparent;background:none;cursor:pointer}
+    .al-sk[data-on="true"]{background:rgba(255,215,0,0.12);border-color:rgba(255,215,0,0.4);color:#ffd700}
+    .al-stage{margin:0 -8px}
+    .al-stage svg{display:block;width:100%;height:auto;max-height:600px}
+    .al-xsel{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center}
+    .al-xchip{display:inline-flex;align-items:center;gap:6px;font-size:0.72rem;padding:3px 9px 3px 4px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#fff;cursor:pointer}
+    .al-xchip i{width:14px;height:14px;border-radius:50%;display:block}
+    .al-xchip:hover{border-color:rgba(255,100,80,0.6)}
+    @keyframes alx-flow{to{stroke-dashoffset:-48}}
+    @keyframes alx-swirl{to{transform:rotate(360deg)}}
+    @keyframes alx-bub{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-60px) scale(1);opacity:0}}
+    @keyframes alx-smoke{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.7}100%{transform:translate(var(--dx,0px),-120px) scale(2.4);opacity:0}}
+    @keyframes alx-spark{0%{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx,0px),-120px) scale(1);opacity:0}}
+    @keyframes alx-halo{0%{opacity:0;transform:scale(.6)}35%{opacity:.9}100%{opacity:.4;transform:scale(1.1)}}
+    @keyframes alx-in{0%{transform:translateY(-24px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+    @keyframes alx-rune{0%,100%{opacity:.35}50%{opacity:1}}
+    @keyframes alx-needle{0%,100%{transform:rotate(-50deg)}50%{transform:rotate(40deg)}}
+    .alx-a{transform-box:fill-box;transform-origin:center}
+    @media (prefers-reduced-motion:reduce){.al-stage *{animation:none!important;transition:none!important}}
     @container (max-width:820px){.al-body{grid-template-columns:1fr}.al-pool{border-right:none;border-bottom:1px solid rgba(255,255,255,0.07);max-height:380px}.al-secs,.al-ing{grid-template-columns:1fr}.al-tabs{margin-left:0}}
   </style>
 </helmet>
@@ -109,11 +133,16 @@
             <div style="display:flex;flex-direction:column;gap:3px;">
               <div class="al-ph">{{ g.l }}</div>
               <sc-for list="{{ g.items }}" as="p" hint-placeholder-count="6">
-                <button class="al-pi" data-id="{{ p.id }}" data-lock="{{ p.lock }}" onClick="{{ pickItem }}" title="{{ p.tip }}">
+                <div class="al-pw">
+                <button class="al-pi" data-id="{{ p.id }}" data-lock="{{ p.lock }}" data-on="{{ p.on }}" onClick="{{ pickItem }}" title="{{ p.tip }}">
                   <sc-if value="{{ p.isPE }}" hint-placeholder-val="{{ true }}"><b class="al-orb" style="background:{{ p.bg }};">{{ p.ini }}</b></sc-if>
                   <sc-if value="{{ p.isSub }}" hint-placeholder-val="{{ false }}"><b class="al-vial"><i style="background:{{ p.bg }};"></i><em>{{ p.ro }}</em></b></sc-if>
-                  <b class="al-pn" style="font-weight:400;">{{ p.n }}</b><b class="al-ps" style="font-weight:400;">{{ p.s }}</b>
+                  <b class="al-pn" style="font-weight:400;">{{ p.n }}</b>
+                  <sc-if value="{{ p.on }}" hint-placeholder-val="{{ false }}"><b class="al-cnt">×{{ p.cnt }}</b></sc-if>
+                  <sc-if value="{{ p.off }}" hint-placeholder-val="{{ true }}"><b class="al-ps" style="font-weight:400;">{{ p.s }}</b></sc-if>
                 </button>
+                <sc-if value="{{ p.on }}" hint-placeholder-val="{{ false }}"><button class="al-minus" data-id="{{ p.id }}" onClick="{{ minus }}" title="Прибрати одну">−</button></sc-if>
+                </div>
               </sc-for>
             </div>
           </sc-for>
@@ -124,17 +153,13 @@
       <div class="al-main">
         <!-- КОТЕЛ -->
         <sc-if value="{{ tLab }}" hint-placeholder-val="{{ true }}">
-          <div class="al-slots" data-many="{{ many }}">
-            <sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}"><span class="al-empty">Клацайте речовини ліворуч — вони падають у котел. Одну й ту саму можна покласти кілька разів.</span></sc-if>
-            <sc-for list="{{ sel }}" as="s" hint-placeholder-count="0">
-              <button class="al-sl" data-i="{{ s.i }}" onClick="{{ unpick }}" title="Прибрати">
-                <sc-if value="{{ s.isPE }}" hint-placeholder-val="{{ true }}"><b class="al-orb" style="background:{{ s.bg }};">{{ s.ini }}</b></sc-if>
-                <sc-if value="{{ s.isSub }}" hint-placeholder-val="{{ false }}"><b class="al-vial"><i style="background:{{ s.bg }};"></i><em>{{ s.ro }}</em></b></sc-if>
-                <b>{{ s.n }}</b>
-              </button>
-            </sc-for>
+          <div class="al-skins"><sc-for list="{{ skins }}" as="k" hint-placeholder-count="3"><button class="al-sk" data-k="{{ k.k }}" data-on="{{ k.on }}" onClick="{{ setSkin }}" title="Вигляд апарата">{{ k.l }}</button></sc-for></div>
+          <div class="al-stage">{{ stage }}</div>
+          <div class="al-xsel">
+            <sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}"><span class="al-empty">Клацайте речовини ліворуч: кожна ставить свою колбу. Одну й ту саму можна покласти кілька разів.</span></sc-if>
+            <sc-for list="{{ chips }}" as="c" hint-placeholder-count="0"><button class="al-xchip" data-i="{{ c.i }}" onClick="{{ unpick }}" title="Прибрати"><i style="background:{{ c.bg }};"></i>{{ c.n }} ✕</button></sc-for>
           </div>
-          <div class="al-act"><button class="al-mix" disabled="{{ noMix }}" onClick="{{ mix }}">{{ mixLabel }}</button><button class="al-ghost" disabled="{{ noSel }}" onClick="{{ clear }}">Очистити котел</button></div>
+          <div class="al-act"><button class="al-mix" disabled="{{ noMix }}" onClick="{{ mix }}">{{ mixLabel }}</button><button class="al-ghost" disabled="{{ noSel }}" onClick="{{ clear }}">Очистити</button></div>
           <p class="al-hint">{{ selHint }}</p>
           <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="al-toast">{{ toast }}</div></sc-if>
           <sc-if value="{{ hasFail }}" hint-placeholder-val="{{ false }}"><div class="al-fail">{{ fail }}</div></sc-if>
@@ -189,9 +214,28 @@ const FAIL = {
 };
 const fmtDate = (s) => { try { const d = new Date(s); return d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (e) { return ''; } };
 const h = React.createElement;
+// ── Апарат: кожен складник — своя колба, трубки сходяться в колбу-результат ──
+// Колір першоелемента — свій; колір речовини — суміш першоелементів її рецепта.
+const PEC = { 'PE-001': '#9c9187', 'PE-002': '#e8e4da', 'PE-003': '#e2c94a', 'PE-004': '#b8c4cc', 'PE-005': '#9fd8f0', 'PE-006': '#4a3f6b', 'PE-007': '#fff1a8', 'PE-008': '#6f7a4c',
+  'PE-009': '#b3243a', 'PE-010': '#cfe8f2', 'PE-011': '#7d8fb3', 'PE-012': '#5b6470', 'PE-013': '#c7a1e0', 'PE-014': '#6e5a8a', 'PE-015': '#e0b46a', 'PE-016': '#3f5c8a',
+  'PE-017': '#f08a3c', 'PE-018': '#4c6f8f', 'PE-019': '#f0c3d0', 'PE-020': '#8f2f1f', 'PE-021': '#3d5a1e', 'PE-022': '#fff6d6', 'PE-023': '#2a2f6b', 'PE-024': '#0b0b0f' };
+const hexA = (c) => [1, 3, 5].map((i) => parseInt(String(c).slice(i, i + 2), 16) || 0);
+const toHex = (a) => '#' + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const lighten = (c, k) => toHex(hexA(c).map((v) => v + (255 - v) * k));
+const darken = (c, k) => toHex(hexA(c).map((v) => v * (1 - k)));
+const mixCol = (cs) => { if (!cs.length) return '#3a3226'; const sm = [0, 0, 0]; cs.forEach((c) => hexA(c).forEach((v, i) => { sm[i] += v; })); const m = sm.map((v) => v / cs.length);
+  const avg = (m[0] + m[1] + m[2]) / 3; return toHex(m.map((v) => avg + (v - avg) * 1.35)); };
+const SKINS = {
+  glass:  { l: 'Скло',     glass: 'rgba(255,235,190,0.62)', tube: 'rgba(255,235,190,0.42)', inner: '#16120d', cap: '#6b4a2a', w: 2.2 },
+  copper: { l: 'Мідь',     glass: 'rgba(255,225,190,0.55)', tube: '#b8743d', inner: '#3a2414', cap: '#8a5a2b', w: 2.4 },
+  arcane: { l: 'Обсидіан', glass: '#9d8cf0', tube: '#6a58c8', inner: '#120e1f', cap: '#2b2340', w: 1.8 },
+};
+const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+const SKIN_KEY = 'au_alc_skin';
+const BREW_MS = 1500;
 
 class Component extends DCLogic {
-  state = { phase: 'load', d: null, sel: [], tab: 'lab', q: '', f: 'all', res: null, fail: '', toast: '', open: '', cards: {}, busy: false };
+  state = { phase: 'load', d: null, sel: [], tab: 'lab', q: '', f: 'all', res: null, fail: '', toast: '', open: '', cards: {}, busy: false, anim: 'idle', an: 0, skin: (() => { try { const k = localStorage.getItem(SKIN_KEY); return SKINS[k] ? k : 'glass'; } catch (e) { return 'glass'; } })() };
 
   componentDidMount() { this._load(); }
   _tok() { try { return localStorage.getItem('au_user_token') || ''; } catch (e) { return ''; } }
@@ -242,7 +286,7 @@ class Component extends DCLogic {
   }
   _dState() {
     const D = this._D, d = this.state.d;
-    const found = [...this._found].map((id) => ({ id, name: D.items[id][0], circle: D.items[id][1], dir: D.items[id][2], at: new Date().toISOString() }));
+    const found = [...this._found].map((id) => ({ id, name: D.items[id][0], circle: D.items[id][1], dir: D.items[id][2], comps: D.items[id][3], at: new Date().toISOString() }));
     const scrolls = d.scrolls.map((s) => ({ ...s, done: this._found.has(s.id), comps: s.comps.map((c) => ({ ...c, known: this._dKnows(c.id) })) }));
     return { ...d, found, scrolls };
   }
@@ -267,14 +311,17 @@ class Component extends DCLogic {
 
   async _mix() {
     const s = this.state; if (s.busy || s.sel.length < 2) return;
-    this.setState({ busy: true, fail: '', toast: '', res: null });
+    this.setState((st) => ({ busy: true, fail: '', toast: '', res: null, anim: 'brew', an: st.an + 1 }));
+    const t0 = Date.now(), ms = BREW_MS + Math.min(1500, s.sel.length * 25);
     let r;
     if (this._demo()) r = this._dMix(s.sel);
     else { try { r = await this._rpc('alchemy_mix', { p_ids: s.sel }); } catch (e) { r = { error: 'net' }; } }
-    if (!r || r.error) { this.setState({ busy: false, fail: r && r.error && r.error !== 'net' ? r.error : 'Котел не відповідає. Спробуйте ще раз.' }); return; }
-    if (!r.ok) { this.setState({ busy: false, fail: FAIL[r.hint] || FAIL.none }); return; }
+    // рідина має встигнути протекти трубками — результат показуємо не раніше
+    const wait = ms - (Date.now() - t0); if (wait > 0) await new Promise((ok) => { this._wt = setTimeout(ok, wait); });
+    if (!r || r.error) { this.setState({ busy: false, anim: 'fail', fail: r && r.error && r.error !== 'net' ? r.error : 'Котел не відповідає. Спробуйте ще раз.' }); return; }
+    if (!r.ok) { this.setState({ busy: false, anim: 'fail', fail: FAIL[r.hint] || FAIL.none }); return; }
     const c = r.card;
-    this.setState((st) => ({ busy: false, res: { card: c, isNew: r.new }, cards: { ...st.cards, [c.id]: c },
+    this.setState((st) => ({ busy: false, anim: 'ok', res: { card: c, isNew: r.new }, cards: { ...st.cards, [c.id]: c },
       toast: r.new ? `✦ Відкрито: «${c.name}» (${RO[c.circle]} коло). Речовина лягла у вашу книгу назавжди.` : `«${c.name}» ви вже знаєте — котел лише нагадав.` }));
     if (r.new) this._reloadState();
   }
@@ -307,6 +354,128 @@ class Component extends DCLogic {
       used.length ? h('div', { className: 'al-chips' }, lab('Входить у'), ...used) : h('p', { className: 'al-hint', style: { textAlign: 'left' } }, 'Кінцева речовина — далі ні в що не входить (або такі формули ще попереду).'));
   }
 
+  componentWillUnmount() { clearTimeout(this._wt); }
+  _sel(sel, extra) { this.setState({ sel, res: null, fail: '', toast: '', anim: 'idle', ...(extra || {}) }); }
+
+  // Колір складника: першоелемент — свій, речовина — суміш її рецепта (рекурсивно).
+  _col(id) {
+    if (PEC[id]) return PEC[id];
+    this._cc = this._cc || {}; if (this._cc[id]) return this._cc[id];
+    const fd = ((this.state.d || {}).found || []).find((x) => x.id === id);
+    if (!fd || !fd.comps) return KCOL[fd ? fd.circle : 1] || '#888';
+    this._cc[id] = '#888'; // від зациклення
+    const c = mixCol(fd.comps.map((x) => this._col(x))); this._cc[id] = c; return c;
+  }
+
+  _layout(n) {
+    const W = 900, out = [];
+    if (n <= 8) {
+      const r = n <= 3 ? 40 : n <= 5 ? 34 : 28, span = Math.min(720, Math.max(1, n - 1) * (r * 2 + 70));
+      for (let i = 0; i < n; i++) out.push({ x: n === 1 ? W / 2 : W / 2 - span / 2 + span * i / (n - 1), y: 112 + (n > 3 ? Math.abs(i - (n - 1) / 2) * 12 : 0), r });
+      return { pts: out, rows: null, label: true, colY: 270, H: 540 };
+    }
+    const per = n <= 16 ? Math.ceil(n / 2) : n <= 40 ? 10 : 20, r = n <= 16 ? 22 : n <= 40 ? 14 : 8.5, gapY = n <= 16 ? 86 : n <= 40 ? 58 : 42;
+    const rows = Math.ceil(n / per), gapX = Math.min(88, 760 / per);
+    for (let i = 0; i < n; i++) { const row = Math.floor(i / per), inRow = Math.min(per, n - row * per), col = i % per;
+      out.push({ x: W / 2 + (col - (inRow - 1) / 2) * gapX, y: 50 + r + row * gapY, r, row }); }
+    const headers = Array.from({ length: rows }, (_, row) => { const ps = out.filter((p) => p.row === row); return { y: ps[0].y + r + (n <= 40 ? 18 : 7), x1: ps[0].x, x2: ps[ps.length - 1].x }; });
+    const colY = headers[headers.length - 1].y + 40;
+    return { pts: out, rows: headers, label: false, colY, H: colY + 260 };
+  }
+
+  _flaskIn(p, it, i, sk, phase) {
+    const { x, y, r } = p, neckW = Math.max(5, r * 0.42), neckH = r * 0.75, lvl = phase === 'idle' ? 0.62 : 0.12;
+    const id = 'alci' + i, liqY = y + r - 2 * r * lvl;
+    const body = `M${x - neckW / 2} ${y - r - neckH} h${neckW} v${neckH + r * 0.12} a${r} ${r} 0 1 1 ${-neckW} 0z`;
+    return h('g', { key: 'in' + i + '_' + it.id, style: { cursor: this.state.busy ? 'default' : 'pointer' }, onClick: () => { if (!this.state.busy) this._sel(this.state.sel.filter((_, j) => j !== i)); } },
+      h('title', null, it.n + ' — клацніть, щоб прибрати'),
+      h('g', { className: 'alx-a', style: { animation: 'alx-in .35s ease-out both' } },
+        h('defs', null, h('clipPath', { id }, h('path', { d: body }))),
+        h('g', { clipPath: `url(#${id})` }, h('rect', { x: x - r - 2, y: liqY, width: 2 * r + 4, height: 2 * r + 4, fill: it.c, style: { transition: `y ${1.2 + (i % 20) * 0.02}s ease-in` } }),
+          h('rect', { x: x - r - 2, y: liqY, width: 2 * r + 4, height: Math.max(1.5, r * 0.08), fill: lighten(it.c, 0.5), opacity: 0.8, style: { transition: `y ${1.2 + (i % 20) * 0.02}s ease-in` } })),
+        h('path', { d: body, fill: 'none', stroke: sk.glass, strokeWidth: r < 12 ? 1.2 : sk.w }),
+        r >= 14 ? h('path', { d: `M${x - r * 0.62} ${y - r * 0.1} a${r * 0.7} ${r * 0.7} 0 0 0 ${r * 0.28} ${r * 0.72}`, stroke: 'rgba(255,255,255,0.35)', strokeWidth: 2.4, fill: 'none', strokeLinecap: 'round' }) : null,
+        h('rect', { x: x - neckW / 2 - 2, y: y - r - neckH - (r < 12 ? 3 : 6), width: neckW + 4, height: r < 12 ? 4 : 7, rx: 2, fill: sk.cap }),
+        this.state.skin === 'arcane' && r >= 14 ? h('text', { x, y: y + r * 0.35, textAnchor: 'middle', fontSize: r * 0.75, fill: lighten(it.c, 0.7), opacity: 0.8, className: 'alx-a', style: { animation: `alx-rune 2s ease-in-out ${i * 0.2}s infinite` } }, RUNES[i % RUNES.length]) : null));
+  }
+
+  _stage(items) {
+    const s = this.state, sk = SKINS[s.skin] || SKINS.glass, n = items.length, L = this._layout(Math.max(n, 2)), phase = s.anim, k = s.an;
+    const ghost = n === 0, W = 900, H = L.H, cx = W / 2, colY = L.colY, flaskTop = colY + 60, fb = H - 24, fw = 170;
+    const cols = items.map((x) => x.c), mixed = mixCol(cols), flow = phase === 'brew' || phase === 'ok';
+    const okCard = phase === 'ok' && s.res ? s.res.card : null;
+    const rc = phase === 'fail' ? '#4e4a45' : okCard ? lighten(mixed, 0.15) : mixed;
+    const resFill = phase === 'brew' ? 0.45 : phase === 'ok' ? 0.68 : phase === 'fail' ? 0.4 : 0.06;
+    const E = `M${cx - 16} ${flaskTop} h32 v40 l${fw / 2 - 16} ${fb - flaskTop - 66} a16 16 0 0 1 -14 26 h${-(fw - 28)} a16 16 0 0 1 -14 -26 l${fw / 2 - 16} ${-(fb - flaskTop - 66)}z`;
+    const liqY = fb - (fb - flaskTop - 40) * resFill;
+    const els = [];
+    els.push(h('defs', { key: 'defs' },
+      h('clipPath', { id: 'alxres' }, h('path', { d: E })),
+      h('radialGradient', { id: 'alxhalo' }, h('stop', { offset: 0, stopColor: lighten(rc, 0.5), stopOpacity: 0.85 }), h('stop', { offset: 1, stopColor: rc, stopOpacity: 0 })),
+      h('linearGradient', { id: 'alxcu', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, stopColor: '#e0a36a' }), h('stop', { offset: 0.5, stopColor: '#a8622f' }), h('stop', { offset: 1, stopColor: '#5c3318' })),
+      h('filter', { id: 'alxglow', x: '-50%', y: '-50%', width: '200%', height: '200%' }, h('feGaussianBlur', { stdDeviation: 3, result: 'b' }), h('feMerge', null, h('feMergeNode', { in: 'b' }), h('feMergeNode', { in: 'SourceGraphic' })))));
+    // трубки
+    const tubeW = n > 40 ? 3 : n > 16 ? 4 : 6, copper = s.skin === 'copper', arcane = s.skin === 'arcane';
+    const outer = copper ? 'url(#alxcu)' : sk.tube, filt = arcane ? 'url(#alxglow)' : null;
+    const tube = (d, key, col, w, delay) => [
+      h('path', { key: key + 'o', d, fill: 'none', stroke: outer, strokeWidth: w + 4, strokeLinecap: 'round', strokeLinejoin: 'round', filter: filt }),
+      h('path', { key: key + 'i', d, fill: 'none', stroke: sk.inner, strokeWidth: w, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+      flow && col ? h('path', { key: key + 'f' + k, d, fill: 'none', stroke: lighten(col, 0.15), strokeWidth: Math.max(2, w - 1.5), strokeLinecap: 'round', strokeDasharray: '9 15', style: { animation: `alx-flow ${0.55 + (delay || 0) % 0.3}s linear infinite` } }) : null];
+    const pts = ghost ? [] : L.pts.slice(0, n);
+    if (!L.rows) pts.forEach((p, i) => els.push(...tube(`M${p.x} ${p.y + p.r} C ${p.x} ${p.y + p.r + 70}, ${cx} ${colY - 90}, ${cx} ${colY}`, 't' + i, items[i].c, tubeW, i * 0.07)));
+    else {
+      pts.forEach((p, i) => els.push(...tube(`M${p.x} ${p.y + p.r} V ${L.rows[p.row].y}`, 's' + i, items[i].c, tubeW - 1, i * 0.03)));
+      L.rows.forEach((rw, j) => {
+        const rowCols = pts.map((p, i) => p.row === j ? items[i].c : null).filter(Boolean);
+        els.push(...tube(`M${rw.x1} ${rw.y} H ${rw.x2}`, 'h' + j, mixCol(rowCols), tubeW + 1, j * 0.1));
+        if (copper) for (let q = 0; q < 6; q++) els.push(h('circle', { key: 'rv' + j + q, cx: rw.x1 + (rw.x2 - rw.x1) * q / 5, cy: rw.y, r: 2.2, fill: '#f0c08a' }));
+      });
+      els.push(...tube(`M${cx} ${L.rows[0].y} V ${colY}`, 'trunk', mixed, tubeW + 2, 0));
+    }
+    if (!ghost) {
+      els.push(...tube(`M${cx} ${colY} V ${flaskTop + 6}`, 'main', mixed, tubeW + 2, 0));
+      els.push(h('circle', { key: 'col', cx, cy: colY, r: L.rows ? 9 : 13, fill: copper ? 'url(#alxcu)' : sk.inner, stroke: copper ? '#f0c08a' : sk.glass, strokeWidth: 2, filter: filt }));
+      if (copper) {
+        els.push(h('g', { key: 'gauge' }, h('circle', { cx: cx + 46, cy: colY + 26, r: 17, fill: '#f3ead6', stroke: '#a8622f', strokeWidth: 4 }),
+          h('line', { x1: cx + 30, y1: colY + 26, x2: cx + 8, y2: colY + 26, stroke: 'url(#alxcu)', strokeWidth: 6 }),
+          h('line', { x1: cx + 46, y1: colY + 26, x2: cx + 46, y2: colY + 14, stroke: '#7a1d1d', strokeWidth: 2, strokeLinecap: 'round', style: { transformOrigin: `${cx + 46}px ${colY + 26}px`, transformBox: 'view-box', animation: flow ? 'alx-needle 0.9s ease-in-out infinite' : 'none', transform: 'rotate(-50deg)' } }),
+          h('circle', { cx: cx + 46, cy: colY + 26, r: 2.4, fill: '#333' })));
+        els.push(h('g', { key: 'valve' }, h('rect', { x: cx - 13, y: colY + 26, width: 26, height: 8, rx: 3, fill: '#7a4320' }), h('circle', { cx, cy: colY + 30, r: 11, fill: 'none', stroke: '#c9824a', strokeWidth: 3 }),
+          h('line', { x1: cx - 11, y1: colY + 30, x2: cx + 11, y2: colY + 30, stroke: '#c9824a', strokeWidth: 2 })));
+      }
+    }
+    // вхідні колби
+    if (ghost) [0, 1].forEach((i) => { const p = L.pts[i];
+      els.push(h('circle', { key: 'g' + i, cx: p.x, cy: p.y, r: p.r, fill: 'none', stroke: 'rgba(255,215,0,0.3)', strokeWidth: 1.5, strokeDasharray: '5 5' }),
+        h('text', { key: 'gt' + i, x: p.x, y: p.y + 5, textAnchor: 'middle', fontSize: 13, fill: 'rgba(255,255,255,0.35)', fontFamily: 'Arial' }, '+')); });
+    pts.forEach((p, i) => {
+      els.push(this._flaskIn(p, items[i], i, sk, phase));
+      if (L.label) els.push(h('text', { key: 'lb' + i, x: p.x, y: p.y - p.r - p.r * 0.75 - 14, textAnchor: 'middle', fontSize: 12.5, fill: 'rgba(255,255,255,0.78)', fontFamily: 'Arial' }, items[i].n.length > 22 ? items[i].n.slice(0, 21) + '…' : items[i].n));
+    });
+    if (!ghost && !L.label) els.push(h('text', { key: 'cnt', x: 18, y: 26, fontSize: 13, fill: 'rgba(255,215,0,0.7)', fontFamily: 'Arial' }, `${n} ${plural(n, 'складник', 'складники', 'складників')}`));
+    // результат
+    if (phase === 'ok') els.push(h('circle', { key: 'halo' + k, cx, cy: fb - 50, r: 150, fill: 'url(#alxhalo)', className: 'alx-a', style: { animation: 'alx-halo 1.6s ease-out both' } }));
+    const swirl = phase === 'brew' ? cols.slice(0, 8).map((c, i) => h('ellipse', { key: 'sw' + i, cx, cy: fb - 34, rx: 52 - i * 4, ry: 12 + (i % 3) * 3, fill: 'none', stroke: lighten(c, 0.2), strokeWidth: 3, opacity: 0.8,
+      className: 'alx-a', style: { animation: `alx-swirl ${1.1 + i * 0.15}s linear infinite${i % 2 ? ' reverse' : ''}` } })) : [];
+    const bubbles = flow ? Array.from({ length: 8 }, (_, i) => h('circle', { key: 'bb' + i, cx: cx - 50 + i * 14, cy: fb - 10, r: 2 + (i % 3), fill: lighten(rc, 0.6), className: 'alx-a', style: { animation: `alx-bub ${0.9 + (i % 3) * 0.25}s ease-in ${i * 0.17}s infinite` } })) : [];
+    els.push(h('g', { key: 'res', clipPath: 'url(#alxres)' },
+      h('rect', { x: cx - fw, y: liqY, width: fw * 2, height: 300, fill: rc, opacity: 0.92, style: { transition: 'y 1.4s ease, fill .8s' } }),
+      h('rect', { x: cx - fw, y: liqY, width: fw * 2, height: 4, fill: lighten(rc, 0.5), opacity: 0.7, style: { transition: 'y 1.4s ease' } }), ...swirl, ...bubbles));
+    els.push(h('path', { key: 'rs', d: E, fill: 'none', stroke: phase === 'ok' ? lighten(rc, 0.6) : sk.glass, strokeWidth: phase === 'ok' ? 3.2 : sk.w + 0.4, filter: filt }));
+    els.push(h('path', { key: 'rr', d: `M${cx - 44} ${fb - 60} l-22 34`, stroke: 'rgba(255,255,255,0.3)', strokeWidth: 3.5, strokeLinecap: 'round' }));
+    if (arcane) { const rr = 112; for (let q = 0; q < 14; q++) { const a = Math.PI * (1.05 + q / 13 * 0.9);
+      els.push(h('text', { key: 'ru' + q, x: cx + Math.cos(a) * rr, y: fb - 40 + Math.sin(a) * rr * 0.75 + 4, textAnchor: 'middle', fontSize: 15, fill: '#b6a6ff', filter: 'url(#alxglow)', className: 'alx-a',
+        style: { animation: `alx-rune ${flow ? 0.6 : 2.4}s ease-in-out ${q * 0.12}s infinite` } }, RUNES[(q * 5) % RUNES.length])); } }
+    if (copper) els.push(h('rect', { key: 'stand', x: cx - fw / 2 - 20, y: fb + 4, width: fw + 40, height: 10, rx: 3, fill: 'url(#alxcu)' }));
+    else els.push(h('ellipse', { key: 'shadow', cx, cy: fb + 10, rx: fw / 2 + 10, ry: 6, fill: 'rgba(0,0,0,0.4)' }));
+    if (phase === 'ok') for (let i = 0; i < 12; i++) els.push(h('path', { key: 'sp' + k + i, className: 'alx-a', d: `M${cx + (i % 6 - 2.5) * 11} ${flaskTop + 10} l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z`, fill: i % 3 ? lighten(rc, 0.6) : '#fff7c0',
+      style: { animation: `alx-spark 1.6s ease-out ${i * 0.09}s 2 both`, '--dx': `${(i % 5 - 2) * 18}px` } }));
+    if (phase === 'fail') for (let i = 0; i < 8; i++) els.push(h('circle', { key: 'sm' + k + i, className: 'alx-a', cx: cx + (i % 3 - 1) * 8, cy: flaskTop + 30, r: 10 + (i % 3) * 3, fill: i % 2 ? '#6b6560' : '#8a847d',
+      style: { animation: `alx-smoke 1.8s ease-out ${i * 0.13}s 2 both`, '--dx': `${(i % 4 - 1.5) * 16}px` } }));
+    if (okCard) els.push(h('text', { key: 'rn' + k, x: cx, y: fb + 40, textAnchor: 'middle', fontSize: 20, fill: lighten(rc, 0.4), fontFamily: 'Cinzel, Georgia, serif', className: 'alx-a', style: { animation: 'alx-in .6s ease-out both' } }, okCard.name));
+    return h('svg', { viewBox: `0 0 ${W} ${H + (okCard ? 54 : 20)}`, role: 'img', 'aria-label': 'Алхімічний апарат' }, ...els);
+  }
+
   renderVals() {
     const s = this.state, d = s.d;
     if (s.phase !== 'ok' || !d) {
@@ -318,14 +487,15 @@ class Component extends DCLogic {
     const FD = {}; (d.found || []).forEach((x) => { FD[x.id] = x; });
     const scrollSacred = new Set(); (d.scrolls || []).forEach((sc) => (sc.comps || []).forEach((c) => { if (EL[c.id] && EL[c.id].sacred) scrollSacred.add(c.id); }));
     const lockedEl = (e) => e.sacred && !scrollSacred.has(e.id);
-    const subCol = (x) => KCOL[x.circle] || '#888';
+    const subCol = (x) => this._col(x.id);
+    const selCnt = {}; s.sel.forEach((id) => { selCnt[id] = (selCnt[id] || 0) + 1; });
     const cnt = {}; (d.found || []).forEach((x) => { cnt[x.circle] = (cnt[x.circle] || 0) + 1; });
     const tot = d.totals || {};
     const peItems = (d.elements || []).filter((e) => (s.f === 'all' || s.f === 'pe') && (!q || e.name.toLowerCase().includes(q)))
-      .map((e) => ({ key: e.id, id: e.id, n: e.name, s: lockedEl(e) ? '🔒 сокровенне' : e.cat, isPE: true, isSub: false, ini: e.name[0], bg: orbBg(CAT[e.cat] || '#999'), lock: lockedEl(e), tip: e.sacred ? 'Сокровенний першоелемент: лише за сувоєм' : e.cat }));
+      .map((e) => ({ key: e.id, id: e.id, n: e.name, s: lockedEl(e) ? '🔒 сокровенне' : e.cat, isPE: true, isSub: false, ini: e.name[0], bg: orbBg(PEC[e.id] || CAT[e.cat] || '#999'), lock: lockedEl(e), on: !!selCnt[e.id], off: !selCnt[e.id], cnt: selCnt[e.id] || 0, tip: e.sacred ? 'Сокровенний першоелемент: лише за сувоєм' : e.cat }));
     const subs = (d.found || []).filter((x) => (s.f === 'all' || s.f === String(x.circle)) && (!q || x.name.toLowerCase().includes(q)))
       .slice().sort((a, b) => a.circle - b.circle || a.name.localeCompare(b.name, 'uk'))
-      .map((x) => ({ key: x.id, id: x.id, n: x.name, s: (x.dir || '').slice(0, 18), isPE: false, isSub: true, ro: RO[x.circle], bg: subCol(x), lock: false, tip: x.dir || '' }));
+      .map((x) => ({ key: x.id, id: x.id, n: x.name, s: (x.dir || '').slice(0, 18), isPE: false, isSub: true, ro: RO[x.circle], bg: subCol(x), lock: false, tip: x.dir || '', on: !!selCnt[x.id], off: !selCnt[x.id], cnt: selCnt[x.id] || 0 }));
     const groups = [];
     if (peItems.length) groups.push({ key: 'pe', l: 'Першоелементи', items: peItems });
     if (subs.length) groups.push({ key: 'sub', l: `Відкриті речовини · ${subs.length}`, items: subs });
@@ -337,7 +507,8 @@ class Component extends DCLogic {
       : { key: i, i, n: nameOf(id), isPE: false, isSub: true, ro: FD[id] ? RO[FD[id].circle] : '?', bg: FD[id] ? subCol(FD[id]) : '#888' });
     const book = (d.found || []).slice().sort((a, b) => a.circle - b.circle || a.name.localeCompare(b.name, 'uk'))
       .map((x) => ({ key: x.id, id: x.id, n: x.name, s: `${RO[x.circle]} · ${x.dir || ''}`, ro: RO[x.circle], bg: subCol(x), on: s.open === x.id }));
-    const add = (id) => this.setState((st) => ({ sel: st.sel.length >= MAX_SEL ? st.sel : st.sel.concat([id]), res: null, fail: '', toast: '' }));
+    const add = (id) => { if (this.state.busy || this.state.sel.length >= MAX_SEL) return; this._sel(this.state.sel.concat([id])); };
+    const items = s.sel.map((id) => ({ id, n: nameOf(id), c: this._col(id) }));
     const scrolls = (d.scrolls || []).map((sc) => {
       const have = (sc.comps || []).filter((c) => c.known).length, all = (sc.comps || []).length, ready = have === all;
       return { key: sc.id, id: sc.id, n: sc.name, ro: RO[sc.circle], dir: sc.dir || '',
@@ -361,10 +532,15 @@ class Component extends DCLogic {
         if (s.tab !== 'lab') this.setState({ tab: 'lab' }); add(id); },
       tLab: s.tab === 'lab', tBook: s.tab === 'book', tScroll: s.tab === 'scroll',
       noSel: !nSel, many: nSel > 8, sel,
-      unpick: (e) => { const i = +e.currentTarget.dataset.i; this.setState({ sel: s.sel.filter((_, j) => j !== i), res: null, fail: '' }); },
-      noMix: nSel < 2 || s.busy, mixLabel: s.busy ? 'Вариться…' : '✦ Синтезувати',
+      unpick: (e) => { if (s.busy) return; const i = +e.currentTarget.dataset.i; this._sel(s.sel.filter((_, j) => j !== i)); },
+      minus: (e) => { if (s.busy) return; const id = e.currentTarget.dataset.id, a = s.sel.slice(), j = a.lastIndexOf(id); if (j >= 0) { a.splice(j, 1); this._sel(a); } },
+      skins: Object.entries(SKINS).map(([k, v]) => ({ key: k, k, l: v.l, on: s.skin === k })),
+      setSkin: (e) => { const k = e.currentTarget.dataset.k; try { localStorage.setItem(SKIN_KEY, k); } catch (er) {} this.setState({ skin: k }); },
+      stage: s.tab === 'lab' ? this._stage(items) : null,
+      chips: nSel <= 24 ? items.map((x, i) => ({ key: i, i, n: x.n, bg: orbBg(x.c) })) : [],
+      noMix: nSel < 2 || s.busy, mixLabel: s.busy ? 'Вариться…' : `✦ Синтезувати${nSel > 24 ? ' · ' + nSel : ''}`,
       selHint: nSel ? `У котлі ${nSel} ${plural(nSel, 'складник', 'складники', 'складників')}. Порядок не важливий; невдала спроба нічого не відкриває.` : 'I–III кола — 2–4 складники. Вищі кола — лише за сувоєм.',
-      clear: () => this.setState({ sel: [], res: null, fail: '', toast: '' }),
+      clear: () => { if (!s.busy) this._sel([]); },
       mix: () => this._mix(),
       hasToast: !!s.toast, toast: s.toast, hasFail: !!s.fail, fail: s.fail,
       hasCard: !!s.res, cardSlot: s.res ? this._card(s.res.card, s.res.isNew) : null,
@@ -373,7 +549,7 @@ class Component extends DCLogic {
       scrolls, noScrolls: !scrolls.length,
       fromScroll: (e) => { const sc = (d.scrolls || []).find((x) => x.id === e.currentTarget.dataset.id); if (!sc) return;
         if (sc.done) { this._openCard(sc.id); return; }
-        this.setState({ tab: 'lab', sel: sc.comps.map((c) => c.id), res: null, fail: '', toast: '' }); },
+        this._sel(sc.comps.map((c) => c.id), { tab: 'lab' }); },
     };
   }
 }
