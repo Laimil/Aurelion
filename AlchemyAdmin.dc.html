@@ -22,6 +22,10 @@
     .aa-st b{font-weight:400;font-size:0.86rem}
     .aa-pb{height:3px;border-radius:9px;background:rgba(255,255,255,0.08);overflow:hidden}
     .aa-pb i{display:block;height:100%;background:#8fe0a8}
+    .aa-sw{position:relative;display:block;width:100%}
+    .aa-sw input{padding-right:34px!important}
+    .aa-sx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:none;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.75);font-size:0.8rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+    .aa-sx:hover{background:rgba(255,215,0,0.18);color:#ffd700}
     .aa-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .aa-in{height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#fff;padding:0 11px;font-size:0.82rem;outline:none}
     .aa-in:focus,.aa-ta:focus{border-color:rgba(255,215,0,0.5)}
@@ -73,7 +77,7 @@
 
   <div class="aa-grid">
     <div class="aa-box" style="display:flex;flex-direction:column;gap:10px;">
-      <input class="aa-in" style="width:100%;" value="{{ q }}" onChange="{{ setQ }}" placeholder="⌕ Назва, ID або напрямок" />
+      <div class="aa-sw"><input class="aa-in" style="width:100%;" value="{{ q }}" onChange="{{ setQ }}" onKeyDown="{{ qKey }}" placeholder="⌕ Назва, ID або напрямок" /><sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><button class="aa-sx" onClick="{{ clearQ }}" title="Очистити пошук" aria-label="Очистити пошук">✕</button></sc-if></div>
       <div class="aa-row"><sc-for list="{{ sts }}" as="f" hint-placeholder-count="3"><button class="aa-pill" data-k="{{ f.k }}" data-on="{{ f.on }}" onClick="{{ setStatus }}">{{ f.l }}</button></sc-for></div>
       <p class="aa-note">{{ listNote }}</p>
       <div class="aa-list">
@@ -292,6 +296,8 @@ class Component extends DCLogic {
       hasMsg: !!s.msg, msg: s.msg, msgErr: s.msgErr, msgStyle: s.msgErr ? 'background:rgba(255,90,60,0.07);border-color:rgba(255,120,90,0.4);color:#ffc4b5;' : '',
       reload: () => this._list(), onFile: (e) => { const fl = e.target.files && e.target.files[0]; e.target.value = ''; if (fl) this._import(fl); },
       stats, setCircle: (e) => this._list({ circle: +e.currentTarget.dataset.k || 0, off: 0 }),
+      hasQ: !!s.q, clearQ: () => { clearTimeout(this._qt); this._list({ q: '', off: 0 }); },
+      qKey: (e) => { if (e.key === 'Escape' && s.q) { e.preventDefault(); clearTimeout(this._qt); this._list({ q: '', off: 0 }); } },
       q: s.q, setQ: (e) => { const v = e.target.value; this.setState({ q: v }); clearTimeout(this._qt); this._qt = setTimeout(() => this._list({ q: v, off: 0 }), 300); },
       sts: [['wait', 'На перегляді'], ['ok', 'Затверджені'], ['all', 'Усі']].map(([k, l]) => ({ key: k, k, l, on: s.status === k })),
       setStatus: (e) => this._list({ status: e.currentTarget.dataset.k, off: 0 }),
