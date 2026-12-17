@@ -470,11 +470,18 @@ function seed(s) { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charC
 const urlCss = (u) => JSON.stringify(String(u));
 // Час допису як у my_turns(): довантажене з експорту має created_at у день
 // імпорту — тоді віримо графі day.
+// Час допису. `day` — київська дата, created_at — справжній момент. Якщо created_at
+// лежить у межах цієї київської доби (з запасом на літній час) — це він; інакше допис
+// довантажено з експорту, і ставимо полудень його дня, але не пізніше за created_at.
+// Раніше межі рахувалися за часовим поясом браузера: допис о 00:30 за Києвом «падав»
+// на полудень, тобто в майбутнє, і відмітка «закрито» здавалася старшою за нього.
 function atOf(p) {
   const c = Date.parse(p.created_at);
   if (!p.day) return c || 0;
-  const d = Date.parse(p.day + 'T12:00:00');
-  return (c && c >= d - 12 * 3600000 && c <= d + 36 * 3600000) ? c : d;
+  const d0 = Date.parse(p.day + 'T00:00:00Z'), H = 3600000;
+  if (c && c >= d0 - 4 * H && c <= d0 + 48 * H) return c;
+  const noon = d0 + 12 * H;
+  return c ? Math.min(noon, c) : noon;
 }
 function excerpt(body) {
   const t = String(body || '').replace(/^\s*>\s?/gmu, '').replace(/\n{3,}/g, '\n\n').trim();
