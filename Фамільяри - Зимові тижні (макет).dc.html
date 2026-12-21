@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aurelion-design-system-1459239c-fef4-4eaa-9ebe-ec1e057c1a17/tokens/fonts.css">
+  <script src="familiar.js"></script>
+  <style>
+    html{background:#101010}body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+    *{box-sizing:border-box}
+    .ww{max-width:1180px;margin:0 auto;padding:40px 28px 80px;display:flex;flex-direction:column;gap:20px}
+    .wh{font-family:'Cinzel',serif;font-size:1.5rem;color:#ffd700;letter-spacing:0.06em;margin:0}
+    .wl{font-family:'EB Garamond',serif;font-size:1.06rem;line-height:1.6;color:rgba(255,255,255,0.68);margin:6px 0 0;max-width:980px}
+    .wrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .wpill{padding:7px 15px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);background:none;color:rgba(255,255,255,0.65);font-family:'Cinzel',Georgia,serif;font-size:0.8rem;cursor:pointer}
+    .wpill[data-on="true"]{border-color:rgba(255,215,0,0.55);color:#ffd700;background:rgba(255,215,0,0.08)}
+    .wgrid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;align-items:start}
+    .wstage{border-radius:18px;border:1px solid rgba(255,255,255,0.1);overflow:hidden;background:#161616}
+    .wcv{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+    .wcv canvas{width:78%;height:78%;image-rendering:pixelated}
+    .wcap{padding:12px 16px;border-top:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;gap:4px}
+    .wcap b{font-family:'Cinzel',serif;font-weight:400;color:#ffd76b}
+    .wcap span{font-size:0.8rem;color:rgba(255,255,255,0.55)}
+    .wshop{border-radius:18px;border:1px solid rgba(214,180,120,0.3);background:linear-gradient(180deg,#221d15,#17140f);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+    .wnote{font-family:'EB Garamond',serif;font-size:1.08rem;line-height:1.5;color:#f0dcb0;margin:0}
+    .wnote small{display:block;font-style:italic;color:rgba(240,220,176,0.6);font-size:0.9rem;margin-top:2px}
+    .wkh{font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,215,0,0.7)}
+    .witems{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .wit{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.25);color:#fff;cursor:pointer;text-align:center}
+    .wit:hover{border-color:rgba(255,215,0,0.35)}
+    .wit[data-on="true"]{border-color:#ffd700;background:rgba(255,215,0,0.07);box-shadow:0 0 18px rgba(255,215,0,0.12)}
+    .wit[data-rare="true"]{border-style:dashed;border-color:rgba(176,158,255,0.5)}
+    .wthumb{width:84px;height:84px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .wthumb canvas{width:100%;height:100%;image-rendering:pixelated}
+    .wttl{width:84px;height:84px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'EB Garamond',serif;font-style:italic;font-size:0.9rem;color:#ffd76b;background:rgba(255,215,0,0.05);border:1px solid rgba(255,215,0,0.2);padding:6px;line-height:1.2}
+    .wn{font-size:0.8rem;line-height:1.25}
+    .wp{font-size:0.72rem;color:#ffd76b}
+    .wk{font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.4)}
+    .wbox{background:#151515;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 16px}
+    .wbox h3{font-family:'Cinzel',serif;font-size:0.9rem;color:#ffd76b;margin:0 0 8px;font-weight:400}
+    .wbox p,.wbox li{font-family:'EB Garamond',serif;font-size:1rem;line-height:1.5;color:rgba(255,255,255,0.68);margin:0}
+    .wbox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+    .wnotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    @media (max-width:900px){.wgrid,.wnotes{grid-template-columns:1fr}}
+  </style>
+</helmet>
+
+<div class="ww">
+  <div>
+    <p class="wh">Фамільяри — зимові тижні</p>
+    <p class="wl">Два особливі тижні в крамниці: <b>«Свята»</b> (21–27 грудня) і <b>«Новий рік»</b> (28 грудня – 3 січня). На вітрині — зимові речі, «з-під прилавка» — по одній рідкісній. Після 3 січня зимове зникає до наступної зими, а куплене лишається в інвентарі назавжди. Клацніть річ, щоб приміряти.</p>
+  </div>
+
+  <div class="wrow">
+    <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="2"><button class="wpill" data-k="{{ w.k }}" data-on="{{ w.on }}" onClick="{{ setWeek }}">{{ w.l }}</button></sc-for>
+    <span style="flex:1"></span>
+    <sc-for list="{{ sps }}" as="p" hint-placeholder-count="6"><button class="wpill" style="font-size:0.72rem;padding:5px 11px;" data-k="{{ p.k }}" data-on="{{ p.on }}" onClick="{{ setSp }}">{{ p.l }}</button></sc-for>
+  </div>
+
+  <div class="wgrid">
+    <div class="wstage">
+      <div class="wcv" style="background:{{ bgCss }};"><canvas data-k="big" ref="{{ bigRef }}" width="48" height="48"></canvas></div>
+      <div class="wcap"><b>{{ capT }}</b><span>{{ capS }}</span></div>
+    </div>
+    <div class="wshop">
+      <p class="wnote">{{ say }}<small>— М.</small></p>
+      <span class="wkh">{{ head }}</span>
+      <div class="witems">
+        <sc-for list="{{ items }}" as="it" hint-placeholder-count="6">
+          <button class="wit" data-id="{{ it.id }}" data-on="{{ it.on }}" data-rare="{{ it.rare }}" onClick="{{ pick }}">
+            <sc-if value="{{ it.pic }}" hint-placeholder-val="{{ true }}"><div class="wthumb" style="background:{{ it.bg }};"><canvas data-id="{{ it.id }}" ref="{{ it.ref }}" width="48" height="48"></canvas></div></sc-if>
+            <sc-if value="{{ it.ttl }}" hint-placeholder-val="{{ false }}"><div class="wttl">{{ it.name }}</div></sc-if>
+            <span class="wk">{{ it.kind }}</span>
+            <span class="wn">{{ it.name }}</span>
+            <span class="wp">{{ it.price }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div class="wnotes">
+    <div class="wbox"><h3>Як це влаштовано</h3><ul>
+      <li>Новий рівень каталогу <b>«сезон»</b>: ці речі не потрапляють у звичайну щотижневу вітрину — лише в ті тижні, куди їх поставили вручну.</li>
+      <li>Тижні — рядки в <b>familiar_week_plan</b> (вже існує), разом із фразою Марти.</li>
+      <li>Сніговик — стара річ із загальної вітрини, у «Святах» просто стоїть поруч.</li>
+      <li>Відкласти за 5 зернят можна як завжди; відкладене на 3 січня після свят чекатиме до наступної зими.</li>
+    </ul></div>
+    <div class="wbox"><h3>Що оновиться</h3><ul>
+      <li><b>familiar.js</b> — нові малюнки. Ця ж копія має лягти поруч із ботом, інакше Марта на картинці покаже фамільяра без ковпака.</li>
+      <li><b>FamiliarShop.dc.html</b> — підпис «Зимовий тиждень: після свят зникне до наступної зими».</li>
+      <li><b>Міграція</b> — каталог, два тижні, і функції не змінюються.</li>
+    </ul></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;1180px&quot;,&quot;height&quot;:&quot;1150px&quot;}}">
+const ITEMS = {
+  w52: { l: '✦ Свята · 21–27 грудня', say: 'Свята. Розклала все, що блищить, а ріжки сховала під прилавок — питайте.', items: [
+    ['santa', 'acc', 'santa', 'Зимовий ковпак', 30], ['xtree', 'place', 'xtree', 'Ялинка', 35], ['flakes', 'toy', 'flakes', 'Сніжинки', 25],
+    ['garland', 'bg', 'garland', 'Гірлянди', 40], ['snowman', 'place', 'snowman', 'Сніговик', 30], ['antlers', 'acc', 'antlers', 'Оленячі ріжки', 55, 1]] },
+  w53: { l: '✦ Новий рік · 28 грудня – 3 січня', say: 'Новий рік. Какао гаряче, навушники теплі, а корону видам лише тому, хто попросить чемно.', items: [
+    ['earmuffs', 'acc', 'earmuffs', 'Навушники', 30], ['cocoa', 'place', 'cocoa', 'Какао', 30], ['frost', 'col', '#e6f1fb', 'Хутро «Іній»', 40],
+    ['fireworks', 'bg', 'fireworks', 'Новорічний салют', 45], ['t8', 'title', 'Сторож зимового вогню', '«Сторож зимового вогню»', 15], ['icecrown', 'acc', 'icecrown', 'Крижана корона', 60, 1]] },
+};
+const KIND = { acc: 'прикраса', place: 'місце', toy: 'забавка', bg: 'фон', col: 'хутро', title: 'титул' };
+const SEEDS = (n) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'зернятко' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'зернятка' : 'зерняток'}`; };
+
+class Component extends DCLogic {
+  state = { week: 'w52', sp: 'cat', sel: 'santa', tick: 0, ok: !!window.AuFamiliar };
+  _cv = {};
+  componentDidMount() {
+    this._iv = setInterval(() => this.setState((s) => ({ tick: s.tick + 1, ok: s.ok || !!window.AuFamiliar })), 450);
+  }
+  componentWillUnmount() { clearInterval(this._iv); }
+  componentDidUpdate() { this._paint(); }
+  _look(it, sp, t) {
+    const F = window.AuFamiliar, base = { ...F.DEFAULT_LOOK, sp, acc: 'none', place: 'none', toy: 'none' };
+    if (!it) return F.frame(base, { stage: 3, state: 'awake' }, t);
+    const [, kind, val] = it, l = { ...base };
+    if (kind === 'acc') l.acc = val; if (kind === 'place') l.place = val; if (kind === 'col') l.col = val; if (kind === 'toy') l.toy = val;
+    // забавку видно, коли фамільяра гладять — показуємо через кадр
+    return F.frame(l, { stage: 3, state: 'awake' }, t, kind === 'toy' && t % 6 < 4 ? { pet: true } : null);
+  }
+  _paint() {
+    const F = window.AuFamiliar; if (!F) return;
+    const s = this.state, W = ITEMS[s.week], it = W.items.find((x) => x[0] === s.sel);
+    if (this._cv.big) F.draw(this._cv.big, this._look(it, s.sp, s.tick));
+    W.items.forEach((x) => { const c = this._cv[x[0]]; if (c && x[1] !== 'title') F.draw(c, this._look(x, s.sp, x[1] === 'toy' ? s.tick : 1)); });
+  }
+  renderVals() {
+    const s = this.state, F = window.AuFamiliar, W = ITEMS[s.week];
+    const it = W.items.find((x) => x[0] === s.sel) || W.items[0];
+    const bgOf = (x) => F && x && x[1] === 'bg' ? F.BG[x[2]] : F ? F.BG.none : '#1a1a1a';
+    const title = it[1] === 'title' ? it[3] : '';
+    return {
+      weeks: Object.entries(ITEMS).map(([k, v]) => ({ key: k, k, l: v.l, on: s.week === k })),
+      setWeek: (e) => { const k = e.currentTarget.dataset.k; this.setState({ week: k, sel: ITEMS[k].items[0][0] }); },
+      sps: (F ? F.SP : [['cat', 'Кіт']]).map(([k, l]) => ({ key: k, k, l, on: s.sp === k })),
+      setSp: (e) => this.setState({ sp: e.currentTarget.dataset.k }),
+      bigRef: (el) => { this._cv.big = el; this._paint(); },
+      bgCss: bgOf(it),
+      capT: title ? `${F && F.SP.find((x) => x[0] === s.sp)[1]} · ${title}` : it[3],
+      capS: `${KIND[it[1]]} · ${SEEDS(it[4])}${it[5] ? ' · з-під прилавка' : ''}${it[1] === 'toy' ? ' · видно, коли гладять' : ''}${it[1] === 'bg' ? ' · фон картки (на сайті)' : ''}`,
+      say: W.say, head: `Тиждень ${s.week === 'w52' ? 52 : 53} · особливий`,
+      items: W.items.map((x) => ({ key: x[0], id: x[0], name: x[3], price: SEEDS(x[4]), kind: x[5] ? 'з-під прилавка' : KIND[x[1]], rare: !!x[5], on: s.sel === x[0],
+        pic: x[1] !== 'title', ttl: x[1] === 'title', bg: bgOf(x), ref: (el) => { this._cv[x[0]] = el; this._paint(); } })),
+      pick: (e) => this.setState({ sel: e.currentTarget.dataset.id }),
+    };
+  }
+}
+</script>
+</body>
+</html>

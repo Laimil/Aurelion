@@ -620,7 +620,7 @@ class Component extends DCLogic {
       const godNote = isB && GODS[it.val] ? GODS[it.val][2] : '';
       const note = [NOTES[it.id], godNote, isB && eq ? `Зараз діє: ${blLeft}. Купівля додасть до цього.` : '', isB && bl && !eq ? `Замінить благословення: ${GODS[bl.g][0]} (${blLeft} згорить).` : '',
         res ? `Відкладено для вас: завдаток ${dep} уже в ціні.` : '',
-        !own && it.tier === 'rare' ? 'З-під прилавка: повернеться не раніше ніж через 8 тижнів.' : !own && it.tier === 'pool' ? 'Вітрина тижня: потім піде в шафу.' : ''].filter(Boolean).join(' ');
+        !own && it.tier === 'rare' ? 'З-під прилавка: повернеться не раніше ніж через 8 тижнів.' : !own && it.tier === 'pool' ? 'Вітрина тижня: потім піде в шафу.' : !own && it.tier === 'season' ? 'Зимовий тиждень: після свят зникне до наступної зими.' : ''].filter(Boolean).join(' ');
       Object.assign(out, {
         selName: it.name, selPrice: own && !isB ? 'ваше' : SEED(c), selPriceC: own && !isB ? '#ffd700' : 'rgba(255,255,255,0.6)',
         selHasNote: !!note, selNote: note, actLabel: s.busy ? 'Записую…' : label, actOff: off,

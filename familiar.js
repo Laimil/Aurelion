@@ -3,7 +3,7 @@
 // Усе в AuFamiliar на window (браузер) або globalThis (Deno); жодних залежностей.
 (function (root) {
   // Версія: стара копія з кешу браузера не має блокувати нову (раніше тут стояв голий return).
-  const V = 6;
+  const V = 7;
   if (root.AuFamiliar && root.AuFamiliar.v >= V) return;
 
   const SP = [['cat', 'Кіт'], ['owl', 'Сова'], ['crow', 'Крук'], ['fox', 'Лис'], ['dragon', 'Дракончик'], ['slime', 'Слиз']];
@@ -16,17 +16,20 @@
   const SHELL = ['#f3ecdb', '#d6dbe3', '#3a3a48', '#ffd700', '#e59aa3', '#d0caff', '#7fd1c4', '#6495ed'];
   const SPOT = ['#d0caff', '#ffd700', '#6495ed', '#7fd1c4', '#e59aa3', '#ff4d4d', '#8fd18a', '#3a3a48', '#ffffff'];
   // Крамниця: те, що в редакторі не видається, а купується за зернятка.
-  const SHOP_ACC = [['glasses', 'Окуляри'], ['scarf', 'Шарф'], ['horns', 'Ріжки'], ['halo', 'Ореол'], ['monocle', 'Монокль']];
+  const SHOP_ACC = [['glasses', 'Окуляри'], ['scarf', 'Шарф'], ['horns', 'Ріжки'], ['halo', 'Ореол'], ['monocle', 'Монокль'],
+    // ── Зимові тижні 2026 (supabase_familiar_winter_migration.sql) ──
+    ['santa', 'Зимовий ковпак'], ['antlers', 'Оленячі ріжки'], ['earmuffs', 'Навушники'], ['icecrown', 'Крижана корона']];
   const SHOP_PL = [['books', 'Стос книжок'], ['basket', 'Кошик'], ['throne', 'Трон'], ['candle', 'Свічка'], ['chest', 'Скриня'],
     // ── Декор, листопад 2026: крамниця й знахідки з розвідки ──
     ['rug', 'Килимок'], ['lantern', 'Ліхтар'], ['teacup', 'Чашка'], ['nest', 'Гніздо'], ['scrolls', 'Сувої'], ['inkwell', 'Чорнильниця'],
     ['plant', 'Вазон'], ['pumpkin', 'Гарбуз'], ['stamp', 'Штамп Марти'], ['mushrooms', 'Грибна галявинка'], ['crystals', 'Друза кристалів'],
     ['potion', 'Зілля'], ['skull', 'Череп'], ['hourglass', 'Пісочний годинник'], ['bell', 'Дзвоник рецепції'],
     ['globe', 'Глобус'], ['teapot', 'Чайник'], ['gift', 'Подарунок'], ['birdcage', 'Клітка'], ['snowman', 'Сніговик'], ['lute', 'Лютня'],
-    ['cauldron', 'Казанок'], ['runestone', 'Рунний камінь'], ['oldkey', 'Старий ключ'], ['goldegg', 'Золоте яйце'], ['phoenix', 'Перо фенікса'], ['mask', 'Маска']];
-  const SHOP_COLS = ['#2b2540', '#9c4f63', '#c8794a', '#a8e6c1', '#ff7a45'];
+    ['cauldron', 'Казанок'], ['runestone', 'Рунний камінь'], ['oldkey', 'Старий ключ'], ['goldegg', 'Золоте яйце'], ['phoenix', 'Перо фенікса'], ['mask', 'Маска'],
+    ['xtree', 'Ялинка'], ['cocoa', 'Какао']];
+  const SHOP_COLS = ['#2b2540', '#9c4f63', '#c8794a', '#a8e6c1', '#ff7a45', '#e6f1fb'];
   const SHOP_IRIS = ['#c8794a', '#5e9a8f', '#9b5de5'];
-  const TOYS = [['none', 'Без'], ['star', 'Зірочки'], ['note', 'Дзвіночок'], ['yarn', 'Клубок'], ['moth', 'Метелики'], ['seeds', 'Зернятка'], ['leaves', 'Листя']];
+  const TOYS = [['none', 'Без'], ['star', 'Зірочки'], ['note', 'Дзвіночок'], ['yarn', 'Клубок'], ['moth', 'Метелики'], ['seeds', 'Зернятка'], ['leaves', 'Листя'], ['flakes', 'Сніжинки']];
   // Фони картки (лише сайт; у PNG бота фону немає) і благословення пантеону — спільні для Familiar і FamiliarShop.
   const BG = {
     none: 'radial-gradient(ellipse 55% 55% at 50% 55%,rgba(255,255,255,0.07),rgba(26,26,26,0) 72%),#1a1a1a',
@@ -89,6 +92,14 @@
     temple: { base: '#141318', glow: '#ffd76b', a: 0.22, cx: 0.5, cy: 0.1, rx: 0.32, ry: 0.26,
       more: [{ glow: '#6b6fae', a: 0.24, cx: 0.15, cy: 0.38, rx: 0.32, ry: 0.36 }, { glow: '#9c4f63', a: 0.22, cx: 0.85, cy: 0.38, rx: 0.32, ry: 0.36 },
         { glow: '#5e9a8f', a: 0.2, cx: 0.22, cy: 0.8, rx: 0.32, ry: 0.32 }, { glow: '#b8bcc8', a: 0.18, cx: 0.78, cy: 0.8, rx: 0.32, ry: 0.32 }] },
+    // ── Зимові тижні 2026 ── гірлянда вздовж верху кадру й новорічний салют
+    garland: { base: '#15121a', glow: '#ffd76b', a: 0.1, cx: 0.5, cy: 0.55, rx: 0.95, ry: 0.7,
+      more: [{ glow: '#ff4d4d', a: 0.55, cx: 0.1, cy: 0.1, rx: 0.12, ry: 0.11 }, { glow: '#ffd700', a: 0.55, cx: 0.3, cy: 0.17, rx: 0.12, ry: 0.11 },
+        { glow: '#8fd18a', a: 0.5, cx: 0.5, cy: 0.2, rx: 0.12, ry: 0.11 }, { glow: '#6495ed', a: 0.55, cx: 0.7, cy: 0.17, rx: 0.12, ry: 0.11 }, { glow: '#e59aa3', a: 0.55, cx: 0.9, cy: 0.1, rx: 0.12, ry: 0.11 }],
+      dots: { col: '#ffe9a8', d: 0.02, v0: 0.3, v1: 1, a: 0.35 } },
+    fireworks: { base: '#0c0d16', glow: '#6b6fae', a: 0.16, cx: 0.5, cy: 1.0, rx: 1.0, ry: 0.5,
+      more: [{ glow: '#ff7a45', a: 0.45, cx: 0.24, cy: 0.22, rx: 0.24, ry: 0.24 }, { glow: '#7fd1c4', a: 0.42, cx: 0.74, cy: 0.14, rx: 0.22, ry: 0.22 }, { glow: '#e59aa3', a: 0.38, cx: 0.58, cy: 0.42, rx: 0.17, ry: 0.17 }],
+      dots: { col: '#fff3c0', d: 0.05, v0: 0, v1: 0.55, a: 0.8 } },
   };
   const hx2 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   // Детермінований «шум» по клітинці: ті самі іскри на сайті й у PNG.
@@ -127,7 +138,7 @@
     const rain = b.rain ? [`repeating-linear-gradient(63deg,${rgba(b.rain.col, b.rain.a)} 0 1.5px,${rgba(b.rain.col, 0)} 1.5px 11px)`] : [];
     return [...dots, ...rain, ...L, b.base].join(',');
   }
-  ['hearth', 'rain', 'sea', 'sunset', 'candles', 'fireflies', 'aurora', 'stars', 'temple'].forEach(k => { BG[k] = cssOf(BG_PX[k]); });
+  ['hearth', 'rain', 'sea', 'sunset', 'candles', 'fireflies', 'aurora', 'stars', 'temple', 'garland', 'fireworks'].forEach(k => { BG[k] = cssOf(BG_PX[k]); });
   const glow = g => GODS[g] ? `0 0 0 1px ${GODS[g][1]}, 0 0 34px ${GODS[g][1]}55` : '0 12px 34px rgba(0,0,0,0.42)';
   const DEFAULT_LOOK = { sp: 'cat', eyeSt: 'round', iris: '#ffd700', pat: 'stripe', acc: 'none', place: 'pillow', col: '#d0caff', egg: '#f3ecdb', eggSpot: '#d0caff' };
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -219,6 +230,13 @@
       if (o.acc === 'scarf') { const [ny, nr] = neck; acc.push(E(0, ny, nr, 0.1, 'scarf', 'stripe'), R(0.1, ny, 0.24, ny + 0.3, 'scarf')); }
       if (o.acc === 'monocle') { const [ex, ey, er] = eyeP, r = er * 1.45; acc.push(...ring(ex, ey, r, r, 0.03, 'mono'), G([ex + r * 0.7, ey + r * 0.7], [ex + 0.2, ey + 0.5], 0.022, 'mono')); }
       if (o.acc === 'halo') acc.push(...ring(ax, ay - 0.26, 0.32, 0.08, 0.035, 'halo'));
+      // ── зимові ── ковпак з помпоном, що звисає праворуч; ріжки з дзвіночками; навушники; крижана корона
+      if (o.acc === 'santa') acc.push(T([ax - 0.3, ay - 0.01], [ax + 0.3, ay - 0.01], [ax + 0.44, ay - 0.52], 'santa', [0.2, -0.4]), E(ax, ay + 0.02, 0.43, 0.09, 'fluff'), E(ax + 0.45, ay - 0.53, 0.13, 0.13, 'fluff'));
+      if (o.acc === 'antlers') acc.push(...both(G([-0.16, ay + 0.06], [-0.34, ay - 0.44], 0.07, 'antler'), G([-0.26, ay - 0.18], [-0.5, ay - 0.28], 0.06, 'antler'), G([-0.32, ay - 0.38], [-0.54, ay - 0.54], 0.06, 'antler'), G([-0.34, ay - 0.44], [-0.26, ay - 0.66], 0.06, 'antler'),
+        E(-0.52, ay - 0.29, 0.065, 0.065, 'gold'), E(-0.26, ay - 0.68, 0.06, 0.06, 'gold')), E(-0.56, ay - 0.56, 0.07, 0.07, 'bulbR'), E(0.56, ay - 0.56, 0.07, 0.07, 'bulbB'));
+      if (o.acc === 'earmuffs') { const w = eyeP[0] * 2.4, cy = eyeP[1] + 0.02; acc.push(A(0, cy, w, 0.06, 'fluff', true), ...both(E(-w, cy, 0.15, 0.19, 'muff', 'weave'))); }
+      if (o.acc === 'icecrown') acc.push(R(ax - 0.26, ay - 0.12, ax + 0.26, ay + 0.03, 'ice'), T([ax - 0.27, ay - 0.11], [ax - 0.13, ay - 0.11], [ax - 0.22, ay - 0.36], 'ice', [-0.3, -0.3]),
+        T([ax - 0.11, ay - 0.11], [ax + 0.11, ay - 0.11], [ax, ay - 0.5], 'ice', [0.1, -0.5]), T([ax + 0.13, ay - 0.11], [ax + 0.27, ay - 0.11], [ax + 0.22, ay - 0.36], 'ice', [0.3, -0.3]), E(ax, ay - 0.05, 0.05, 0.05, 'gem2'), E(ax - 0.06, ay - 0.3, 0.025, 0.04, 'shine'));
       if (o.acc === 'horns') acc.push(...both(T([-0.24, ay + 0.12], [-0.06, ay + 0.06], [-0.18, ay - 0.34], 'branch', [-0.3, -0.5])));
     }
     const place = [], front = [];
@@ -258,6 +276,11 @@
       if (o.place === 'goldegg') place.push(E(-1.0, 1.04, 0.32, 0.09, 'twig', 'weave'), E(-1.0, 0.8, 0.2, 0.27, 'gold'), E(-1.07, 0.7, 0.05, 0.07, 'shine'), E(0, 1.1, 0.7, 0.05, 'stone'));
       if (o.place === 'phoenix') place.push(E(0, 1.1, 0.9, 0.06, 'stone'), E(-0.96, 0.56, 0.17, 0.5, 'flame2'), E(-0.96, 0.62, 0.09, 0.36, 'flameC'), E(-0.95, 0.12, 0.08, 0.1, 'flame2'), G([-1.02, 1.1], [-0.86, 0.2], 0.02, 'gold'));
       if (o.place === 'mask') place.push(E(0, 1.1, 0.9, 0.06, 'stone'), G([-1.26, 0.72], [-1.34, 0.98], 0.025, 'scarf'), G([-0.74, 0.72], [-0.66, 0.98], 0.025, 'scarf'), E(-1.0, 0.76, 0.28, 0.2, 'mask'), E(-1.1, 0.72, 0.075, 0.05, 'dark'), E(-0.9, 0.72, 0.075, 0.05, 'dark'), E(-1.0, 0.9, 0.08, 0.04, 'gold'));
+      if (o.place === 'xtree') place.push(E(0, 1.1, 1.0, 0.07, 'snow'), R(-1.04, 0.96, -0.9, 1.1, 'wood'), T([-1.36, 1.0], [-0.58, 1.0], [-0.97, 0.46], 'pine', [-0.2, -0.4]), T([-1.3, 0.7], [-0.64, 0.7], [-0.97, 0.18], 'pine', [-0.2, -0.4]),
+        T([-1.22, 0.42], [-0.72, 0.42], [-0.97, -0.08], 'pine', [-0.2, -0.4]), T([-1.06, -0.08], [-0.88, -0.08], [-0.97, -0.24], 'gold'), T([-1.06, -0.18], [-0.88, -0.18], [-0.97, -0.02], 'gold'),
+        E(-1.16, 0.88, 0.06, 0.06, 'bulbR'), E(-0.78, 0.86, 0.06, 0.06, 'gold'), E(-0.96, 0.6, 0.055, 0.055, 'bulbB'), E(-1.12, 0.52, 0.05, 0.05, 'gold'), E(-0.86, 0.36, 0.05, 0.05, 'bulbR'), E(-1.02, 0.2, 0.05, 0.05, 'bulbB'), E(1.05, 1.02, 0.14, 0.08, 'snow'));
+      if (o.place === 'cocoa') place.push(E(0, 1.1, 0.9, 0.06, 'stone'), ...ring(-0.74, 0.88, 0.09, 0.11, 0.04, 'mug'), R(-1.22, 0.7, -0.8, 1.08, 'mug'), R(-1.22, 0.84, -0.8, 0.9, 'fluff'), E(-1.01, 0.7, 0.21, 0.05, 'cocoa'),
+        E(-1.09, 0.66, 0.06, 0.045, 'fluff'), E(-0.95, 0.65, 0.055, 0.045, 'fluff'), G([-1.04, 0.56], [-0.98, 0.42], 0.022, 'steam'), G([-0.98, 0.42], [-1.04, 0.28], 0.022, 'steam'), G([-0.92, 0.52], [-0.88, 0.4], 0.02, 'steam'));
       if (o.place === 'throne') place.push(R(-0.7, -0.95, 0.7, 1.0, 'velvet'), ...both(R(-0.84, -1.0, -0.7, 1.12, 'gold')), T([-0.84, -1.0], [0.84, -1.0], [0, -1.32], 'gold', [0, -0.6]), E(0, -1.1, 0.07, 0.07, 'gem'), E(0, 1.05, 1.0, 0.13, 'velvet'));
     }
     if (o.away) return [...place, ...front];
@@ -265,11 +288,11 @@
     return [...place, ...body, ...head, ...acc, ...front];
   }
 
-  const MAT = { fur: v => v, belly: v => v * 0.9 + 0.2, inner: v => v * 0.55, eye: v => 0.65 + 0.35 * v, pupil: () => 0.04, shine: () => 1, nose: () => 0.6, dark: () => 0.05, whisk: () => 0.8, wing: v => v * 0.75, beak: v => 0.55 + 0.4 * v, horn: v => 0.3 + 0.6 * v, hat: v => v, gold: v => 0.3 + 0.7 * v, gem: v => 0.5 + 0.5 * v, bow: v => v, petal: v => 0.4 + 0.6 * v, pillow: v => v, branch: v => 0.2 + 0.6 * v, leaf: v => v, blush: () => 0.7, cloud: v => 0.45 + 0.55 * v, frame: () => 0.7, mono: () => 0.8, chestW: v => 0.3 + 0.6 * v, scarf: v => v, halo: () => 0.85, bookA: v => v, bookB: v => v, page: () => 0.9, wax: v => 0.4 + 0.6 * v, flame: () => 0.9, wicker: v => 0.3 + 0.6 * v, wickerIn: v => 0.15 + 0.3 * v, velvet: v => v * 0.8 + 0.1, rug: v => 0.5 + 0.5 * v, stone: v => 0.2 + 0.4 * v, lglass: () => 0.85, iron: v => 0.25 + 0.4 * v, hglass: () => 0.7, globe: v => 0.35 + 0.65 * v, giftB: v => 0.35 + 0.65 * v, snow: v => 0.55 + 0.45 * v, brew: () => 0.9, stone2: v => 0.3 + 0.55 * v, rune: () => 1, flame2: v => 0.45 + 0.55 * v, flameC: () => 0.95, mask: v => 0.5 + 0.5 * v, wood2: v => 0.4 + 0.5 * v, cup: v => 0.45 + 0.55 * v, saucer: v => 0.4 + 0.5 * v, cupIn: v => 0.2 + 0.3 * v, twig: v => 0.25 + 0.6 * v, twigIn: v => 0.12 + 0.25 * v, shell: v => 0.5 + 0.5 * v, paper: v => 0.5 + 0.5 * v, paperE: v => 0.3 + 0.4 * v, inkG: v => 0.2 + 0.5 * v, quill: v => 0.5 + 0.5 * v, pot: v => 0.3 + 0.6 * v, pumpkin: v => 0.3 + 0.7 * v, wood: v => 0.3 + 0.6 * v, inkpad: v => 0.3 + 0.5 * v, moss: v => 0.25 + 0.5 * v, stem: v => 0.6 + 0.4 * v, cap: v => 0.3 + 0.7 * v, crys: v => 0.35 + 0.65 * v, potion: v => 0.45 + 0.55 * v, potion2: v => 0.4 + 0.6 * v, cork: v => 0.4 + 0.5 * v, bone: v => 0.45 + 0.55 * v, sand: () => 0.75, bill: v => 0.3 + 0.5 * v, egg: v => 0.3 + 0.7 * v, spot: v => v, sock: v => v * 0.6 };
+  const MAT = { fur: v => v, belly: v => v * 0.9 + 0.2, inner: v => v * 0.55, eye: v => 0.65 + 0.35 * v, pupil: () => 0.04, shine: () => 1, nose: () => 0.6, dark: () => 0.05, whisk: () => 0.8, wing: v => v * 0.75, beak: v => 0.55 + 0.4 * v, horn: v => 0.3 + 0.6 * v, hat: v => v, gold: v => 0.3 + 0.7 * v, gem: v => 0.5 + 0.5 * v, bow: v => v, petal: v => 0.4 + 0.6 * v, pillow: v => v, branch: v => 0.2 + 0.6 * v, leaf: v => v, blush: () => 0.7, cloud: v => 0.45 + 0.55 * v, frame: () => 0.7, mono: () => 0.8, chestW: v => 0.3 + 0.6 * v, scarf: v => v, halo: () => 0.85, bookA: v => v, bookB: v => v, page: () => 0.9, wax: v => 0.4 + 0.6 * v, flame: () => 0.9, wicker: v => 0.3 + 0.6 * v, wickerIn: v => 0.15 + 0.3 * v, velvet: v => v * 0.8 + 0.1, rug: v => 0.5 + 0.5 * v, stone: v => 0.2 + 0.4 * v, lglass: () => 0.85, iron: v => 0.25 + 0.4 * v, hglass: () => 0.7, globe: v => 0.35 + 0.65 * v, giftB: v => 0.35 + 0.65 * v, snow: v => 0.55 + 0.45 * v, brew: () => 0.9, stone2: v => 0.3 + 0.55 * v, rune: () => 1, flame2: v => 0.45 + 0.55 * v, flameC: () => 0.95, mask: v => 0.5 + 0.5 * v, wood2: v => 0.4 + 0.5 * v, cup: v => 0.45 + 0.55 * v, saucer: v => 0.4 + 0.5 * v, cupIn: v => 0.2 + 0.3 * v, twig: v => 0.25 + 0.6 * v, twigIn: v => 0.12 + 0.25 * v, shell: v => 0.5 + 0.5 * v, paper: v => 0.5 + 0.5 * v, paperE: v => 0.3 + 0.4 * v, inkG: v => 0.2 + 0.5 * v, quill: v => 0.5 + 0.5 * v, pot: v => 0.3 + 0.6 * v, pumpkin: v => 0.3 + 0.7 * v, wood: v => 0.3 + 0.6 * v, inkpad: v => 0.3 + 0.5 * v, moss: v => 0.25 + 0.5 * v, stem: v => 0.6 + 0.4 * v, cap: v => 0.3 + 0.7 * v, crys: v => 0.35 + 0.65 * v, potion: v => 0.45 + 0.55 * v, potion2: v => 0.4 + 0.6 * v, cork: v => 0.4 + 0.5 * v, bone: v => 0.45 + 0.55 * v, sand: () => 0.75, bill: v => 0.3 + 0.5 * v, santa: v => 0.3 + 0.7 * v, fluff: v => 0.6 + 0.4 * v, antler: v => 0.3 + 0.6 * v, bulbR: () => 0.95, bulbB: () => 0.95, muff: v => 0.4 + 0.6 * v, ice: v => 0.45 + 0.55 * v, gem2: v => 0.5 + 0.5 * v, pine: v => 0.25 + 0.6 * v, mug: v => 0.35 + 0.6 * v, cocoa: v => 0.3 + 0.4 * v, steam: () => 0.8, egg: v => 0.3 + 0.7 * v, spot: v => v, sock: v => v * 0.6 };
   const hx = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const cache = new Map();
-  const NOEDGE = { whisk: 1, halo: 1, frame: 1, mono: 1 };
+  const NOEDGE = { whisk: 1, halo: 1, frame: 1, mono: 1, steam: 1 };
 
   function pixels(o) {
     const key = JSON.stringify(o);
@@ -316,7 +339,7 @@
     const C = hx(o.col), DK = [20, 16, 28], OL = [8, 6, 12], WH = [255, 255, 255];
     const ramp = (base, v) => { const q = Math.round(v * 4) / 4; return q <= 0.5 ? mix(DK, base, 0.35 + q * 1.3) : mix(base, WH, (q - 0.5) * 0.8); };
     const pink = hx('#e59aa3'), gold = hx('#ffd700');
-    const COL = { fur: v => ramp(C, v), belly: v => ramp(mix(C, WH, 0.45), v), wing: v => ramp(mix(C, DK, 0.3), v), sock: v => ramp(mix(C, DK, 0.45), v), inner: v => mix(DK, pink, 0.5 + 0.4 * v), eye: v => ramp(hx(o.iris), v), pupil: () => OL, shine: () => WH, nose: () => pink, dark: () => OL, whisk: () => mix(C, WH, 0.7), beak: v => ramp(gold, v), horn: v => ramp(hx('#f3ecdb'), v), hat: v => ramp(hx('#483d8b'), v), gold: v => ramp(gold, v), gem: v => ramp(pink, v), bow: v => ramp(pink, v), petal: v => ramp(hx('#f3ecdb'), v), pillow: v => ramp(hx('#7d2f38'), v), branch: v => ramp([90, 74, 60], v), leaf: v => ramp(hx('#7fd1c4'), v), blush: () => pink, cloud: v => ramp(hx('#d6dbe3'), v), frame: v => ramp([92, 70, 48], v), mono: v => ramp(gold, v), chestW: v => ramp([110, 74, 48], v), scarf: v => ramp(hx('#9c4f63'), v), halo: v => ramp(hx('#ffd76b'), v), bookA: v => ramp(hx('#7d2f38'), v), bookB: v => ramp(hx('#483d8b'), v), page: v => ramp(hx('#f3ecdb'), v), wax: v => ramp(hx('#f3ecdb'), v), flame: v => ramp(hx('#ffb347'), v), wicker: v => ramp([168, 124, 74], v), wickerIn: v => ramp([168, 124, 74], v), velvet: v => ramp(hx('#483d8b'), v), rug: v => ramp(hx('#c8394a'), v), stone: v => ramp([84, 80, 92], v), lglass: v => ramp(hx('#ffd76b'), v), iron: v => ramp([70, 70, 82], v), hglass: v => ramp(hx('#a8d8ff'), v), globe: v => ramp(hx('#6495ed'), v), giftB: v => ramp(hx('#c8394a'), v), snow: v => ramp(hx('#eef3f8'), v), brew: v => ramp(hx('#8fd18a'), v), stone2: v => ramp([110, 106, 124], v), rune: v => ramp(hx('#7fd1c4'), v), flame2: v => ramp(hx('#ff7a45'), v), flameC: v => ramp(hx('#ffd76b'), v), mask: v => ramp(hx('#f3ecdb'), v), wood2: v => ramp([150, 110, 70], v), cup: v => ramp(hx('#f3ecdb'), v), saucer: v => ramp(hx('#d6dbe3'), v), cupIn: v => ramp(hx('#8a5a3c'), v), twig: v => ramp([128, 96, 62], v), twigIn: v => ramp([128, 96, 62], v), shell: v => ramp(hx('#a8d8ff'), v), paper: v => ramp(hx('#e8dcc0'), v), paperE: v => ramp(hx('#c8b48a'), v), inkG: v => ramp(hx('#2b2540'), v), quill: v => ramp(hx('#f3ecdb'), v), pot: v => ramp(hx('#c8794a'), v), pumpkin: v => ramp(hx('#ff7a45'), v), wood: v => ramp([120, 82, 52], v), inkpad: v => ramp(hx('#b0303c'), v), moss: v => ramp(hx('#5e9a8f'), v), stem: v => ramp(hx('#f3ecdb'), v), cap: v => ramp(hx('#c8394a'), v), crys: v => ramp(hx('#9b5de5'), v), potion: v => ramp(hx('#7fd1c4'), v), potion2: v => ramp(hx('#e59aa3'), v), cork: v => ramp([150, 110, 70], v), bone: v => ramp(hx('#e8e2d0'), v), sand: v => ramp(hx('#ffd76b'), v), bill: v => ramp([72, 72, 84], v), egg: v => ramp(hx(o.egg || '#f3ecdb'), v), spot: v => ramp(hx(o.eggSpot || o.col), v) };
+    const COL = { fur: v => ramp(C, v), belly: v => ramp(mix(C, WH, 0.45), v), wing: v => ramp(mix(C, DK, 0.3), v), sock: v => ramp(mix(C, DK, 0.45), v), inner: v => mix(DK, pink, 0.5 + 0.4 * v), eye: v => ramp(hx(o.iris), v), pupil: () => OL, shine: () => WH, nose: () => pink, dark: () => OL, whisk: () => mix(C, WH, 0.7), beak: v => ramp(gold, v), horn: v => ramp(hx('#f3ecdb'), v), hat: v => ramp(hx('#483d8b'), v), gold: v => ramp(gold, v), gem: v => ramp(pink, v), bow: v => ramp(pink, v), petal: v => ramp(hx('#f3ecdb'), v), pillow: v => ramp(hx('#7d2f38'), v), branch: v => ramp([90, 74, 60], v), leaf: v => ramp(hx('#7fd1c4'), v), blush: () => pink, cloud: v => ramp(hx('#d6dbe3'), v), frame: v => ramp([92, 70, 48], v), mono: v => ramp(gold, v), chestW: v => ramp([110, 74, 48], v), scarf: v => ramp(hx('#9c4f63'), v), halo: v => ramp(hx('#ffd76b'), v), bookA: v => ramp(hx('#7d2f38'), v), bookB: v => ramp(hx('#483d8b'), v), page: v => ramp(hx('#f3ecdb'), v), wax: v => ramp(hx('#f3ecdb'), v), flame: v => ramp(hx('#ffb347'), v), wicker: v => ramp([168, 124, 74], v), wickerIn: v => ramp([168, 124, 74], v), velvet: v => ramp(hx('#483d8b'), v), rug: v => ramp(hx('#c8394a'), v), stone: v => ramp([84, 80, 92], v), lglass: v => ramp(hx('#ffd76b'), v), iron: v => ramp([70, 70, 82], v), hglass: v => ramp(hx('#a8d8ff'), v), globe: v => ramp(hx('#6495ed'), v), giftB: v => ramp(hx('#c8394a'), v), snow: v => ramp(hx('#eef3f8'), v), brew: v => ramp(hx('#8fd18a'), v), stone2: v => ramp([110, 106, 124], v), rune: v => ramp(hx('#7fd1c4'), v), flame2: v => ramp(hx('#ff7a45'), v), flameC: v => ramp(hx('#ffd76b'), v), mask: v => ramp(hx('#f3ecdb'), v), wood2: v => ramp([150, 110, 70], v), cup: v => ramp(hx('#f3ecdb'), v), saucer: v => ramp(hx('#d6dbe3'), v), cupIn: v => ramp(hx('#8a5a3c'), v), twig: v => ramp([128, 96, 62], v), twigIn: v => ramp([128, 96, 62], v), shell: v => ramp(hx('#a8d8ff'), v), paper: v => ramp(hx('#e8dcc0'), v), paperE: v => ramp(hx('#c8b48a'), v), inkG: v => ramp(hx('#2b2540'), v), quill: v => ramp(hx('#f3ecdb'), v), pot: v => ramp(hx('#c8794a'), v), pumpkin: v => ramp(hx('#ff7a45'), v), wood: v => ramp([120, 82, 52], v), inkpad: v => ramp(hx('#b0303c'), v), moss: v => ramp(hx('#5e9a8f'), v), stem: v => ramp(hx('#f3ecdb'), v), cap: v => ramp(hx('#c8394a'), v), crys: v => ramp(hx('#9b5de5'), v), potion: v => ramp(hx('#7fd1c4'), v), potion2: v => ramp(hx('#e59aa3'), v), cork: v => ramp([150, 110, 70], v), bone: v => ramp(hx('#e8e2d0'), v), sand: v => ramp(hx('#ffd76b'), v), bill: v => ramp([72, 72, 84], v), santa: v => ramp(hx('#c8394a'), v), fluff: v => ramp(hx('#f6f8fb'), v), antler: v => ramp([150, 110, 70], v), bulbR: v => ramp(hx('#ff4d4d'), v), bulbB: v => ramp(hx('#6495ed'), v), muff: v => ramp(hx('#e0586a'), v), ice: v => ramp(hx('#bfe6ff'), v), gem2: v => ramp(hx('#6495ed'), v), pine: v => ramp(hx('#2f7d5b'), v), mug: v => ramp(hx('#c8394a'), v), cocoa: v => ramp(hx('#7a4a2e'), v), steam: v => ramp(hx('#d6dbe3'), v), egg: v => ramp(hx(o.egg || '#f3ecdb'), v), spot: v => ramp(hx(o.eggSpot || o.col), v) };
     const put = (x, y, c) => { if (x < 0 || y < 0 || x >= N || y >= N) return; const i = (y * N + x) * 4; buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const h = P[y][x]; if (!h) continue;
@@ -338,6 +361,7 @@
       else if (o.toy === 'moth') { const M = ['x...x', 'xx.xx', '.xxx.', 'xx.xx', 'x...x']; sprite(M, 36 + (k === 1 ? 1 : 0), 9 - k * 2, hx('#f3ecdb')); if (k > 0) sprite(M, 29, 5 - k, hx('#d0caff')); }
       else if (o.toy === 'seeds') { const S = ['.x.', 'xxx', 'xxx', '.x.']; sprite(S, 37, 9 - k * 2, hx('#ffd76b')); sprite(S, 41, 13 - k, hx('#c8794a')); if (k > 0) sprite(S, 31, 6 - k, hx('#ffd76b')); }
       else if (o.toy === 'leaves') { const L = ['..xx', '.xxx', 'xxx.', 'x...']; sprite(L, 37, 9 - k * 2, hx('#ff7a45')); if (k > 0) sprite(L, 30, 6 - k, hx('#c8794a')); sprite(['xx', 'x.'], 43, 13 - k, hx('#ffd76b')); }
+      else if (o.toy === 'flakes') { const FL = ['x.x.x', '.xxx.', 'xxxxx', '.xxx.', 'x.x.x'], fl = ['x.x', '.x.', 'x.x']; sprite(FL, 36, 8 - k * 2, hx('#f6f8fb')); sprite(fl, 42, 14 - k, hx('#bfe6ff')); if (k > 0) sprite(fl, 30, 5 - k, hx('#a8d8ff')); }
       else if (o.toy === 'yarn') { sprite(YARN, 38, k === 1 ? 34 : 37, hx('#6495ed')); sprite(['x.x', 'xxx', '.x.'], 36, 9 - k, pink); }
       else { sprite(HEART, 36, 9 - k * 2, pink); if (k > 0) sprite(['x.x', 'xxx', '.x.'], 31, 5 - k, pink); }
     }

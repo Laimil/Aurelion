@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    .wt{position:fixed;left:18px;z-index:58;display:flex;align-items:flex-end;gap:10px;font-family:Arial,sans-serif;transition:bottom .3s ease}
+    .wt-gift{position:relative;width:58px;height:58px;border:none;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.55));animation:wt-wig 3.2s ease-in-out infinite}
+    .wt-gift:hover{animation:wt-hop .5s ease-in-out infinite}
+    .wt-gift svg{width:100%;height:100%;image-rendering:pixelated;display:block}
+    .wt-badge{position:absolute;right:-8px;top:-6px;padding:2px 7px;border-radius:999px;background:#ffd700;color:#1a1408;font-size:0.68rem;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
+    .wt-snow{width:34px;height:34px;border-radius:50%;border:1px solid rgba(214,219,227,0.35);background:rgba(20,22,26,0.78);backdrop-filter:blur(6px);color:#e8eef6;font-size:1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(0,0,0,0.45);transition:all .2s ease}
+    .wt-snow:hover{border-color:rgba(214,219,227,0.75)}
+    .wt-snow[data-off="true"]{opacity:0.55;color:rgba(232,238,246,0.6)}
+    .wt-bub{position:absolute;left:0;bottom:72px;width:min(300px,calc(100vw - 36px));padding:12px 14px;border-radius:12px 12px 12px 4px;background:#f3ecdb;color:#2a2116;font-family:'EB Garamond',Georgia,serif;font-size:1.02rem;line-height:1.45;box-shadow:0 10px 28px rgba(0,0,0,0.5)}
+    .wt-bub b{font-weight:600}
+    .wt-bub a{color:#7d2f38;font-weight:600}
+    .wt-x{position:absolute;right:6px;top:4px;border:none;background:none;color:#6b5f4b;cursor:pointer;font-size:0.9rem}
+    @keyframes wt-wig{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-8deg)}92%{transform:rotate(7deg)}95%{transform:rotate(-4deg)}}
+    @keyframes wt-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @media (prefers-reduced-motion:reduce){.wt-gift{animation:none}}
+    @media print{.wt{display:none}}
+  </style>
+</helmet>
+
+<sc-if value="{{ show }}" hint-placeholder-val="{{ true }}">
+  <div class="wt" style="bottom:{{ bottom }};">
+    <sc-if value="{{ hasGift }}" hint-placeholder-val="{{ true }}">
+      <div style="position:relative;">
+        <button class="wt-gift" onClick="{{ openGift }}" title="Подарунок від Марти" aria-label="Подарунок від Марти">
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="6" width="12" height="9" fill="#9e2a36"/><rect x="2" y="6" width="12" height="2" fill="#c8394a"/><rect x="3" y="8" width="2" height="6" fill="#b3303e"/>
+            <rect x="7" y="6" width="2" height="9" fill="#ffd700"/><rect x="2" y="9" width="12" height="2" fill="#ffd700"/><rect x="7" y="9" width="2" height="2" fill="#ffec80"/>
+            <rect x="1" y="5" width="14" height="2" fill="#c8394a"/><rect x="1" y="5" width="14" height="1" fill="#e0586a"/><rect x="7" y="5" width="2" height="2" fill="#ffd700"/>
+            <rect x="4" y="2" width="3" height="3" fill="#ffd700"/><rect x="9" y="2" width="3" height="3" fill="#ffd700"/><rect x="5" y="3" width="1" height="1" fill="#9e7a00"/><rect x="10" y="3" width="1" height="1" fill="#9e7a00"/>
+            <rect x="7" y="3" width="2" height="2" fill="#ffec80"/><rect x="13" y="1" width="1" height="1" fill="#ffffff"/><rect x="1" y="2" width="1" height="1" fill="#d6dbe3"/>
+          </svg>
+          <span class="wt-badge">{{ badge }}</span>
+        </button>
+      </div>
+    </sc-if>
+    <button class="wt-snow" data-off="{{ snowOff }}" onClick="{{ toggleSnow }}" title="{{ snowTitle }}" aria-label="{{ snowTitle }}" aria-pressed="{{ snowOn }}">❄</button>
+    <sc-if value="{{ hasBub }}" hint-placeholder-val="{{ false }}">
+      <div class="wt-bub" role="status"><button class="wt-x" onClick="{{ closeBub }}" aria-label="Закрити">✕</button>{{ bub }}</div>
+    </sc-if>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:520,&quot;height&quot;:420},&quot;demo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+// Зима на сайті: сніг (вимикається, памʼятає вибір) і подарунок від Марти в лівому
+// нижньому куті. Сніг — окреме полотно поверх сторінки, кліки проходять крізь нього.
+// Подарунок рахує база (familiar_gift, supabase_familiar_winter_migration.sql):
+// раз на акаунт, лише підтвердженим і лише в зимові тижні. Немає функції — подарунка не видно.
+const WT_URL = 'https://ztltzghfkppuwixhylng.supabase.co/rest/v1';
+const WT_KEY = 'sb_publishable_lU6gWW3udazfKAlBljqIhw_SoTeaqID';
+const SNOW_KEY = 'au_snow';
+const h = React.createElement;
+// Сніг іде з 15 грудня до 14 січня (за годинником гостя).
+const snowSeason = (d) => { const m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 15) || (m === 1 && day <= 14); };
+const seeds = (n) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'зернятко' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'зернятка' : 'зерняток'}`; };
+
+class Component extends DCLogic {
+  state = { snow: true, gift: null, bub: null, bottom: 18, season: true };
+
+  componentDidMount() {
+    const demo = !!this.props.demo;
+    let pref = null; try { pref = localStorage.getItem(SNOW_KEY); } catch (e) {}
+    let reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    const season = demo || snowSeason(new Date());
+    const on = pref ? pref === 'on' : !reduce;
+    this.setState({ season, snow: on });
+    if (season && on) this._start(true);
+    this._loadGift();
+    this._place();
+    this._pt = setInterval(() => this._place(), 1500);
+    this._onFam = () => this._loadGift();
+    window.addEventListener('au-fam', this._onFam);
+    this._onVis = () => { if (!document.hidden) this._loadGift(); };
+    document.addEventListener('visibilitychange', this._onVis);
+  }
+  componentWillUnmount() {
+    clearInterval(this._pt); this._stop();
+    window.removeEventListener('au-fam', this._onFam); document.removeEventListener('visibilitychange', this._onVis);
+    if (this._cv && this._cv.parentNode) this._cv.parentNode.removeChild(this._cv);
+  }
+
+  _tok() { try { return localStorage.getItem('au_user_token') || ''; } catch (e) { return ''; } }
+  async _rpc(claim) {
+    const r = await fetch(`${WT_URL}/rpc/familiar_gift`, { method: 'POST', headers: { apikey: WT_KEY, Authorization: `Bearer ${this._tok()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_claim: !!claim }) });
+    if (!r.ok) return null;
+    return r.json();
+  }
+  async _loadGift() {
+    if (this.props.demo) { this.setState({ gift: this.state.gift || { active: true, claimed: false, amount: 45 } }); return; }
+    if (!this._tok()) { this.setState({ gift: null }); return; }
+    try { const g = await this._rpc(false); this.setState({ gift: g && g.active ? g : null }); } catch (e) {}
+  }
+  async _claim() {
+    const g = this.state.gift; if (!g || this._busy) return;
+    if (this.props.demo) { this.setState({ gift: { ...g, claimed: true }, bub: 'ok' }); return; }
+    this._busy = true;
+    let r = null; try { r = await this._rpc(true); } catch (e) {}
+    this._busy = false;
+    if (!r) { this.setState({ bub: 'err' }); return; }
+    if (r.need_familiar) { this.setState({ gift: r, bub: 'fam' }); return; }
+    this.setState({ gift: r, bub: r.new ? 'ok' : 'had' });
+    if (r.new) { try { localStorage.removeItem('au_fam_cache'); window.dispatchEvent(new CustomEvent('au-fam')); } catch (e) {} }
+  }
+
+  // Підняти куточок над плеєром і над штампом рецепції, щоб нічого не перекривати.
+  _place() {
+    let b = 18;
+    try {
+      b += parseInt(document.body.style.paddingBottom, 10) || 0;
+      const st = document.querySelector('.au-keep-stamp');
+      if (st) { const r = st.getBoundingClientRect(); if (r.width && r.height && r.left < 120) b = Math.max(b, window.innerHeight - r.top + 14); }
+    } catch (e) {}
+    if (b !== this.state.bottom) this.setState({ bottom: b });
+  }
+
+  // ── сніг ──
+  _start(force) {
+    if (this._raf || !(force || this.state.season)) return;
+    let cv = this._cv;
+    if (!cv) {
+      cv = this._cv = document.createElement('canvas');
+      cv.setAttribute('aria-hidden', 'true');
+      Object.assign(cv.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '57' });
+      document.body.appendChild(cv);
+    }
+    cv.style.display = 'block';
+    const ctx = cv.getContext('2d');
+    const fit = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1), w = window.innerWidth, hh = window.innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.min(w < 700 ? 45 : 110, Math.round(w * hh / 13000));
+      const F = this._fl || [];
+      while (F.length < n) F.push(this._flake(w, hh, true));
+      F.length = n; this._fl = F; this._w = w; this._h = hh;
+    };
+    fit();
+    this._onRs = fit; window.addEventListener('resize', fit);
+    let last = performance.now();
+    const step = (t) => {
+      this._raf = requestAnimationFrame(step);
+      if (document.hidden) { last = t; return; }
+      const dt = Math.min(50, t - last) / 16.7; last = t;
+      const w = this._w, hh = this._h;
+      ctx.clearRect(0, 0, w, hh);
+      for (const f of this._fl) {
+        f.y += f.vy * dt; f.p += 0.012 * dt; f.x += Math.sin(f.p) * f.sw * dt;
+        if (f.y > hh + 6 || f.x < -10 || f.x > w + 10) Object.assign(f, this._flake(w, hh, false));
+        ctx.globalAlpha = f.a;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = '#eef3f8'; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+    this._raf = requestAnimationFrame(step);
+  }
+  _flake(w, hh, any) {
+    const r = 0.8 + Math.random() * Math.random() * 2.6;
+    return { x: Math.random() * w, y: any ? Math.random() * hh : -6, r, vy: 0.25 + r * 0.28 + Math.random() * 0.2, sw: 0.15 + Math.random() * 0.35, p: Math.random() * 6.3, a: 0.35 + Math.min(0.5, r * 0.16) };
+  }
+  _stop() {
+    if (this._raf) cancelAnimationFrame(this._raf); this._raf = 0;
+    if (this._onRs) window.removeEventListener('resize', this._onRs);
+    if (this._cv) this._cv.style.display = 'none';
+  }
+
+  renderVals() {
+    const s = this.state, g = s.gift;
+    const hasGift = !!(g && g.active && !g.claimed);
+    const amt = (g && g.amount) || 45;
+    const BUB = {
+      ok: [h('b', { key: 'a' }, `✦ +${seeds(amt)} від Марти.`), ' Вистачить на будь-яку зимову річ у крамниці фамільяра. Загляньте: ', h('a', { key: 'b', href: '#cabinet' }, 'Кабінет → Фамільяр → Крамниця'), '.'],
+      had: ['Цей подарунок уже у вашій крамниці. Гарних свят!'],
+      fam: [h('b', { key: 'a' }, 'Подарунок чекає на фамільяра.'), ' Заведіть його в ', h('a', { key: 'b', href: '#cabinet' }, 'кабінеті'), ' — і повертайтеся по зернятка, до 3 січня.'],
+      err: ['Стрічка зав’язалась вузлом. Спробуйте ще раз трохи згодом.'],
+    };
+    return {
+      show: s.season || hasGift,
+      bottom: s.bottom + 'px',
+      hasGift, badge: `+${amt}`,
+      openGift: () => this._claim(),
+      snowOn: s.snow, snowOff: !s.snow,
+      snowTitle: s.snow ? 'Вимкнути сніг' : 'Увімкнути сніг',
+      toggleSnow: () => { const v = !s.snow; try { localStorage.setItem(SNOW_KEY, v ? 'on' : 'off'); } catch (e) {} this.setState({ snow: v }); if (v) this._start(true); else this._stop(); },
+      hasBub: !!s.bub, bub: s.bub ? h('span', null, ...BUB[s.bub]) : null,
+      closeBub: () => this.setState({ bub: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>
