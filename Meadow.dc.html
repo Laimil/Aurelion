@@ -10,18 +10,38 @@
 <helmet>
   <link rel="stylesheet" href="_ds/aurelion-design-system-1459239c-fef4-4eaa-9ebe-ec1e057c1a17/tokens/fonts.css">
   <link rel="stylesheet" href="_ds/aurelion-design-system-1459239c-fef4-4eaa-9ebe-ec1e057c1a17/tokens/colors.css">
-  <script src="familiar.js?v=4"></script>
+  <script src="familiar.js?v=7"></script>
   <style>
-    .md-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-    .md-scroll::-webkit-scrollbar{height:6px}.md-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:999px}
     .md-px{image-rendering:pixelated;display:block}
+    .gpl{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);background:none;color:rgba(255,255,255,0.65);font-size:0.74rem;cursor:pointer}
+    .gpl[data-on="true"]{border-color:rgba(255,215,0,0.55);color:#ffd700;background:rgba(255,215,0,0.08)}
+    .gsc{border-radius:16px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 14px 40px rgba(0,0,0,0.5);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch;background:#0d0f14;scroll-behavior:smooth}
+    .gsc::-webkit-scrollbar{height:6px}.gsc::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.18);border-radius:999px}
+    .gsc canvas{display:block}
+    .gsel{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;padding:18px 20px;border-radius:15px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12)}
+    .gpic{flex:none;width:140px;height:140px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+    .gpic canvas{width:132px;height:132px;image-rendering:pixelated}
+    .gnm{margin:0;font-family:'Cinzel',Georgia,serif;font-size:1.45rem;letter-spacing:0.04em}
+    .gsub{margin:0;font-family:'EB Garamond',Georgia,serif;font-size:1rem;color:rgba(255,255,255,0.6)}
+    .gpill{display:inline-flex;align-items:center;gap:7px;font-size:0.76rem;padding:4px 11px;border-radius:999px;border:1px solid;white-space:nowrap}
+    .gtxt{margin:0;font-size:0.86rem;line-height:1.55;color:rgba(255,255,255,0.75)}
+    .gros{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+    .gri{cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);color:#fff;text-align:left}
+    .gri:hover{background:rgba(255,255,255,0.08)}
+    .gri[data-on="true"]{background:rgba(255,215,0,0.08);border-color:rgba(255,215,0,0.5)}
+    .gri canvas{width:40px;height:40px;flex:none;image-rendering:pixelated}
+    .grn{font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .grl{font-size:0.7rem;color:rgba(255,255,255,0.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gin{height:32px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#fff;padding:0 14px;font-size:0.8rem;outline:none;min-width:200px}
   </style>
 </helmet>
 
-<!-- ═══ ГАЛЯВИНА (сторінка в «Забавках») ═══ -->
+<!-- ═══ ГАЛЯВИНА (сторінка в «Забавках») ═══
+     Одне живе полотно: пейзаж за київським часом і порою року, фамільяри гуляють,
+     сідають на своє місце, сплячі — під деревом, на розвідці — табличка й сліди.
+     Анімація малюється кадрами браузера; React перебудовує сторінку лише на вибір/пошук. -->
 <sc-if value="{{ isPage }}" hint-placeholder-val="{{ true }}">
-<div style="display:flex;flex-direction:column;gap:22px;font-family:Arial,sans-serif;color:#fff;">
-
+<div style="display:flex;flex-direction:column;gap:18px;font-family:Arial,sans-serif;color:#fff;">
   <sc-if value="{{ showMsg }}" hint-placeholder-val="{{ false }}">
     <div style="padding:22px 20px;border-radius:15px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;">
       <p style="font-family:'EB Garamond',Georgia,serif;font-size:1.08rem;line-height:1.55;color:rgba(255,255,255,0.7);margin:0;max-width:520px;text-wrap:pretty;">{{ msgText }}</p>
@@ -30,78 +50,59 @@
       </sc-if>
     </div>
   </sc-if>
-
   <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ false }}">
-    <div class="md-scroll" style="border-radius:16px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 14px 40px rgba(0,0,0,0.45);">
-      <div style="position:relative;height:{{ sceneH }};min-width:{{ sceneW }};background:radial-gradient(ellipse 70% 55% at 50% 100%,rgba(94,154,143,0.32),rgba(19,25,23,0) 70%),radial-gradient(ellipse 60% 50% at 80% 0%,rgba(107,111,174,0.22),rgba(19,25,23,0) 70%),#121815;">
-        <sc-for list="{{ sky }}" as="k" hint-placeholder-count="0">
-          <span style="position:absolute;left:{{ k.x }};top:{{ k.y }};width:2px;height:2px;background:rgba(243,236,219,{{ k.a }});"></span>
-        </sc-for>
-        <div style="position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,rgba(94,154,143,0.14),rgba(94,154,143,0.05));border-top:1px solid rgba(94,154,143,0.28);"></div>
-        <sc-for list="{{ spots }}" as="m" hint-placeholder-count="6">
-          <button onClick="{{ m.on }}" title="{{ m.tip }}" style="position:absolute;left:{{ m.x }};bottom:{{ m.y }};z-index:{{ m.z }};transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:none;border:none;padding:0;cursor:pointer;color:#fff;">
-            <sc-if value="{{ m.top }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.7rem;color:#ffd700;margin-bottom:-4px;text-shadow:0 0 8px rgba(255,215,0,0.6);">✦</span></sc-if>
-            <canvas ref="{{ m.ref }}" width="48" height="48" class="md-px" style="width:{{ m.s }};height:{{ m.s }};filter:{{ m.f }};"></canvas>
-            <span style="margin-top:-6px;font-size:0.66rem;white-space:nowrap;color:{{ m.c }};padding:1px 6px;border-radius:999px;background:{{ m.lb }};">{{ m.name }}</span>
-          </button>
-        </sc-for>
-      </div>
-    </div>
-    <sc-if value="{{ scrollHint }}" hint-placeholder-val="{{ false }}">
-      <p style="margin:-12px 0 0;font-size:0.74rem;color:rgba(255,255,255,0.4);text-align:center;">← гортайте галявину вбік →</p>
-    </sc-if>
+  <div style="display:flex;flex-direction:column;gap:18px;">
+  <div class="gsc" ref="{{ refWrap }}"><canvas ref="{{ refScene }}"></canvas></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:-8px;">
+    <span style="font-size:0.74rem;color:rgba(255,255,255,0.42);">{{ sceneLine }}</span>
+    <label style="font-size:0.74rem;color:rgba(255,255,255,0.6);display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" checked="{{ names }}" onChange="{{ toggleNames }}" />Підписати всіх</label>
+  </div>
 
-    <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
-      <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;padding:20px;border-radius:15px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);">
-        <div style="flex:none;width:150px;height:150px;max-width:100%;border-radius:14px;background:{{ sel.bg }};box-shadow:{{ sel.glow }};display:flex;align-items:center;justify-content:center;">
-          <canvas ref="{{ refSel }}" width="48" height="48" class="md-px" style="width:144px;height:144px;"></canvas>
-        </div>
-        <div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
-            <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
-              <p style="margin:0;font-family:'Cinzel',Georgia,serif;font-size:1.5rem;letter-spacing:0.04em;overflow-wrap:anywhere;">{{ sel.name }}</p>
-              <sc-if value="{{ sel.hasTitle }}" hint-placeholder-val="{{ false }}">
-                <p style="margin:0;font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:1.02rem;color:#ffd700;">{{ sel.title }}</p>
-              </sc-if>
-              <p style="margin:0;font-family:'EB Garamond',Georgia,serif;font-size:1rem;color:rgba(255,255,255,0.6);">{{ sel.sub }}</p>
-            </div>
-            <span style="display:flex;align-items:center;gap:7px;font-size:0.78rem;color:{{ sel.pillC }};padding:4px 11px;border-radius:999px;border:1px solid {{ sel.pillC }};white-space:nowrap;"><span style="width:7px;height:7px;border-radius:999px;background:{{ sel.pillC }};"></span>{{ sel.pill }}</span>
+  <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+    <div class="gsel">
+      <div class="gpic" style="background:{{ sel.bg }};"><canvas ref="{{ refSel }}" width="48" height="48"></canvas></div>
+      <div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
+            <p class="gnm">{{ sel.name }}</p>
+            <sc-if value="{{ sel.hasTitle }}" hint-placeholder-val="{{ false }}"><p class="gsub" style="font-style:italic;color:#ffd700;">{{ sel.title }}</p></sc-if>
+            <p class="gsub">{{ sel.sub }}</p>
           </div>
-          <p style="margin:0;font-size:0.86rem;line-height:1.55;color:rgba(255,255,255,0.75);">{{ sel.ate }}</p>
-          <sc-if value="{{ sel.hasFeeds }}" hint-placeholder-val="{{ false }}">
-            <p style="margin:0;font-size:0.82rem;color:rgba(255,255,255,0.55);">Цього тижня годують: <span style="color:rgba(255,255,255,0.85);">{{ sel.feeds }}</span></p>
-          </sc-if>
-          <sc-if value="{{ sel.hasBless }}" hint-placeholder-val="{{ false }}">
-            <p style="margin:0;font-size:0.8rem;color:{{ sel.blessC }};">✦ {{ sel.bless }}</p>
-          </sc-if>
-          <sc-if value="{{ sel.hasFind }}" hint-placeholder-val="{{ false }}">
-            <div style="padding:10px 13px;border-radius:10px;background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.25);display:flex;flex-direction:column;gap:4px;">
-              <span style="font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,215,0,0.75);">Приніс з розвідки</span>
-              <span style="font-family:'EB Garamond',Georgia,serif;font-size:1rem;line-height:1.5;color:rgba(255,255,255,0.85);">{{ sel.find }}</span>
-            </div>
-          </sc-if>
+          <span class="gpill" style="color:{{ sel.pc }};border-color:{{ sel.pc }};"><b style="width:7px;height:7px;border-radius:999px;background:{{ sel.pc }};display:block;"></b>{{ sel.pill }}</span>
         </div>
+        <p class="gtxt">{{ sel.ate }}</p>
+        <sc-if value="{{ sel.hasFeeds }}" hint-placeholder-val="{{ false }}"><p class="gtxt" style="font-size:0.82rem;color:rgba(255,255,255,0.55);">Цього тижня годують: <b style="font-weight:400;color:rgba(255,255,255,0.88);">{{ sel.feeds }}</b></p></sc-if>
+        <sc-if value="{{ sel.hasFind }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:10px 13px;border-radius:10px;background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.25);display:flex;flex-direction:column;gap:4px;">
+            <span style="font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,215,0,0.75);">Приніс з розвідки</span>
+            <span style="font-family:'EB Garamond',Georgia,serif;font-size:1rem;line-height:1.5;color:rgba(255,255,255,0.85);">{{ sel.find }}</span>
+          </div>
+        </sc-if>
       </div>
-    </sc-if>
-
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;">
-        <span style="font-family:'Cinzel',Georgia,serif;font-size:1.05rem;letter-spacing:0.05em;">Усі мешканці</span>
-        <span style="font-size:0.78rem;color:rgba(255,255,255,0.5);">{{ countLine }}</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;">
-        <sc-for list="{{ roster }}" as="r" hint-placeholder-count="6">
-          <button onClick="{{ r.on }}" style="cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:{{ r.bg }};border:1px solid {{ r.bd }};color:#fff;text-align:left;transition:all 0.3s ease;" style-hover="background:rgba(255,255,255,0.08);">
-            <canvas ref="{{ r.ref }}" width="48" height="48" class="md-px" style="width:40px;height:40px;flex:none;"></canvas>
-            <span style="min-width:0;display:flex;flex-direction:column;gap:1px;">
-              <span style="font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.name }}</span>
-              <span style="font-size:0.7rem;color:rgba(255,255,255,0.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.line }}</span>
-            </span>
-          </button>
-        </sc-for>
-      </div>
-      <p style="margin:6px 0 0;font-size:0.76rem;line-height:1.55;color:rgba(255,255,255,0.42);">Тут живуть ті, кого власники вирішили показати. Свого фамільяра можна завести й випустити на галявину в кабінеті → «Фамільяр» → «Показувати іншим».</p>
     </div>
+  </sc-if>
+
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-family:'Cinzel',Georgia,serif;font-size:1.05rem;letter-spacing:0.05em;">Усі мешканці <b style="font-weight:400;font-family:Arial;font-size:0.78rem;color:rgba(255,255,255,0.5);">· {{ countLine }}</b></span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input class="gin" value="{{ q }}" onChange="{{ setQ }}" placeholder="⌕ Ім’я або господар" />
+        <sc-for list="{{ sorts }}" as="c" hint-placeholder-count="4"><button class="gpl" data-k="{{ c.k }}" data-on="{{ c.on }}" onClick="{{ setSort }}">{{ c.l }}</button></sc-for>
+      </div>
+    </div>
+    <div class="gros">
+      <sc-for list="{{ roster }}" as="r" hint-placeholder-count="8">
+        <button class="gri" data-i="{{ r.i }}" data-on="{{ r.on }}" onClick="{{ pickRow }}" title="Показати на галявині">
+          <canvas ref="{{ r.ref }}" width="48" height="48"></canvas>
+          <span style="min-width:0;display:flex;flex-direction:column;gap:1px;"><span class="grn">{{ r.name }}</span><span class="grl">{{ r.line }}</span></span>
+        </button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}"><p class="gtxt" style="color:rgba(255,255,255,0.45);">Нікого не знайшлося.</p></sc-if>
+  </div>
+
+    <p style="margin:0;font-size:0.76rem;line-height:1.55;color:rgba(255,255,255,0.42);">Тут живуть ті, кого власники вирішили показати. Свого фамільяра можна завести й випустити на галявину в кабінеті → «Фамільяр» → «Показувати іншим».</p>
+  </div>
   </sc-if>
 </div>
 </sc-if>
@@ -140,7 +141,7 @@
 </sc-if>
 </sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:900,&quot;height&quot;:760},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;top&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;'page' | 'top'&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1000,&quot;height&quot;:1100},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;page&quot;,&quot;top&quot;],&quot;default&quot;:&quot;page&quot;,&quot;tsType&quot;:&quot;'page' | 'top'&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
 const MD_URL = 'https://ztltzghfkppuwixhylng.supabase.co/rest/v1';
 const MD_KEY = 'sb_publishable_lU6gWW3udazfKAlBljqIhw_SoTeaqID';
 const MD_CACHE = 'au_meadow_cache';
@@ -166,20 +167,58 @@ const DEMO = [
   { name: 'Горіх', nick: 'nova', look: { sp: 'fox', eyeSt: 'round', iris: '#ffd700', pat: 'none', acc: 'none', place: 'none', col: '#e59aa3', egg: '#d0caff', eggSpot: '#ffd700' }, stage: 1, state: 'awake', total: 4, week: 4, feeds: ['Лірон'], since: '2026-11-03' },
 ];
 
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// ── пора доби й року ──
+const kyivHour = () => { try { return +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Kyiv' }).format(new Date()); } catch (e) { return new Date().getHours(); } };
+const autoTod = () => { const h = kyivHour(); return h >= 6 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'eve' : 'night'; };
+const autoSea = () => { const m = new Date().getMonth() + 1; return m === 12 || m <= 2 ? 'winter' : m >= 9 && m <= 11 ? 'autumn' : 'summer'; };
+const PAL = {
+  day:   { sky: ['#5b8fc9', '#bfe0ee'], far: '#8fb0b0', near: '#6a9a7c', light: 1, sun: '#fff3c0' },
+  eve:   { sky: ['#2b2540', '#e8946a'], far: '#5a4a72', near: '#3f355c', light: 0.6, sun: '#ffb070' },
+  night: { sky: ['#070914', '#1d2442'], far: '#1e2538', near: '#151b2b', light: 0.32, sun: '#e8eef6' },
+};
+const GROUND = { summer: ['#4f7d3f', '#3d6532'], autumn: ['#8a6a2f', '#6e5124'], winter: ['#e8eef6', '#c9d6e6'] };
+const LEAF = { summer: '#3f7a45', autumn: '#d0782f', winter: '#2f5a48' };
+const hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.max(0, Math.min(255, Math.round(v + (B[i] - v) * k))).toString(16).padStart(2, '0')).join(''); };
+const shade = (c, k) => mix(c, k > 0 ? '#ffffff' : '#000000', Math.abs(k));
+const PS = 3; // розмір «пікселя» сцени
+
+const dayStr = (iso) => { try { return new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } };
+
 class Component extends DCLogic {
-  state = { phase: 'load', rows: [], sel: 0, tick: 0 };
+  state = { phase: 'load', rows: [], sel: 0, tick: 0, names: false, sort: 'week', q: '' };
   componentDidMount() {
     this._cv = {}; this._rf = {};
-    this._t = setInterval(() => { if (!document.hidden) this.setState(s => ({ tick: s.tick + 1 })); }, 450);
-    this._w = setInterval(() => { if (window.AuFamiliar) { clearInterval(this._w); this.forceUpdate(); } }, 150);
+    if (this._isTop()) {
+      // «Ненажера» маленька — їй вистачає простого перемальовування раз на 0,45 с.
+      this._t = setInterval(() => { if (!document.hidden) this.setState(s => ({ tick: s.tick + 1 })); }, 450);
+    } else {
+      const loop = (t) => { this._raf = requestAnimationFrame(loop); if (!document.hidden) this._frame(t); };
+      this._raf = requestAnimationFrame(loop);
+      this._pt = setInterval(() => { if (!document.hidden) this._paintSmall(); }, 450);
+      this._onRs = () => { clearTimeout(this._rt); this._rt = setTimeout(() => this._rebuild(), 150); };
+      window.addEventListener('resize', this._onRs);
+      // пора доби змінюється — раз на 5 хв перевіряємо, чи не пора перемалювати пейзаж
+      this._tt = setInterval(() => { if (this._sims && this._sceneKey() !== this._key) this._rebuild(); }, 300000);
+    }
+    this._w = setInterval(() => { if (window.AuFamiliar) { clearInterval(this._w); this.forceUpdate(); this._rebuild(); } }, 150);
     this._onFam = () => this._load(true);
     window.addEventListener('au-fam', this._onFam);
     this._load();
   }
-  componentWillUnmount() { clearInterval(this._t); clearInterval(this._w); window.removeEventListener('au-fam', this._onFam); }
-  componentDidUpdate() { this._paint(); }
-  _ref(k) { if (!this._rf) { this._rf = {}; this._cv = {}; } if (!this._rf[k]) this._rf[k] = el => { this._cv[k] = el; if (el) this._paint(); }; return this._rf[k]; }
+  componentWillUnmount() {
+    clearInterval(this._t); clearInterval(this._w); clearInterval(this._pt); clearInterval(this._tt); clearTimeout(this._rt);
+    cancelAnimationFrame(this._raf); window.removeEventListener('au-fam', this._onFam); if (this._onRs) window.removeEventListener('resize', this._onRs);
+  }
+  componentDidUpdate() {
+    if (this._isTop()) { this._paintTop(); return; }
+    if (this._sceneKey() !== this._key) this._rebuild();
+    this._paintSmall();
+  }
+  _ref(k) { if (!this._rf) { this._rf = {}; this._cv = {}; } if (!this._rf[k]) this._rf[k] = (el) => { this._cv[k] = el; if (el) { if (this._isTop()) this._paintTop(); else this._paintSmall(); } }; return this._rf[k]; }
   _isTop() { return this.props.variant === 'top'; }
+  _sceneKey() { return (this.state.rows || []).map((r) => r.name + ':' + (r.away ? 'a' : r.state) + ':' + r.stage).join(',') + '|' + autoTod() + '|' + autoSea(); }
 
   async _load(force) {
     if (this.props.demo) { this.setState({ phase: 'ok', rows: DEMO }); return; }
@@ -201,37 +240,206 @@ class Component extends DCLogic {
     }
   }
 
-  // Хто де стоїть: найактивніші — в передньому ряду посередині, решта — глибше.
-  _layout(rows, wide) {
-    const home = rows.map((r, i) => ({ r, i })).filter(x => !x.r.away);
-    const per = wide ? 7 : 5;
-    const nRows = Math.max(1, Math.min(3, Math.ceil(home.length / per)));
-    const lanes = Array.from({ length: nRows }, () => []);
-    home.forEach((x, k) => lanes[Math.min(nRows - 1, Math.floor(k / Math.ceil(home.length / nRows)))].push(x));
-    const out = [];
-    lanes.forEach((lane, li) => {
-      // 0 — передній ряд. Ставимо з центру назовні: перший посередині.
-      const order = []; lane.forEach((x, k) => { if (k % 2 === 0) order.push(x); else order.unshift(x); });
-      order.forEach((x, k) => {
-        const n = order.length, jitter = ((x.i * 37) % 11 - 5) * 0.4;
-        out.push({ ...x, lane: li, x: ((k + 0.5) / n) * 100 + (n > 1 ? jitter : 0), depth: li });
-      });
-    });
-    return out;
-  }
-  _paint() {
+  // ── «Ненажера тижня» на головній ──
+  _paintTop() {
     const F = window.AuFamiliar; if (!F || !this._cv) return;
     const s = this.state, rows = s.rows || [];
-    rows.forEach((r, i) => {
-      const fr = F.frame(r.look || {}, { stage: r.stage || 1, state: r.state || 'awake' }, s.tick + i * 3, { noPlace: (r.stage || 1) === 3 });
-      ['m', 'r', 'p'].forEach(p => { const c = this._cv[p + i]; if (c) F.draw(c, fr); });
-    });
-    const sel = rows[s.sel];
-    if (sel && this._cv.sel) F.draw(this._cv.sel, F.frame(sel.look || {}, { stage: sel.stage || 1, state: sel.away ? 'awake' : sel.state || 'awake' }, s.tick, { away: !!sel.away }));
+    rows.slice(1, 3).forEach((r, k) => { const c = this._cv['p' + (k + 1)]; if (c) F.draw(c, F.frame(r.look || {}, { stage: r.stage || 1, state: r.state || 'awake' }, s.tick + (k + 1) * 3, { noPlace: (r.stage || 1) === 3 })); });
     const top = this._topRow();
     if (top && this._cv.top) F.draw(this._cv.top, F.frame(top.look || {}, { stage: top.stage || 1, state: 'awake' }, s.tick, { pet: s.tick % 14 < 3 }));
   }
   _topRow() { const r = (this.state.rows || [])[0]; return r && r.week > 0 ? r : null; }
+
+  // ── сцена: розмір, статичний пейзаж, мешканці ──
+  _rebuild() {
+    const F = window.AuFamiliar, cv = this._cv.scene, wrap = this._cv.wrap; if (!F || !cv || !wrap) return;
+    this._key = this._sceneKey();
+    const rows = this.state.rows || [], vw = wrap.clientWidth || 900, mob = vw < 640;
+    const H = mob ? 320 : 400, W = Math.max(vw, mob ? 680 : 0, Math.round(rows.length * (mob ? 62 : 74)));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    this._W = W; this._H = H; this._dpr = dpr; this._mob = mob;
+    const tod = autoTod(), sea = autoSea();
+    this._L = { tod, sea, horizon: H * 0.5, gTop: H * 0.6, gBot: H * 0.95, fire: { x: W * 0.5, y: H * 0.74 }, pond: { x: W * 0.82, y: H * 0.8, rx: Math.min(150, W * 0.09), ry: H * 0.055 }, tree: { x: Math.max(70, W * 0.1), y: H * 0.7 } };
+    this._bake();
+    // зірки, частинки
+    const R = rng(3);
+    this._stars = Array.from({ length: Math.round(W / 9) }, () => ({ x: R() * W, y: R() * H * 0.45, p: R() * 6, s: R() < 0.15 ? 2 : 1 }));
+    this._parts = Array.from({ length: Math.round(W / (sea === 'winter' ? 12 : 30)) }, () => this._part(R, true));
+    // мешканці: позиції на землі
+    const L = this._L, homeR = rng(11);
+    // Розстановка з «особистим простором»: ніхто не стоїть у сусіда перед носом.
+    // Спершу Ненажера біля вогню, далі сплячі рядком під деревом, решта — вільні місця.
+    this._sims = [];
+    const order = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.i === 0 && a.r.week > 0 ? -1 : 0) - (b.i === 0 && b.r.week > 0 ? -1 : 0) || (b.r.state === 'asleep') - (a.r.state === 'asleep'));
+    let nap = 0;
+    for (const { r, i } of order) {
+      let x, y, best = null;
+      if (i === 0 && r.week > 0) { x = L.fire.x - 74; y = L.fire.y + 18; }
+      else if (r.state === 'asleep' && !r.away) {
+        for (let k = nap; k < nap + 40 && !best; k++) { const cx = L.tree.x + 48 + (k % 5) * 58 - (Math.floor(k / 5) % 2) * 29, cy = L.tree.y + 20 + Math.floor(k / 5) * 44; if (cy < L.gBot && !this._blocked(cx, cy) && this._free(cx, cy, null)) { best = [cx, cy]; nap = k + 1; } }
+      }
+      if (!best && x === undefined) {
+        for (let t = 0; t < 80 && !best; t++) { const cx = 40 + homeR() * (W - 80), cy = L.gTop + 18 + homeR() * (L.gBot - L.gTop - 22); if (!this._blocked(cx, cy) && this._free(cx, cy, null)) best = [cx, cy]; }
+        if (!best) best = [40 + homeR() * (W - 80), L.gTop + 18 + homeR() * (L.gBot - L.gTop - 22)];
+      }
+      if (best) [x, y] = best;
+      this._sims.push({ r, i, x, y, hx: x, hy: y, tx: x, ty: y, mode: 'sit', until: performance.now() + 600 + homeR() * 4000, cv: document.createElement('canvas'), dir: 1 });
+    }
+    this._sims.sort((a, b) => a.i - b.i);
+    this._paintSmall();
+  }
+  // Розмір фамільяра на цій глибині (дорослий; малеча й яйце дрібніші всередині кадру, але місце беруть те саме).
+  _szAt(y) { const L = this._L; return 48 * Math.max(1.4, (this._mob ? 1.7 : 2.1) * (0.78 + 0.22 * ((y - L.gTop) / (L.gBot - L.gTop)))); }
+  // Вільно, якщо ні з ким не перекриваємось: збоку — на півкорпусу, в глибину — на три чверті.
+  _free(x, y, self) { const s = this._szAt(y);
+    for (const o of this._sims || []) { if (o === self) continue;
+      for (const [ox, oy] of [[o.away ? o.hx : o.x, o.away ? o.hy : o.y], [o.tx, o.ty]]) if (Math.abs(x - ox) < s * 0.56 && Math.abs(y - oy) < s * 0.72) return false; }
+    return true; }
+  _blocked(x, y) { const L = this._L; const dp = ((x - L.pond.x) / (L.pond.rx + 40)) ** 2 + ((y - L.pond.y) / (L.pond.ry + 22)) ** 2; const df = Math.hypot(x - L.fire.x, (y - L.fire.y) * 1.6); return dp < 1 || df < 54 || Math.abs(x - L.tree.x) < 40 && y < L.tree.y + 10; }
+  _part(R, any) { const W = this._W, H = this._H, sea = this._L.sea, tod = this._L.tod;
+    if (sea === 'winter') return { k: 'snow', x: R() * W, y: any ? R() * H : -4, vy: 14 + R() * 26, sw: 6 + R() * 10, p: R() * 6, s: R() < 0.3 ? 2 : 1 };
+    if (sea === 'autumn') return { k: 'leaf', x: R() * W, y: any ? R() * H : -4, vy: 12 + R() * 14, sw: 18 + R() * 20, p: R() * 6, c: R() < 0.5 ? '#d0782f' : '#b8452a' };
+    return { k: tod === 'day' ? 'mote' : 'fly', x: R() * W, y: this._L.gTop - 40 + R() * (H - this._L.gTop + 20), vy: 0, sw: 12 + R() * 16, p: R() * 6 }; }
+
+  // Статичний пейзаж — у «пікселях» по 3 px, один раз на розмір / пору.
+  _bake() {
+    const W = this._W, H = this._H, L = this._L, P = PAL[L.tod], cw = Math.ceil(W / PS), ch = Math.ceil(H / PS);
+    const o = document.createElement('canvas'); o.width = cw; o.height = ch; const c = o.getContext('2d');
+    const R = rng(5), hz = Math.round(L.horizon / PS), gt = Math.round(L.gTop / PS);
+    // небо смугами
+    for (let y = 0; y < gt; y++) { c.fillStyle = mix(P.sky[0], P.sky[1], Math.floor((y / gt) * 10) / 10); c.fillRect(0, y, cw, 1); }
+    // сонце / місяць
+    const sx = Math.round(cw * (L.tod === 'eve' ? 0.2 : 0.78)), sy = Math.round(ch * (L.tod === 'eve' ? 0.38 : 0.16)), sr = L.tod === 'night' ? 6 : 8;
+    for (let y = -sr; y <= sr; y++) for (let x = -sr; x <= sr; x++) if (x * x + y * y <= sr * sr) { c.fillStyle = L.tod === 'night' && (x + 2) * (x + 2) + (y - 1) * (y - 1) <= (sr - 1) * (sr - 1) * 0.55 ? mix(P.sky[0], P.sky[1], 0.1) : P.sun; c.fillRect(sx + x, sy + y, 1, 1); }
+    // хмари вдень
+    if (L.tod !== 'night') for (let k = 0; k < Math.round(cw / 70); k++) { const x0 = Math.round(R() * cw), y0 = Math.round(4 + R() * ch * 0.25); c.fillStyle = L.tod === 'eve' ? 'rgba(255,190,160,0.55)' : 'rgba(255,255,255,0.75)'; c.fillRect(x0, y0, 18, 3); c.fillRect(x0 + 4, y0 - 2, 10, 2); c.fillRect(x0 + 12, y0 - 3, 6, 3); }
+    // пагорби
+    const snowy = L.sea === 'winter';
+    const hill = (col, base, amp, f, ph, cap) => { for (let x = 0; x < cw; x++) { const t = Math.round(base - amp * (0.6 * Math.sin(x * f + ph) + 0.4 * Math.sin(x * f * 2.3 + ph * 1.7))); c.fillStyle = col; c.fillRect(x, t, 1, gt - t + 2); if (cap) { c.fillStyle = L.tod === 'night' ? '#aab6cc' : '#f6f8fb'; c.fillRect(x, t, 1, 2); } } };
+    hill(P.far, hz - 2, 9, 0.035, 1.3, snowy);
+    hill(P.near, hz + 6, 6, 0.06, 0.4, snowy);
+    // далекі ялинки на пагорбі
+    for (let k = 0; k < Math.round(cw / 9); k++) { const x = Math.round(R() * cw), y = hz + 4 + Math.round(R() * 6), hgt = 4 + Math.round(R() * 4); c.fillStyle = shade(LEAF.winter, L.tod === 'night' ? -0.6 : L.tod === 'eve' ? -0.4 : -0.1); for (let j = 0; j < hgt; j++) c.fillRect(x - Math.floor(j / 2), y - hgt + j, 1 + Math.floor(j / 2) * 2, 1); }
+    // земля
+    const G = GROUND[L.sea], dim = 1 - P.light;
+    for (let y = gt; y < ch; y++) { c.fillStyle = shade(mix(G[1], G[0], (y - gt) / (ch - gt)), -dim * 0.8); c.fillRect(0, y, cw, 1); }
+    c.fillStyle = shade(G[1], -dim * 0.8 - 0.12); c.fillRect(0, gt, cw, 1);
+    // фактура: травинки / блискітки снігу / листя
+    for (let k = 0; k < cw * 1.4; k++) { const x = Math.round(R() * cw), y = gt + 2 + Math.round(R() * (ch - gt - 3));
+      c.fillStyle = snowy ? (R() < 0.5 ? shade('#ffffff', -dim * 0.6) : shade('#b8c7da', -dim * 0.7)) : L.sea === 'autumn' ? shade(R() < 0.5 ? '#b8452a' : '#d9a23a', -dim * 0.8) : shade(R() < 0.5 ? '#6fa34f' : '#355a2a', -dim * 0.8);
+      c.fillRect(x, y, 1, snowy ? 1 : 2); }
+    // ставок
+    const pd = L.pond, pcx = Math.round(pd.x / PS), pcy = Math.round(pd.y / PS), prx = Math.round(pd.rx / PS), pry = Math.round(pd.ry / PS);
+    const water = snowy ? (L.tod === 'night' ? '#5d6f92' : '#bfe0f2') : L.tod === 'night' ? '#1c2a48' : L.tod === 'eve' ? '#6a5a8a' : '#5b8fc9';
+    for (let y = -pry - 1; y <= pry + 1; y++) for (let x = -prx - 1; x <= prx + 1; x++) { const d = (x / (prx + 1)) ** 2 + (y / (pry + 1)) ** 2; if (d <= 1) { c.fillStyle = d > 0.78 ? shade(G[1], -dim * 0.8 - 0.25) : shade(water, y < 0 ? 0.08 : -0.06); c.fillRect(pcx + x, pcy + y, 1, 1); } }
+    if (snowy) { c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(pcx - prx + 4, pcy - 1, 6, 1); c.fillRect(pcx + 2, pcy + 2, 9, 1); }
+    // велике дерево (під ним сплять)
+    const tx = Math.round(L.tree.x / PS), ty = Math.round(L.tree.y / PS);
+    c.fillStyle = shade('#5a3c26', -dim * 0.7); c.fillRect(tx - 2, ty - 24, 5, 26); c.fillRect(tx - 5, ty + 1, 11, 2);
+    const crown = snowy ? LEAF.winter : LEAF[L.sea];
+    if (L.sea === 'winter') { for (let j = 0; j < 34; j++) { const w = Math.floor(j * 0.55) + 2; c.fillStyle = shade(crown, -dim * 0.7 + (j % 6 < 2 ? 0.1 : 0)); c.fillRect(tx - w, ty - 56 + j, w * 2 + 1, 1); if (j % 8 === 0) { c.fillStyle = L.tod === 'night' ? '#aab6cc' : '#f6f8fb'; c.fillRect(tx - w, ty - 56 + j, w * 2 + 1, 1); } } }
+    else for (let k = 0; k < 9; k++) { const ox = Math.round((R() - 0.5) * 26), oy = Math.round(-30 - R() * 20), rr = 6 + Math.round(R() * 5); for (let y = -rr; y <= rr; y++) for (let x = -rr; x <= rr; x++) if (x * x + y * y <= rr * rr) { c.fillStyle = shade(crown, -dim * 0.7 + (y < -rr / 2 ? 0.12 : 0)); c.fillRect(tx + ox + x, ty + oy + y, 1, 1); } }
+    // кілька кущів / ялинок обабіч
+    for (let k = 0; k < Math.max(2, Math.round(cw / 120)); k++) { const x = Math.round((0.25 + R() * 0.5) * cw), y = gt + 1; if (Math.abs(x - pcx) < prx + 8 || Math.abs(x * PS - L.fire.x) < 80) continue; const hgt = 14 + Math.round(R() * 8);
+      for (let j = 0; j < hgt; j++) { const w = Math.floor(j * 0.45) + 1; c.fillStyle = shade(LEAF.winter, -dim * 0.75 - 0.1); c.fillRect(x - w, y - hgt + j, w * 2 + 1, 1); if (snowy && j % 6 === 0) { c.fillStyle = L.tod === 'night' ? '#aab6cc' : '#f6f8fb'; c.fillRect(x - w, y - hgt + j, w * 2 + 1, 1); } } }
+    // багаття: каміння й поліна
+    const fx = Math.round(L.fire.x / PS), fy = Math.round(L.fire.y / PS);
+    c.fillStyle = shade('#7a7068', -dim * 0.6); for (let a = 0; a < 10; a++) { const an = a / 10 * Math.PI * 2; c.fillRect(fx + Math.round(Math.cos(an) * 9) - 1, fy + Math.round(Math.sin(an) * 3.2), 3, 2); }
+    c.fillStyle = shade('#6b4428', -dim * 0.5); c.fillRect(fx - 7, fy - 1, 14, 2); c.fillRect(fx - 4, fy - 3, 9, 2);
+    this._bg = o;
+  }
+
+  _frame(t) {
+    const F = window.AuFamiliar, cv = this._cv.scene; if (!F || !cv || !this._bg || !this._sims) return;
+    const ctx = cv.getContext('2d'), W = this._W, H = this._H, L = this._L, dt = Math.min(60, t - (this._lt || t)) / 1000; this._lt = t;
+    ctx.setTransform(this._dpr, 0, 0, this._dpr, 0, 0); ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this._bg, 0, 0, this._bg.width * PS, this._bg.height * PS);
+    const night = L.tod === 'night', P = PAL[L.tod];
+    // зірки
+    if (L.tod !== 'day') for (const s of this._stars) { const a = (night ? 0.55 : 0.25) + 0.35 * Math.sin(t / 700 + s.p); if (a <= 0.05) continue; ctx.fillStyle = `rgba(243,236,219,${a.toFixed(2)})`; ctx.fillRect(Math.round(s.x / PS) * PS, Math.round(s.y / PS) * PS, s.s * 2, s.s * 2); }
+    // відблиски на воді
+    const pd = L.pond; ctx.fillStyle = L.sea === 'winter' ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.28)';
+    for (let k = 0; k < 4; k++) { const ph = t / 900 + k * 1.7; ctx.fillRect(Math.round((pd.x + Math.sin(ph) * pd.rx * 0.6) / PS) * PS, Math.round((pd.y + (k - 1.5) * pd.ry * 0.4) / PS) * PS, 9, 3); }
+    // світло від вогню
+    const fl = 0.85 + 0.15 * Math.sin(t / 90) * Math.sin(t / 37);
+    const g = ctx.createRadialGradient(L.fire.x, L.fire.y - 10, 4, L.fire.x, L.fire.y - 10, (night ? 230 : L.tod === 'eve' ? 170 : 90) * fl);
+    g.addColorStop(0, `rgba(255,170,70,${night ? 0.42 : 0.22})`); g.addColorStop(1, 'rgba(255,140,50,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // мешканці — за глибиною
+    const now = performance.now(), hov = this._hov, sel = this.state.sel;
+    // Якщо двоє сидячих таки опинилися впритул (хтось дійшов, а місце вже зайняли) — поволі розходяться вбік.
+    for (const a of this._sims) { if (a.mode !== 'sit' || a.r.away || a.r.state === 'asleep') continue;
+      for (const b of this._sims) { if (b === a || b.r.away) continue; const s = this._szAt(a.y), dx = a.x - b.x, dy = a.y - b.y;
+        if (Math.abs(dx) < s * 0.5 && Math.abs(dy) < s * 0.62) { const dir = dx === 0 ? (a.i < b.i ? -1 : 1) : Math.sign(dx), nx = a.x + dir * 30 * dt;
+          if (nx > 30 && nx < W - 30 && !this._blocked(nx, a.y)) { a.x = nx; a.tx = nx; a.hx = nx; a.dir = dir; } } } }
+    const sims = this._sims.slice().sort((a, b) => a.y - b.y);
+    const objs = [];
+    for (const m of sims) {
+      const r = m.r;
+      if (r.away) { this._sign(ctx, m.hx, m.hy); continue; }
+      // поведінка: сидіти ↔ гуляти (сплячі не ходять, дрімотні — рідко й поволі)
+      if (r.state !== 'asleep' && r.stage > 1 && now > m.until) {
+        if (m.mode === 'sit') { let tx, ty, k = 0, ok = false; do { tx = m.hx + (Math.random() - 0.5) * 300; ty = m.hy + (Math.random() - 0.5) * 70; k++; ok = !(tx < 30 || tx > W - 30 || ty < L.gTop + 14 || ty > L.gBot || this._blocked(tx, ty)) && this._free(tx, ty, m); } while (k < 20 && !ok);
+          if (ok) { m.tx = tx; m.ty = ty; m.mode = 'walk'; m.spd = r.state === 'drowsy' ? 12 : 22 + (m.i % 5) * 4; } else m.until = now + 2000; }
+        else { m.mode = 'sit'; m.until = now + (r.state === 'drowsy' ? 9000 : 3000) + Math.random() * 6000; }
+      }
+      if (m.mode === 'walk') { const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy); if (d < 2) { m.mode = 'sit'; m.until = now + 2500 + Math.random() * 5000; } else { const st = Math.min(d, m.spd * dt); m.x += dx / d * st; m.y += dy / d * st; m.dir = dx < 0 ? -1 : 1; } }
+      const walking = m.mode === 'walk', tick = Math.floor(t / 450) + m.i * 3;
+      const fr = F.frame(r.look || {}, { stage: r.stage || 1, state: r.state || 'awake' }, tick, { noPlace: walking || (r.stage || 1) < 3, pet: hov === m.i && !walking && r.state === 'awake' && tick % 10 < 3 });
+      F.draw(m.cv, fr);
+      const depth = 0.78 + 0.22 * ((m.y - L.gTop) / (L.gBot - L.gTop)), sc = Math.max(1.4, (this._mob ? 1.7 : 2.1) * depth), sz = 48 * sc;
+      const hop = walking ? Math.abs(Math.sin(t / 110 + m.i)) * 4 : 0;
+      objs.push({ m, sx: m.x - sz / 2, sy: m.y - sz * 0.92 - hop, sz });
+      // тінь і кільце вибраного
+      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(m.x, m.y, sz * 0.22, sz * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+      if (sel === m.i) { ctx.strokeStyle = `rgba(255,215,0,${0.55 + 0.3 * Math.sin(t / 220)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y, sz * 0.3, sz * 0.085, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.save(); if (m.dir < 0 && walking) { ctx.translate(m.x * 2, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(m.cv, Math.round(m.x - sz / 2), Math.round(m.y - sz * 0.92 - hop), sz, sz); ctx.restore();
+    }
+    this._objs = objs;
+    // вогонь поверх
+    this._fire(ctx, L.fire.x, L.fire.y, t);
+    // частинки
+    for (const p of this._parts) {
+      if (p.k === 'snow' || p.k === 'leaf') { p.y += p.vy * dt; p.p += dt; p.x += Math.sin(p.p * 1.3) * p.sw * dt; if (p.y > H + 4) Object.assign(p, this._part(Math.random, false)); }
+      else { p.p += dt * 0.7; }
+      const x = p.k === 'fly' || p.k === 'mote' ? p.x + Math.sin(p.p) * p.sw : p.x, y = p.k === 'fly' || p.k === 'mote' ? p.y + Math.cos(p.p * 1.3) * p.sw * 0.6 : p.y;
+      if (p.k === 'snow') { ctx.fillStyle = 'rgba(240,245,250,0.85)'; ctx.fillRect(Math.round(x / PS) * PS, Math.round(y / PS) * PS, p.s * 2, p.s * 2); }
+      else if (p.k === 'leaf') { ctx.fillStyle = p.c; ctx.fillRect(Math.round(x / PS) * PS, Math.round(y / PS) * PS, 4, 3); }
+      else if (p.k === 'fly') { const a = 0.4 + 0.6 * Math.max(0, Math.sin(p.p * 3)); ctx.fillStyle = `rgba(255,236,128,${a.toFixed(2)})`; ctx.fillRect(Math.round(x / PS) * PS, Math.round(y / PS) * PS, 3, 3); }
+      else if (L.tod === 'day' && p.x % 3 < 1) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(Math.round(x / PS) * PS, Math.round(y / PS) * PS, 2, 2); }
+    }
+    // нічне затемнення поза колом світла
+    if (night || L.tod === 'eve') { const v = ctx.createRadialGradient(L.fire.x, L.fire.y, 60, L.fire.x, L.fire.y, Math.max(W, H) * 0.75); v.addColorStop(0, 'rgba(5,6,18,0)'); v.addColorStop(1, `rgba(5,6,18,${night ? 0.45 : 0.22})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
+    // підписи
+    for (const o of objs) { const m = o.m, show = this.state.names || hov === m.i || sel === m.i || (m.i === 0 && m.r.week > 0); if (show) this._label(ctx, (m.i === 0 && m.r.week > 0 ? '♛ ' : '') + m.r.name, m.x, o.sy + o.sz * 0.02, sel === m.i, m.i === 0 && m.r.week > 0); }
+    for (const m of this._sims) if (m.r.away && (this.state.names || hov === m.i || sel === m.i)) this._label(ctx, m.r.name + ' · на розвідці', m.hx, m.hy - 46, sel === m.i);
+  }
+  _label(ctx, s, x, y, on, top) { ctx.font = '600 11px Arial'; const w = ctx.measureText(s).width + 12; ctx.fillStyle = on ? '#ffd700' : top ? 'rgba(60,45,0,0.85)' : 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 16, w, 16, 8) : ctx.rect(x - w / 2, y - 16, w, 16); ctx.fill(); ctx.fillStyle = on ? '#1a1a1a' : top ? '#ffd700' : '#fff'; ctx.textAlign = 'center'; ctx.fillText(s, x, y - 4); }
+  _sign(ctx, x, y) { const P = PS, X = Math.round(x / P) * P, Y = Math.round(y / P) * P; ctx.fillStyle = '#5a3c26'; ctx.fillRect(X - P / 2, Y - 10 * P, P, 10 * P); ctx.fillStyle = '#8a6a44'; ctx.fillRect(X - 6 * P, Y - 13 * P, 12 * P, 5 * P); ctx.fillStyle = '#3a2616'; ctx.fillRect(X - 4 * P, Y - 11 * P, 8 * P, P);
+    ctx.fillStyle = this._L.sea === 'winter' ? 'rgba(120,135,160,0.7)' : 'rgba(40,30,20,0.45)'; for (let k = 1; k <= 5; k++) ctx.fillRect(X + k * 7 * P, Y + (k % 2 ? 2 : -1) * P, 2 * P, P); }
+  _fire(ctx, x, y, t) { const P = PS, X = Math.round(x / P) * P, Y = Math.round(y / P) * P, cols = ['#ff5a1f', '#ff9a2e', '#ffd34d', '#fff3c0'];
+    for (let k = -3; k <= 3; k++) { const h = Math.max(1, Math.round((7 - Math.abs(k) * 1.7) * (0.75 + 0.35 * Math.sin(t / 80 + k * 1.9)))); for (let j = 0; j < h; j++) { ctx.fillStyle = cols[Math.min(3, Math.floor((j / h) * 3.2) + (Math.abs(k) < 2 && j > h * 0.6 ? 1 : 0))]; ctx.fillRect(X + k * P, Y - (j + 2) * P, P, P); } }
+    const sp = (t / 70) % 40; ctx.fillStyle = 'rgba(255,200,90,0.9)'; ctx.fillRect(X + Math.round(Math.sin(t / 300) * 3) * P, Y - Math.round(10 + sp / 2) * P, P, P); }
+
+  _hit(ev) { const cv = this._cv.scene; if (!cv || !this._objs) return -1; const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+    for (let k = this._objs.length - 1; k >= 0; k--) { const o = this._objs[k]; if (x > o.sx + o.sz * 0.2 && x < o.sx + o.sz * 0.8 && y > o.sy + o.sz * 0.25 && y < o.sy + o.sz * 0.95) return o.m.i; }
+    for (const m of this._sims || []) if (m.r.away && Math.abs(x - m.hx) < 22 && y > m.hy - 44 && y < m.hy + 4) return m.i;
+    return -1; }
+  _bindScene(el) {
+    if (!el || el._bound) return; el._bound = true;
+    el.addEventListener('mousemove', (e) => { const i = this._hit(e); this._hov = i; el.style.cursor = i >= 0 ? 'pointer' : 'default'; });
+    el.addEventListener('mouseleave', () => { this._hov = -1; });
+    el.addEventListener('click', (e) => { const i = this._hit(e); if (i >= 0) this.setState({ sel: i }); });
+  }
+  _paintSmall() {
+    const F = window.AuFamiliar; if (!F) return; const rows = this.state.rows || [], tk = Math.floor(performance.now() / 450);
+    rows.forEach((r, i) => { const c = this._cv['r' + i]; if (c) F.draw(c, F.frame(r.look || {}, { stage: r.stage || 1, state: r.away ? 'awake' : r.state }, tk + i * 3, { noPlace: true, away: !!r.away })); });
+    const s = rows[this.state.sel]; if (s && this._cv.sel) F.draw(this._cv.sel, F.frame(s.look || {}, { stage: s.stage || 1, state: s.away ? 'awake' : s.state }, tk, { away: !!s.away }));
+  }
+  _focus(i) { const m = (this._sims || []).find((x) => x.i === i), w = this._cv.wrap; if (m && w) w.scrollLeft = Math.max(0, (m.r.away ? m.hx : m.x) - w.clientWidth / 2); }
+
 
   renderVals() {
     const s = this.state, F = window.AuFamiliar, rows = s.rows || [];
@@ -259,49 +467,36 @@ class Component extends DCLogic {
       : !rows.length ? 'Галявина поки порожня. Заведіть фамільяра в кабінеті й увімкніть «Показувати іншим» — і він прийде сюди першим.' : '';
     if (msg) return { isPage: true, isTop: false, showMsg: true, msgText: msg, msgLink: s.phase === 'ok' && !rows.length, hasRows: false };
 
-    const wide = window.innerWidth >= 760;
-    const lay = this._layout(rows, wide);
-    const nRows = lay.reduce((m, x) => Math.max(m, x.lane + 1), 1);
-    const perLane = Math.max(...Array.from({ length: nRows }, (_, l) => lay.filter(x => x.lane === l).length), 1);
-    const sceneMin = perLane * (wide ? 108 : 92);
-    const H = wide ? 210 + (nRows - 1) * 56 : 190 + (nRows - 1) * 48;
-    const laneY = [10, 10 + (wide ? 56 : 48), 10 + (wide ? 112 : 96)];
-    const laneK = [1, 0.82, 0.68];
-    const topIdx = rows[0] && rows[0].week > 0 ? 0 : -1;
-    const spots = lay.map(x => {
-      const r = x.r, st = r.stage || 1, base = st === 3 ? (wide ? 104 : 88) : st === 2 ? (wide ? 78 : 66) : (wide ? 60 : 52);
-      const on = s.sel === x.i;
-      return { key: r.name + x.i, ref: this._ref('m' + x.i), x: `${x.x.toFixed(1)}%`, y: `${laneY[x.lane]}px`, z: 10 - x.lane,
-        s: `${Math.round(base * laneK[x.lane])}px`, f: r.state === 'asleep' ? 'brightness(0.75)' : 'none',
-        name: r.name, top: x.i === topIdx, c: on ? '#1a1a1a' : 'rgba(255,255,255,0.75)', lb: on ? '#ffd700' : 'rgba(0,0,0,0.35)',
-        tip: `${r.name} · ${r.nick || ''}`, on: () => this.setState({ sel: x.i }) };
-    });
-    const sky = Array.from({ length: wide ? 26 : 16 }, (_, k) => ({ key: k, x: `${((k * 53) % 97) + 1}%`, y: `${((k * 29) % 45) + 4}%`, a: (0.15 + ((k * 7) % 5) * 0.08).toFixed(2) }));
     const r = rows[s.sel] || rows[0];
-    const spName = (F.SP.find(x => x[0] === (r.look || {}).sp) || ['', 'фамільяр'])[1].toLowerCase();
-    const pill = r.away ? ['На розвідці', 'rgba(255,255,255,0.6)'] : r.state === 'asleep' ? ['Спить', 'rgba(255,255,255,0.45)'] : r.state === 'drowsy' ? ['Дрімає', '#d0caff'] : ['Не спить', '#ffd700'];
+    const spName = (F.SP.find((x) => x[0] === (r.look || {}).sp) || ['', 'фамільяр'])[1].toLowerCase();
+    const pill = r.away ? ['На розвідці', 'rgba(255,255,255,0.6)'] : r.state === 'asleep' ? ['Спить під деревом', 'rgba(255,255,255,0.45)'] : r.state === 'drowsy' ? ['Дрімає', '#d0caff'] : ['Гуляє', '#ffd700'];
     const god = r.bless && GODS[r.bless] ? GODS[r.bless] : null;
     const find = r.find ? (r.find.kind === 'quote' ? `«${r.find.text}»${r.find.author ? ' — ' + r.find.author : ''}` : `Приніс ${r.find.text}`) : '';
-    const away = rows.filter(x => x.away).length;
+    const q = s.q.trim().toLowerCase();
+    const list = rows.map((x, i) => ({ x, i })).filter(({ x }) => !q || String(x.name || '').toLowerCase().includes(q) || String(x.nick || '').toLowerCase().includes(q));
+    const SO = { week: (a, b) => (b.x.week || 0) - (a.x.week || 0) || (b.x.total || 0) - (a.x.total || 0), total: (a, b) => (b.x.total || 0) - (a.x.total || 0),
+      new: (a, b) => String(b.x.since || '').localeCompare(String(a.x.since || '')), sleep: (a, b) => (b.x.state === 'asleep') - (a.x.state === 'asleep') || (b.x.away ? 1 : 0) - (a.x.away ? 1 : 0) };
+    list.sort(SO[s.sort] || SO.week);
+    const away = rows.filter((x) => x.away).length, asleep = rows.filter((x) => !x.away && x.state === 'asleep').length;
+    const TODL = { day: 'день', eve: 'вечір', night: 'ніч' }, SEAL = { winter: 'зима', autumn: 'осінь', summer: 'літо' };
+    const topI = rows[0] && rows[0].week > 0 ? 0 : -1;
     return {
       isPage: true, isTop: false, showMsg: false, hasRows: true,
-      sceneH: `${H}px`, sceneW: `${sceneMin}px`, scrollHint: perLane > 3 && sceneMin > window.innerWidth - 40, sky, spots,
+      refWrap: (el) => { this._cv.wrap = el; }, refScene: (el) => { this._cv.scene = el; this._bindScene(el); if (el && !this._sims) this._rebuild(); },
+      sceneLine: `На галявині ${TODL[autoTod()]}, ${SEAL[autoSea()]} · ${asleep ? `сплять під деревом: ${asleep}` : 'усі не сплять'}${away ? ` · на розвідці: ${away}` : ''} · наведіть або клацніть, щоб познайомитись`,
+      names: s.names, toggleNames: (e) => this.setState({ names: !!e.target.checked }),
       hasSel: !!r, refSel: this._ref('sel'),
-      sel: {
-        name: r.name, hasTitle: !!r.title, title: r.title || '',
-        sub: `${(r.stage || 1) === 1 && (r.look || {}).surprise ? 'яйце-сюрприз' : spName} · ${STAGE[(r.stage || 1) - 1]} · з ${day(r.since)}${r.nick ? ` · господар ${r.nick}` : ''}`,
-        pill: pill[0], pillC: pill[1],
-        ate: `Зʼїв ${POSTS(r.total || 0)} від дня заведення${r.week ? ` · цього тижня ${POSTS(r.week)}` : ' · цього тижня постився'}.`,
-        hasFeeds: !!(r.feeds && r.feeds.length), feeds: (r.feeds || []).join(' · '),
-        hasBless: !!god, bless: god ? `Благословення: ${god[0]}` : '', blessC: god ? god[1] : '#fff',
-        hasFind: !!find, find,
-        bg: BG[r.bg] || BG.none, glow: F.glow ? F.glow(r.bless) : 'none',
-      },
-      countLine: `${rows.length} ${plural(rows.length, 'фамільяр', 'фамільяри', 'фамільярів')}${away ? ` · на розвідці ${away}` : ''}`,
-      roster: rows.map((x, i) => ({ key: x.name + i, ref: this._ref('r' + i), name: x.name,
-        line: x.away ? 'на розвідці' : x.week ? `${x.week} за тиждень` : `${x.total || 0} усього`,
-        bg: s.sel === i ? 'rgba(255,215,0,0.08)' : 'rgba(255,255,255,0.04)', bd: s.sel === i ? 'rgba(255,215,0,0.5)' : 'rgba(255,255,255,0.09)',
-        on: () => this.setState({ sel: i }) })),
+      sel: { name: r.name, hasTitle: !!r.title, title: r.title || '',
+        sub: `${(r.stage || 1) === 1 && (r.look || {}).surprise ? 'яйце-сюрприз' : spName} · ${STAGE[(r.stage || 1) - 1]}${r.since ? ` · з ${dayStr(r.since)}` : ''}${r.nick ? ` · господар ${r.nick}` : ''}`,
+        pill: pill[0], pc: pill[1], ate: `Зʼїв ${POSTS(r.total || 0)} від дня заведення${r.week ? ` · цього тижня ${POSTS(r.week)}` : ' · цього тижня постився'}.` + (god ? ` Благословення: ${god[0]}.` : ''),
+        hasFeeds: !!(r.feeds && r.feeds.length), feeds: (r.feeds || []).join(' · '), hasFind: !!find, find, bg: BG[r.bg] || BG.none },
+      countLine: `${rows.length} ${plural(rows.length, 'фамільяр', 'фамільяри', 'фамільярів')}`,
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+      sorts: [['week', 'Апетит тижня'], ['total', 'Усього'], ['new', 'Новенькі'], ['sleep', 'Хто спить']].map(([k, l]) => ({ key: k, k, l, on: s.sort === k })), setSort: (e) => this.setState({ sort: e.currentTarget.dataset.k }),
+      roster: list.map(({ x, i }) => ({ key: (x.name || '') + i, i, ref: this._ref('r' + i), name: (i === topI ? '♛ ' : '') + x.name,
+        line: x.away ? 'на розвідці' : x.state === 'asleep' ? 'спить' : x.week ? `${x.week} за тиждень` : `${x.total || 0} усього`, on: s.sel === i })),
+      pickRow: (e) => { const i = +e.currentTarget.dataset.i; this.setState({ sel: i }); this._focus(i); },
+      noRows: !list.length,
     };
   }
 }

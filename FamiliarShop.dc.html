@@ -10,7 +10,7 @@
 <helmet>
   <link rel="stylesheet" href="_ds/aurelion-design-system-1459239c-fef4-4eaa-9ebe-ec1e057c1a17/tokens/fonts.css">
   <link rel="stylesheet" href="_ds/aurelion-design-system-1459239c-fef4-4eaa-9ebe-ec1e057c1a17/tokens/colors.css">
-  <script src="familiar.js?v=4"></script>
+  <script src="familiar.js?v=7"></script>
   <style>
     /* Примірочна прилипає до верху лише тоді, коли стоїть збоку від товарів.
        На телефоні (одна колонка) липка примірочна їхала поверх вітрини й
@@ -77,6 +77,9 @@
                 <button onClick="{{ onAct }}" disabled="{{ actOff }}" style="cursor:pointer;border:none;border-radius:999px;padding:9px 18px;font-size:0.86rem;font-weight:700;background:{{ actBg }};color:{{ actC }};transition:all 0.3s ease;">{{ actLabel }}</button>
                 <sc-if value="{{ canReserve }}" hint-placeholder-val="{{ false }}">
                   <button onClick="{{ onReserve }}" disabled="{{ busy }}" style="cursor:pointer;border-radius:999px;padding:9px 16px;font-size:0.82rem;background:transparent;border:1px solid #ffd700;color:#ffd700;transition:all 0.3s ease;" style-hover="background:rgba(255,215,0,0.12);">{{ reserveLabel }}</button>
+                </sc-if>
+                <sc-if value="{{ canUnreserve }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ onUnreserve }}" disabled="{{ busy }}" title="Зняти з полиці відкладеного й повернути завдаток" style="cursor:pointer;border-radius:999px;padding:9px 16px;font-size:0.82rem;background:transparent;border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.85);transition:all 0.3s ease;" style-hover="background:rgba(255,255,255,0.08);">{{ unreserveLabel }}</button>
                 </sc-if>
                 <button onClick="{{ onClear }}" style="cursor:pointer;border-radius:999px;padding:9px 16px;font-size:0.82rem;background:transparent;border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.65);">Зняти примірку</button>
               </div>
@@ -289,6 +292,9 @@
                   <sc-if value="{{ canReserve }}" hint-placeholder-val="{{ false }}">
                     <button onClick="{{ onReserve }}" disabled="{{ busy }}" style="cursor:pointer;border-radius:999px;padding:7px 12px;font-size:0.76rem;background:transparent;border:1px solid #ffd700;color:#ffd700;">{{ reserveLabel }}</button>
                   </sc-if>
+                  <sc-if value="{{ canUnreserve }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ onUnreserve }}" disabled="{{ busy }}" title="Зняти з полиці відкладеного й повернути завдаток" style="cursor:pointer;border-radius:999px;padding:7px 12px;font-size:0.76rem;background:transparent;border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.85);">{{ unreserveLabel }}</button>
+                  </sc-if>
                   <button onClick="{{ onClear }}" aria-label="Зняти примірку" style="cursor:pointer;border-radius:999px;padding:7px 11px;font-size:0.76rem;background:transparent;border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.65);">✕</button>
                 </div>
               </div>
@@ -353,7 +359,7 @@ const KIND_LINE = {
   toy: 'Іграшки видаю під розписку. Шум — за ваш рахунок.', bg: 'Фон — це просто стіна за спиною. Але стіна має значення.',
   title: 'Титул пишу від руки. Почерк, кажуть, переконливий.', bless: 'Благословення я не продаю, а передаю. На папері різниця суттєва.',
 };
-const ERR = { short: 'Бракує зерняток. Пишіть дописи — він їх і так їсть.', 'not this week': 'Цього вже нема на вітрині. Шафа зачинилась раніше, ніж ви встигли.', owned: 'Це вже ваше. Я двічі не продаю, совість не дозволяє.', active: 'Це благословення ще діє. Двічі не просять.', reserved: 'Вже відкладено. Олівцем, але надійно.', 'not owned': 'Спершу купити, потім вдягати. Порядок такий.' };
+const ERR = { 'not reserved': 'Цього вже немає серед відкладеного — мабуть, ви встигли раніше.', short: 'Бракує зерняток. Пишіть дописи — він їх і так їсть.', 'not this week': 'Цього вже нема на вітрині. Шафа зачинилась раніше, ніж ви встигли.', owned: 'Це вже ваше. Я двічі не продаю, совість не дозволяє.', active: 'Це благословення ще діє. Двічі не просять.', reserved: 'Вже відкладено. Олівцем, але надійно.', 'not owned': 'Спершу купити, потім вдягати. Порядок такий.' };
 const no = () => `— М., вх. № ${4100 + Math.floor(Math.random() * 900)}`;
 // Та сама формула, що в familiar_week_abs / familiar_shelf. Лише для «повернеться за N тижнів»: вирішує база.
 const absOf = d => Math.floor((Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) + 3) / 7);
@@ -418,6 +424,9 @@ class Component extends DCLogic {
       d.spent += cost; d.balance -= cost;
       if (it.kind === 'bless') { const N = { nokta: 30, flor: 20 }[it.val] || 5, unit = it.val === 'nokta' ? 'day' : it.val === 'flor' ? 'post' : 'scout'; d.bless = d.bless && d.bless.g === it.val ? { ...d.bless, n: (d.bless.n || 0) + N } : { g: it.val, until: '9999-12-31T00:00:00Z', n: N, unit }; }
       else { d.owned.push(it.id); d.inv = [{ ...it, at: new Date().toISOString() }].concat(d.inv || []); d.reserved = d.reserved.filter(x => x !== it.id); if (LOOKK.includes(it.kind)) { keep(); d.look[it.kind] = it.val; } else d.equip[it.kind] = it.val; }
+    } else if (op === 'unreserve') {
+      if (!d.reserved.includes(it.id)) return { error: 'not reserved' };
+      d.spent = Math.max(0, d.spent - d.deposit); d.balance += d.deposit; d.reserved = d.reserved.filter(x => x !== it.id);
     } else if (op === 'reserve') {
       if (d.balance < d.deposit) return { error: 'short', need: d.deposit - d.balance };
       d.spent += d.deposit; d.balance -= d.deposit; d.reserved.push(it.id);
@@ -434,8 +443,8 @@ class Component extends DCLogic {
     let r;
     if (this._demo()) r = this._demoOp(op, it);
     else {
-      const fn = op === 'buy' ? 'familiar_shop_buy' : op === 'reserve' ? 'familiar_shop_reserve' : 'familiar_shop_equip';
-      const body = op === 'buy' || op === 'reserve' ? { p_item: it.id } : { p_item: it.id, p_on: op === 'on' };
+      const fn = op === 'buy' ? 'familiar_shop_buy' : op === 'reserve' ? 'familiar_shop_reserve' : op === 'unreserve' ? 'familiar_shop_unreserve' : 'familiar_shop_equip';
+      const body = op === 'buy' || op === 'reserve' || op === 'unreserve' ? { p_item: it.id } : { p_item: it.id, p_on: op === 'on' };
       try { r = await this._rpc(fn, body); } catch (e) { r = { error: 'net' }; }
     }
     if (!r || r.error) {
@@ -547,7 +556,7 @@ class Component extends DCLogic {
       // «Ваше з минулих тижнів» переїхало в Інвентар
       mine: [], hasMine: false,
       closet, closetCount: `${hiddenIds.length} ${plural(hiddenIds.length, 'річ', 'речі', 'речей')}${resN ? ` · відкладено ${resN}` : ''}`,
-      hasSel: !!it, noSel: !it, canReserve: false, reserveLabel: '',
+      hasSel: !!it, noSel: !it, canReserve: false, reserveLabel: '', canUnreserve: false, unreserveLabel: '',
       onClear: () => this.setState({ sel: null }),
     });
 
@@ -627,6 +636,8 @@ class Component extends DCLogic {
         actBg: off ? 'rgba(255,255,255,0.1)' : gold ? '#ffd700' : 'rgba(255,255,255,0.14)', actC: off ? 'rgba(255,255,255,0.45)' : gold ? '#1a1a1a' : '#fff',
         onAct: () => { if (act) act(); },
         canReserve: !own && !res && ok && it.tier !== 'perm' && !isB && bal >= dep, reserveLabel: `Відкласти за ${dep}`,
+        canUnreserve: !own && res && !isB, unreserveLabel: `↩ Повернути завдаток · ${dep}`,
+        onUnreserve: () => this._do('unreserve', it, `Зняла з полиці відкладеного: ${it.name}. Завдаток повернула, усі ${SEED(dep)}. Олівець стерла.`),
         onReserve: () => { const k = next(it.id); this._do('reserve', it, `Відклала: ${it.name}. Підписала олівцем, щоб ніхто не чіпав. ${k ? `Повернеться за ${WEEKS(k)}` : 'Коли повернеться, скажу'}, і завдаток піде в ціну.`); },
       });
     }
