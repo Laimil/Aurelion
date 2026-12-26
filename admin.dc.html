@@ -4136,6 +4136,30 @@ input,textarea,select{font-size:16px}
           </select>
           <span style="font-size:0.72rem;color:rgba(255,255,255,0.38);margin-top:-4px;">Гравець бачитиме арки цього НПЦ у своїй черзі як свої.</span>
           <input data-f="note" value="{{ npcNote }}" onInput="{{ npcSet }}" placeholder="Примітка для адмінів (необовʼязково)" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.18);color:#fff;border-radius:8px;padding:8px 12px;font-size:0.84rem;" />
+          <!-- Галерея «Персонажі» → «Технічні»: опис, показ, зображення -->
+          <textarea data-f="about" value="{{ npcAbout }}" onInput="{{ npcSet }}" rows="5" placeholder="Опис для галереї «Персонажі» → «Технічні» (видно всім). Порожній рядок — новий абзац." style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.18);color:#fff;border-radius:8px;padding:9px 12px;font-family:'EB Garamond',Georgia,serif;font-size:1rem;line-height:1.5;outline:none;resize:vertical;"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;font-size:0.78rem;color:rgba(255,255,255,0.7);cursor:pointer;">
+            <input type="checkbox" checked="{{ npcInGallery }}" onChange="{{ npcToggleGallery }}" />Показувати в галереї «Персонажі» → «Технічні»
+          </label>
+          <div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.1);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.45);">Галерея · {{ npcGalCount }}</span>
+              <sc-if value="{{ npcGalReady }}" hint-placeholder-val="{{ false }}">
+                <label style="cursor:pointer;background:rgba(95,179,161,0.1);border:1px solid rgba(95,179,161,0.45);color:#8fd6c4;border-radius:999px;padding:5px 14px;font-size:0.76rem;">{{ npcGalLabel }}<input type="file" accept="image/*" multiple="{{ true }}" onChange="{{ npcGalAdd }}" style="display:none;" /></label>
+              </sc-if>
+            </div>
+            <sc-if value="{{ npcGalNew }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.74rem;color:rgba(255,255,255,0.4);">Спершу збережи НПЦ — тоді з’явиться галерея.</span></sc-if>
+            <sc-if value="{{ npcGalEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.74rem;color:rgba(255,255,255,0.4);">Зображень ще немає. Портрет вище — головний; тут сцени, арти, вигляд місця.</span></sc-if>
+            <sc-for list="{{ npcGalRows }}" as="g" hint-placeholder-count="0">
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <div style="width:54px;height:54px;flex-shrink:0;border-radius:6px;border:1px solid rgba(255,255,255,0.14);{{ g.thumb }}"></div>
+                <input data-id="{{ g.id }}" value="{{ g.caption }}" onBlur="{{ npcGalCaption }}" placeholder="Підпис (необовʼязково)" style="flex:1;min-width:140px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);color:#fff;border-radius:8px;padding:6px 10px;font-size:0.8rem;outline:none;" />
+                <button data-id="{{ g.id }}" onClick="{{ npcGalSens }}" style="cursor:pointer;background:{{ g.sensBg }};border:1px solid {{ g.sensBd }};color:rgba(255,255,255,0.75);border-radius:999px;padding:4px 10px;font-size:0.7rem;">{{ g.sensLabel }}</button>
+                <sc-if value="{{ g.canPortrait }}" hint-placeholder-val="{{ false }}"><button data-url="{{ g.url }}" onClick="{{ npcGalPortrait }}" style="cursor:pointer;background:transparent;border:1px solid rgba(255,215,0,0.3);color:#ffd700;border-radius:999px;padding:4px 10px;font-size:0.7rem;">Портретом</button></sc-if>
+                <button data-id="{{ g.id }}" onClick="{{ npcGalDel }}" title="Прибрати з галереї" style="cursor:pointer;background:transparent;border:none;color:rgba(255,255,255,0.4);font-size:0.9rem;">✕</button>
+              </div>
+            </sc-for>
+          </div>
           <span style="font-size:0.72rem;color:rgba(255,255,255,0.38);">Після збереження Марта причепить до нього вже написані дописи з цим гештегом.</span>
           <div style="display:flex;gap:8px;">
             <button onClick="{{ npcSave }}" disabled="{{ tuneBusy }}" style="cursor:pointer;background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.34);color:#ffd700;border-radius:999px;padding:7px 18px;font-size:0.8rem;">Зберегти</button>
@@ -8078,6 +8102,10 @@ class Component extends DCLogic {
       ]);
       // Стара таблиця без нових граф — читаємо хоч імена.
       const n = n0 || await get('tech_npcs?select=id,name,aliases,note&order=name.asc');
+      // Опис і показ у галереї — з supabase_tech_npc_gallery_migration.sql; без неї просто немає.
+      const ab = n0 ? await get('tech_npcs?select=id,about,in_gallery') : null;
+      if (n && ab) { const m = {}; ab.forEach((x) => { m[x.id] = x; }); n.forEach((x) => { if (m[x.id]) { x.about = m[x.id].about; x.in_gallery = m[x.id].in_gallery; } }); }
+      this._npcHasGallery = !!ab;
       if (!n || !r) console.warn('налаштування тегів: немає таблиць — прогнати supabase_post_tune_migration.sql');
       else if (!n0 || !pc) console.warn('тех. НПЦ: немає граф kind/owner_id/image або marta_posts.npc_id — прогнати supabase_post_tune_migration.sql ще раз');
       const cnt = {};
@@ -8293,10 +8321,46 @@ class Component extends DCLogic {
   };
   npcEdit = (e) => {
     const n = (this.state.tuneNpcs || []).find((x) => String(x.id) === e.currentTarget.dataset.id);
-    if (n) this.setState({ npcForm: { id: n.id, name: n.name, aliases: (n.aliases || []).join(', '), note: n.note || '',
-      kind: n.kind || 'npc', owner_id: n.owner_id || '', image: n.image || '' } });
+    if (n) { this.setState({ npcForm: { id: n.id, name: n.name, aliases: (n.aliases || []).join(', '), note: n.note || '',
+      kind: n.kind || 'npc', owner_id: n.owner_id || '', image: n.image || '', about: n.about || '', in_gallery: n.in_gallery !== false } });
+      this._npcGalLoad(n.id); }
   };
-  npcCancel = () => this.setState({ npcForm: null });
+  npcCancel = () => this.setState({ npcForm: null, npcGal: [] });
+  // ── Галерея технічного НПЦ: material_images (material_type = 'npcs'), пише одразу ──
+  async _npcGalLoad(id) {
+    this.setState({ npcGal: [] });
+    if (!id) return;
+    const rows = await this._get(`material_images?select=*&material_type=eq.npcs&material_id=eq.${encodeURIComponent(id)}&order=sort_order.asc,created_at.asc`);
+    if (this.state.npcForm && String(this.state.npcForm.id) === String(id)) this.setState({ npcGal: Array.isArray(rows) ? rows : [] });
+  }
+  npcGalAdd = async (e) => {
+    const files = [...((e.target && e.target.files) || [])]; e.target.value = '';
+    const f = this.state.npcForm; if (!files.length || !f || !f.id) return;
+    this.setState({ npcGalBusy: true });
+    let base = (this.state.npcGal || []).reduce((m, r) => Math.max(m, r.sort_order || 0), 0), ok = 0, err = '';
+    for (const file of files) {
+      try { const url = await this._uploadImage(file, 'material-images'); await this._insert('material_images', { material_type: 'npcs', material_id: String(f.id), url, kind: 'illustration', sort_order: ++base }); ok++; }
+      catch (er) { err = er.message || 'Помилка завантаження'; }
+    }
+    this.setState({ npcGalBusy: false });
+    await this._npcGalLoad(f.id);
+    if (ok) { this._cgPing(); this._toast('✓ Додано: ' + ok); }
+    if (err) this._toast('✗ ' + (/material_type|check/i.test(err) ? 'Прогнати supabase_tech_npc_gallery_migration.sql' : err));
+  };
+  npcGalCaption = async (e) => {
+    const id = e.currentTarget.dataset.id, v = String(e.currentTarget.value || '').trim();
+    const row = (this.state.npcGal || []).find((r) => String(r.id) === id); if (!row || (row.caption || '') === v) return;
+    try { await this._patch('material_images', id, { caption: v || null }); row.caption = v; this._cgPing(); this._toast('✓ Підпис збережено'); } catch (er) { this._toast('✗ ' + er.message); }
+  };
+  npcGalSens = async (e) => {
+    const id = e.currentTarget.dataset.id, row = (this.state.npcGal || []).find((r) => String(r.id) === id); if (!row) return;
+    try { await this._patch('material_images', id, { is_sensitive: !row.is_sensitive }); await this._npcGalLoad(this.state.npcForm && this.state.npcForm.id); this._cgPing(); } catch (er) { this._toast('✗ ' + er.message); }
+  };
+  npcGalDel = async (e) => {
+    const id = e.currentTarget.dataset.id; if (!window.confirm('Прибрати це зображення з галереї НПЦ?')) return;
+    try { await this._remove('material_images', id); await this._npcGalLoad(this.state.npcForm && this.state.npcForm.id); this._cgPing(); this._toast('✓ Прибрано'); } catch (er) { this._toast('✗ ' + er.message); }
+  };
+  npcGalPortrait = (e) => { const url = e.currentTarget.dataset.url; this.setState((st) => ({ npcForm: { ...(st.npcForm || {}), image: url } })); this._toast('Портрет зміниться після «Зберегти»'); };
   npcKind = (e) => { const v = e.currentTarget.dataset.v; this.setState((st) => ({ npcForm: { ...(st.npcForm || {}), kind: v } })); };
   npcPic = async (e) => {
     const file = e.target.files && e.target.files[0];
@@ -8329,7 +8393,8 @@ class Component extends DCLogic {
     if (!name || this.state.tuneBusy) { if (!name) this._toast('✗ Потрібне імʼя'); return; }
     const aliases = String(f.aliases || '').split(',').map((x) => x.trim()).filter(Boolean);
     const base = { name, aliases, note: String(f.note || '').trim() || null };
-    const full = { ...base, kind: f.kind === 'location' ? 'location' : 'npc', owner_id: f.owner_id || null, image: f.image || null };
+    const full = { ...base, kind: f.kind === 'location' ? 'location' : 'npc', owner_id: f.owner_id || null, image: f.image || null,
+      ...(this._npcHasGallery ? { about: String(f.about || '').trim() || null, in_gallery: f.in_gallery !== false } : {}) };
     this.setState({ tuneBusy: true });
     try {
       let id = f.id;
@@ -8339,12 +8404,12 @@ class Component extends DCLogic {
       };
       try { await put(full); }
       catch (err) {
-        if (!/kind|owner_id|image|column/i.test(String(err.message))) throw err;
+        if (!/kind|owner_id|image|about|in_gallery|column/i.test(String(err.message))) throw err;
         await put(base);
         this._toast('Збережено без типу, власника й картинки — прогнати міграцію ще раз');
       }
       const k = id ? await this._npcAttach(id) : null;
-      this.setState({ npcForm: null });
+      this.setState({ npcForm: null, npcGal: [] });
       await this._tuneAfter('✓ «' + name + '» збережено' + (k != null ? ' · дописів за ним: ' + k : ''));
     } catch (err) {
       this.setState({ tuneBusy: false });
@@ -8455,7 +8520,15 @@ class Component extends DCLogic {
       npcFormClosed: !f,
       npcFormTitle: f && f.id ? 'Змінити технічного НПЦ' : 'Новий технічний НПЦ',
       npcName: (f && f.name) || '', npcAliases: (f && f.aliases) || '', npcNote: (f && f.note) || '',
-      npcNew: () => this.setState({ npcForm: { name: '', aliases: '', note: '', kind: 'npc', owner_id: '', image: '' } }),
+      npcAbout: (f && f.about) || '', npcInGallery: !(f && f.in_gallery === false),
+      npcToggleGallery: (e) => { const v = !!e.target.checked; this.setState((st) => ({ npcForm: { ...(st.npcForm || {}), in_gallery: v } })); },
+      npcGalReady: !!(f && f.id), npcGalNew: !!(f && !f.id), npcGalEmpty: !!(f && f.id) && !(s.npcGal || []).length,
+      npcGalCount: String((s.npcGal || []).length), npcGalLabel: s.npcGalBusy ? 'Завантажую…' : '＋ Додати зображення',
+      npcGalRows: (s.npcGal || []).map((r) => ({ id: String(r.id), url: r.url, caption: r.caption || '', thumb: `background:url('${r.url}') center/cover no-repeat;`,
+        sensLabel: r.is_sensitive ? '⚠ Делікатне' : 'Делікатне?', sensBg: r.is_sensitive ? 'rgba(255,77,77,0.12)' : 'rgba(255,255,255,0.05)', sensBd: r.is_sensitive ? 'rgba(255,77,77,0.3)' : 'rgba(255,255,255,0.12)',
+        canPortrait: !r.is_sensitive && r.url !== ((f && f.image) || '') })),
+      npcGalAdd: this.npcGalAdd, npcGalCaption: this.npcGalCaption, npcGalSens: this.npcGalSens, npcGalDel: this.npcGalDel, npcGalPortrait: this.npcGalPortrait,
+      npcNew: () => this.setState({ npcForm: { name: '', aliases: '', note: '', kind: 'npc', owner_id: '', image: '', about: '', in_gallery: true }, npcGal: [] }),
       npcSet: this.npcSet, npcSave: this.npcSave, npcCancel: this.npcCancel, npcEdit: this.npcEdit, npcDel: this.npcDel,
 
       ruleHas: (s.tuneRules || []).length > 0,

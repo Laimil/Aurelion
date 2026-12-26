@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aurelion-design-system-1459239c-fef4-4eaa-9ebe-ec1e057c1a17/tokens/fonts.css">
+  <style>
+    .tn{font-family:Arial,sans-serif;color:#fff;container-type:inline-size}
+    .tn *{box-sizing:border-box}
+    .tn-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 4px 14px}
+    .tn-chip{background:none;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.6);border-radius:999px;padding:5px 13px;font-size:0.78rem;cursor:pointer}
+    .tn-chip[data-on="true"]{border-color:rgba(95,179,161,0.6);color:#8fd6c4;background:rgba(95,179,161,0.1)}
+    .tn-count{font-size:0.8rem;color:rgba(255,255,255,0.45);margin:0 4px 18px}
+    .tn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+    .tn-card{display:block;text-align:left;padding:0;color:inherit;cursor:pointer;overflow:hidden;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);transition:transform .25s ease,border-color .25s ease}
+    .tn-card:hover{transform:translateY(-3px);border-color:rgba(95,179,161,0.55)}
+    .tn-img{position:relative;aspect-ratio:3/4;overflow:hidden;background:#111}
+    .tn-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .tn-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(95,179,161,0.08) 0%,transparent 70%);font-family:'Cinzel',serif;font-size:2.6rem;color:rgba(143,214,196,0.5)}
+    .tn-badge{position:absolute;z-index:1;top:10px;left:10px;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:3px 9px;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase}
+    .tn-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,0.85) 100%)}
+    .tn-nm{position:absolute;z-index:1;left:14px;right:14px;bottom:12px;font-family:'Cinzel',Georgia,serif;font-size:0.95rem;line-height:1.25;letter-spacing:0.03em;margin:0}
+    .tn-foot{padding:10px 14px 12px;display:flex;justify-content:space-between;gap:8px;font-size:0.72rem;color:rgba(255,255,255,0.55)}
+    .tn-foot b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .tn-empty{text-align:center;padding:60px 24px;color:rgba(255,255,255,0.45);font-family:'EB Garamond',Georgia,serif;font-size:1.05rem;line-height:1.55}
+    /* сторінка НПЦ */
+    .tn-back{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.13);color:rgba(255,255,255,0.65);border-radius:999px;padding:7px 18px;font-size:0.82rem;cursor:pointer;margin-bottom:16px}
+    .tn-page{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+    .tn-pic{border-radius:14px;overflow:hidden;border:1px solid rgba(95,179,161,0.35);background:#111;aspect-ratio:3/4;position:relative;box-shadow:0 18px 40px rgba(0,0,0,0.45)}
+    .tn-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .tn-side{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:0.8rem;color:rgba(255,255,255,0.6)}
+    .tn-side b{color:rgba(255,255,255,0.88);font-weight:400}
+    .tn-kick{font-size:0.66rem;letter-spacing:0.22em;text-transform:uppercase;color:#8fd6c4;margin:0 0 6px}
+    .tn-h{font-family:'Cinzel',Georgia,serif;font-size:clamp(1.7rem,4vw,2.3rem);letter-spacing:0.05em;margin:0;line-height:1.15}
+    .tn-alias{font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:1.05rem;color:rgba(255,255,255,0.55);margin:6px 0 0}
+    .tn-sec{margin-top:26px}
+    .tn-sh{font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,215,0,0.6);margin:0 0 10px;display:flex;justify-content:space-between;gap:10px}
+    .tn-about p{font-family:'EB Garamond',Georgia,serif;font-size:1.12rem;line-height:1.7;color:rgba(255,255,255,0.82);margin:0 0 12px;text-wrap:pretty}
+    .tn-muted{font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:1rem;color:rgba(255,255,255,0.38);margin:0;line-height:1.5}
+    .tn-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+    .tn-th{position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);background:#111;cursor:zoom-in;padding:0}
+    .tn-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+    .tn-th:hover img{transform:scale(1.05)}
+    .tn-th[data-veil="true"] img{filter:blur(14px) brightness(0.6)}
+    .tn-veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;color:#fff}
+    .tn-arcs{display:flex;flex-direction:column;gap:6px}
+    .tn-arc{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;border-radius:10px;cursor:pointer;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#fff;transition:all .2s ease}
+    .tn-arc:hover{border-color:rgba(255,215,0,0.45);background:rgba(255,215,0,0.05)}
+    .tn-arc span{font-family:'EB Garamond',Georgia,serif;font-size:1.05rem}
+    .tn-arc small{font-size:0.72rem;color:rgba(255,255,255,0.45);white-space:nowrap}
+    .tn-live{color:#ffd700!important}
+    /* лайтбокс */
+    .tn-box{position:fixed;inset:0;z-index:300;background:rgba(5,5,8,0.92);display:flex;align-items:center;justify-content:center;padding:40px 70px}
+    .tn-box img{max-width:100%;max-height:calc(100vh - 140px);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+    .tn-box p{position:absolute;left:0;right:0;bottom:22px;text-align:center;margin:0;font-family:'EB Garamond',Georgia,serif;font-size:1.05rem;color:rgba(255,255,255,0.75)}
+    .tn-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.5);color:#fff;font-size:1.3rem;cursor:pointer}
+    .tn-x{position:absolute;top:18px;right:22px;border:none;background:none;color:rgba(255,255,255,0.7);font-size:1.5rem;cursor:pointer}
+    @container (max-width:760px){.tn-page{grid-template-columns:1fr}.tn-pic{max-width:320px}}
+  </style>
+</helmet>
+
+<div class="tn" ref="{{ rootRef }}">
+  <!-- список -->
+  <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ hasKinds }}" hint-placeholder-val="{{ false }}">
+      <div class="tn-bar"><sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3"><button class="tn-chip" data-k="{{ k.id }}" data-on="{{ k.on }}" onClick="{{ setKind }}">{{ k.label }}</button></sc-for></div>
+    </sc-if>
+    <p class="tn-count">{{ countLine }}</p>
+    <div class="tn-grid">
+      <sc-for list="{{ cards }}" as="c" hint-placeholder-count="6">
+        <button class="tn-card" data-id="{{ c.id }}" onClick="{{ open }}" title="{{ c.name }}">
+          <div class="tn-img">
+            <sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ c.img }}" alt="{{ c.name }}" loading="lazy" decoding="async" style="object-position:{{ c.focus }};" /></sc-if>
+            <sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ false }}"><div class="tn-ph">{{ c.letter }}</div></sc-if>
+            <div class="tn-shade"></div>
+            <span class="tn-badge" style="color:{{ c.kc }};">{{ c.kind }}</span>
+            <p class="tn-nm">{{ c.name }}</p>
+          </div>
+          <div class="tn-foot"><b>{{ c.left }}</b><b style="color:rgba(255,255,255,0.8);flex-shrink:0;">{{ c.right }}</b></div>
+        </button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ hasMsg }}" hint-placeholder-val="{{ false }}"><div class="tn-empty"><p style="font-size:1.5rem;color:#8fd6c4;margin:0 0 10px;">⚙</p>{{ msg }}</div></sc-if>
+  </sc-if>
+
+  <!-- сторінка НПЦ -->
+  <sc-if value="{{ isPage }}" hint-placeholder-val="{{ false }}">
+    <button class="tn-back" onClick="{{ back }}">← До технічних</button>
+    <div class="tn-page">
+      <div>
+        <div class="tn-pic">
+          <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="object-position:{{ p.focus }};" /></sc-if>
+          <sc-if value="{{ p.noImg }}" hint-placeholder-val="{{ false }}"><div class="tn-ph" style="font-size:4rem;">{{ p.letter }}</div></sc-if>
+        </div>
+        <div class="tn-side">
+          <span>{{ p.kindLine }}</span>
+          <sc-if value="{{ p.hasOwner }}" hint-placeholder-val="{{ false }}"><span>Веде: <b>{{ p.owner }}</b></span></sc-if>
+          <span>{{ p.postsLine }}</span>
+        </div>
+      </div>
+      <div style="min-width:0;">
+        <p class="tn-kick">⚙ {{ p.kick }}</p>
+        <h2 class="tn-h">{{ p.name }}</h2>
+        <sc-if value="{{ p.hasAliases }}" hint-placeholder-val="{{ false }}"><p class="tn-alias">{{ p.aliases }}</p></sc-if>
+
+        <div class="tn-sec">
+          <p class="tn-sh"><span>Опис</span></p>
+          <sc-if value="{{ p.hasAbout }}" hint-placeholder-val="{{ true }}"><div class="tn-about">{{ p.aboutEl }}</div></sc-if>
+          <sc-if value="{{ p.noAbout }}" hint-placeholder-val="{{ false }}"><p class="tn-muted">Опису ще немає — Марта поки лише знає, що він існує.</p></sc-if>
+        </div>
+
+        <sc-if value="{{ p.hasGal }}" hint-placeholder-val="{{ false }}">
+          <div class="tn-sec">
+            <p class="tn-sh"><span>Галерея</span><span style="color:rgba(255,255,255,0.35);">{{ p.galN }}</span></p>
+            <div class="tn-gal">
+              <sc-for list="{{ p.gal }}" as="g" hint-placeholder-count="0">
+                <button class="tn-th" data-i="{{ g.i }}" data-veil="{{ g.veil }}" onClick="{{ openImg }}" title="{{ g.title }}"><img src="{{ g.url }}" alt="{{ g.title }}" loading="lazy" decoding="async" /><sc-if value="{{ g.veil }}" hint-placeholder-val="{{ false }}"><span class="tn-veil">делікатне</span></sc-if></button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <div class="tn-sec">
+          <p class="tn-sh"><span>Арки</span><span style="color:rgba(255,255,255,0.35);">{{ p.arcsN }}</span></p>
+          <sc-if value="{{ p.arcsHidden }}" hint-placeholder-val="{{ false }}"><p class="tn-muted">Арки видно тим, хто увійшов у віконце Марти.</p></sc-if>
+          <sc-if value="{{ p.arcsEmpty }}" hint-placeholder-val="{{ false }}"><p class="tn-muted">У стрічці ще не з’являвся.</p></sc-if>
+          <div class="tn-arcs">
+            <sc-for list="{{ p.arcs }}" as="a" hint-placeholder-count="0">
+              <button class="tn-arc" data-arcs="{{ a.arcs }}" onClick="{{ openArc }}" title="{{ a.title }}"><span class="{{ a.cls }}">{{ a.arc }}</span><small>{{ a.meta }}</small></button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasBox }}" hint-placeholder-val="{{ false }}">
+    <div class="tn-box" onClick="{{ closeBox }}">
+      <img src="{{ box.url }}" alt="{{ box.title }}" onClick="{{ stop }}" />
+      <sc-if value="{{ box.many }}" hint-placeholder-val="{{ false }}">
+        <button class="tn-nav" style="left:16px;" onClick="{{ prevImg }}" aria-label="Попереднє">‹</button>
+        <button class="tn-nav" style="right:16px;" onClick="{{ nextImg }}" aria-label="Наступне">›</button>
+      </sc-if>
+      <button class="tn-x" onClick="{{ closeBox }}" aria-label="Закрити">✕</button>
+      <p>{{ box.cap }}</p>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:900},&quot;search&quot;:{&quot;editor&quot;:&quot;string&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+// Технічні НПЦ і локації в галереї «Персонажі». Дані — tech_npc_gallery()
+// (supabase_tech_npc_gallery_migration.sql): опис, портрет, галерея, арки.
+// Клік по арці шле подію au-open-arc — Aurelion відкриває стрічку з цією аркою,
+// як зі сторінки персонажа. Кількість для вкладки — подією au-tech-npcs.
+const TN_URL = 'https://ztltzghfkppuwixhylng.supabase.co/rest/v1';
+const TN_KEY = 'sb_publishable_lU6gWW3udazfKAlBljqIhw_SoTeaqID';
+const h = React.createElement;
+
+// ── написання арок (копія з Aurelion: одна арка — один рядок) ──
+function arcKey(s) {
+  return String(s || '').toLowerCase().replace(/[ʼ'’`´ь]/g, '').replace(/[iіїйиы]/g, 'и')
+    .replace(/[eеє]/g, 'е').replace(/[aа]/g, 'а').replace(/[oо]/g, 'о').replace(/[cс]/g, 'с').replace(/[pр]/g, 'р').replace(/[xх]/g, 'х')
+    .replace(/[yу]/g, 'у').replace(/ґ/g, 'г').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+function editDist(a, b) { if (a === b) return 0; const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { let diag = prev[0]; prev[0] = i; for (let j = 1; j <= b.length; j++) { const cur = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1)); diag = prev[j]; prev[j] = cur; } }
+  return prev[b.length]; }
+function nearArc(a, b) { const x = arcKey(a), y = arcKey(b); if (!x || !y) return false; if (x === y) return true; if (Math.abs(x.length - y.length) > 2) return false; return editDist(x, y) <= (Math.min(x.length, y.length) <= 8 ? 1 : 2); }
+const ARC_SEP = ' / ';
+const splitArcs = (v) => String(v || '').split(ARC_SEP).map((s) => s.trim()).filter(Boolean);
+
+const pl = (n, a, b, c) => { const m = n % 10, x = n % 100; return n + ' ' + (m === 1 && x !== 11 ? a : m >= 2 && m <= 4 && (x < 12 || x > 14) ? b : c); };
+const day = (t) => { try { return t ? new Date(t).toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long' }) : ''; } catch (e) { return ''; } };
+const ago = (t) => { const x = t ? new Date(t).getTime() : NaN; if (isNaN(x)) return ''; const d = Math.max(0, Math.floor((Date.now() - x) / 864e5));
+  return d === 0 ? 'сьогодні' : d === 1 ? 'учора' : d < 7 ? d + ' дн. тому' : d < 30 ? Math.round(d / 7) + ' тиж. тому' : d < 365 ? Math.round(d / 30) + ' міс. тому' : Math.round(d / 365) + ' р. тому'; };
+const KIND = { npc: ['НПЦ', '#ffd700', 'Технічний НПЦ'], location: ['Локація', '#8fd6c4', 'Локація'] };
+
+const DEMO = [
+  { id: 'd1', name: 'Варта', aliases: ['міська варта', 'вартові'], kind: 'npc', image: '', about: 'Голос порядку в Ауреліоні. Варта з’являється, коли сцені потрібна сила, яку не зупинити словом.\n\nВони не мають імен — лише нашивки й втомлені очі після нічної зміни.', owner: 'kava_z_dymom', posts: 42, last_at: new Date(Date.now() - 2 * 864e5).toISOString(), reader: true,
+    images: [], arcs: [{ tag: 'Ярмарковий День', n: 12, first: '2026-11-02', last: new Date(Date.now() - 2 * 864e5).toISOString() }, { tag: 'Ярмарковий день', n: 2, first: '2026-11-03', last: '2026-11-04' }, { tag: 'Митися Треба', n: 30, first: '2026-09-01', last: '2026-10-20' }] },
+  { id: 'd2', name: 'Храм Нокти', aliases: [], kind: 'location', image: '', about: 'Тихий храм на пагорбі. Свічки тут не гаснуть навіть від протягу.', owner: '', posts: 9, last_at: '2026-12-10T10:00:00Z', reader: true, images: [], arcs: [{ tag: 'Сміх та й годі', n: 9, first: '2026-12-01', last: '2026-12-10' }] },
+  { id: 'd3', name: 'Голос сцени', aliases: [], kind: 'npc', image: '', about: '', owner: '', posts: 0, last_at: null, reader: false, images: [], arcs: null },
+];
+
+class Component extends DCLogic {
+  state = { phase: 'load', rows: [], open: '', kind: 'all', box: -1, shown: {} };
+
+  componentDidMount() {
+    this._load();
+    this._key = (e) => {
+      if (this.state.box < 0) return;
+      if (e.key === 'Escape') this.setState({ box: -1 });
+      if (e.key === 'ArrowRight') this._step(1);
+      if (e.key === 'ArrowLeft') this._step(-1);
+    };
+    window.addEventListener('keydown', this._key);
+    // Адмінка після правок пише localStorage 'aurelion-refresh' — підхоплюємо в інших вкладках.
+    this._onFam = (e) => { if (e && e.key === 'aurelion-refresh') this._load(); };
+    window.addEventListener('storage', this._onFam);
+  }
+  componentWillUnmount() { window.removeEventListener('keydown', this._key); window.removeEventListener('storage', this._onFam); }
+
+  _tok() { try { return localStorage.getItem('au_user_token') || ''; } catch (e) { return ''; } }
+  async _load() {
+    if (this.props.demo) { this._set(DEMO); return; }
+    const call = (tok) => fetch(`${TN_URL}/rpc/tech_npc_gallery`, { method: 'POST', headers: { apikey: TN_KEY, Authorization: `Bearer ${tok || TN_KEY}`, 'Content-Type': 'application/json' }, body: '{}' });
+    try {
+      let r = await call(this._tok());
+      if (r.status === 401) r = await call(''); // протермінований токен — хоч без арок
+      if (r.status === 404) { console.warn('тех. НПЦ: немає tech_npc_gallery — прогнати supabase_tech_npc_gallery_migration.sql'); this.setState({ phase: 'missing' }); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json();
+      this._set(Array.isArray(rows) ? rows : []);
+    } catch (e) { console.warn('тех. НПЦ:', e && e.message); this.setState({ phase: 'err' }); }
+  }
+  _set(rows) {
+    this.setState({ phase: 'ok', rows });
+    try { window.dispatchEvent(new CustomEvent('au-tech-npcs', { detail: { count: rows.length } })); } catch (e) {}
+  }
+  _toTop() { try { const el = this._root; if (!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 90; if (Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) {} }
+  _cur() { return (this.state.rows || []).find((x) => String(x.id) === String(this.state.open)); }
+  _imgs() { const c = this._cur(); return (c && c.images) || []; }
+  _step(d) { const n = this._imgs().length; if (n) this.setState((s) => ({ box: (s.box + d + n) % n })); }
+
+  _arcs(c) {
+    const m = new Map();
+    (c.arcs || []).forEach((r) => {
+      const tf = new Date(r.first).getTime() || 0, tl = new Date(r.last).getTime() || 0;
+      splitArcs(r.tag).forEach((a) => {
+        let key = a; for (const k of m.keys()) { if (nearArc(k, a)) { key = k; break; } }
+        const cur = m.get(key) || { n: 0, first: tf, last: tl, forms: new Map() };
+        cur.n += +r.n || 0; cur.forms.set(a, (cur.forms.get(a) || 0) + (+r.n || 0));
+        if (tl > cur.last) cur.last = tl; if (tf && tf < cur.first) cur.first = tf;
+        m.set(key, cur);
+      });
+    });
+    return [...m.values()].sort((x, y) => y.last - x.last).map((a, i) => {
+      const forms = [...a.forms.entries()].sort((x, y) => y[1] - x[1] || y[0].length - x[0].length), label = forms[0][0];
+      const live = Date.now() - a.last < 14 * 864e5;
+      return { key: label, arc: label, arcs: forms.map((f) => f[0]).join('\u0001'), cls: live ? 'tn-live' : '',
+        meta: `${pl(a.n, 'допис', 'дописи', 'дописів')} · ${day(a.first) === day(a.last) ? day(a.last) : day(a.first) + ' — ' + day(a.last)}${live ? ' · жива' : ''}`,
+        title: forms.length > 1 ? 'Звела написання: ' + forms.map((f) => f[0]).join(' · ') + '. Відкрити стрічку.' : 'Відкрити стрічку: ' + label };
+    });
+  }
+
+  renderVals() {
+    const s = this.state, rows = s.rows || [];
+    const q = String(this.props.search || '').toLowerCase().trim();
+    const cur = s.open ? this._cur() : null;
+    const base = {
+      rootRef: this._rootRef || (this._rootRef = (el) => { this._root = el; }),
+      isList: !cur, isPage: !!cur, hasBox: false, box: {},
+      closeBox: () => this.setState({ box: -1 }), stop: (e) => e.stopPropagation(),
+      prevImg: (e) => { e.stopPropagation(); this._step(-1); }, nextImg: (e) => { e.stopPropagation(); this._step(1); },
+    };
+    if (!cur) {
+      const hasLoc = rows.some((r) => r.kind === 'location'), hasNpc = rows.some((r) => r.kind !== 'location');
+      const list = rows.filter((r) => (s.kind === 'all' || (s.kind === 'location' ? r.kind === 'location' : r.kind !== 'location'))
+        && (!q || [r.name, ...(r.aliases || []), r.about].some((v) => String(v || '').toLowerCase().includes(q))));
+      const msg = s.phase === 'load' ? 'Марта перебирає службовий список…'
+        : s.phase === 'missing' ? 'Вкладку ще не підключено: адмінам треба прогнати supabase_tech_npc_gallery_migration.sql.'
+        : s.phase === 'err' ? 'Список не відгукнувся. Оновіть сторінку трохи згодом.'
+        : !rows.length ? 'Технічних НПЦ поки немає. Їх додають адміни — тих, хто пише в стрічці без анкети: варту, голос сцени, місця.'
+        : !list.length ? 'Таких серед технічних немає.' : '';
+      return {
+        ...base,
+        hasKinds: hasLoc && hasNpc,
+        kinds: [['all', 'Усі · ' + rows.length], ['npc', 'НПЦ · ' + rows.filter((r) => r.kind !== 'location').length], ['location', 'Локації · ' + rows.filter((r) => r.kind === 'location').length]].map(([id, label]) => ({ key: id, id, label, on: s.kind === id })),
+        setKind: (e) => this.setState({ kind: e.currentTarget.dataset.k }),
+        countLine: s.phase === 'ok' && rows.length ? `Показано ${list.length} з ${rows.length} · ті, хто пише в стрічці без анкети` : '',
+        cards: list.map((r) => { const k = KIND[r.kind] || KIND.npc;
+          return { key: r.id, id: String(r.id), name: r.name, hasImg: !!r.image, noImg: !r.image, img: r.image || '', focus: r.image_focus || 'center 25%',
+            letter: r.kind === 'location' ? '⌂' : String(r.name || '?').trim().charAt(0).toUpperCase(), kind: k[0], kc: k[1],
+            left: r.posts ? pl(+r.posts, 'допис', 'дописи', 'дописів') : 'дописів нема', right: r.last_at ? ago(r.last_at) : '' }; }),
+        open: (e) => { this.setState({ open: e.currentTarget.dataset.id, box: -1 }, () => this._toTop()); },
+        hasMsg: !!msg, msg,
+      };
+    }
+    const k = KIND[cur.kind] || KIND.npc, imgs = cur.images || [], arcs = cur.reader ? this._arcs(cur) : [];
+    const paras = String(cur.about || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+    const veil = (g) => !!g.sensitive && !s.shown[g.id];
+    const bi = s.box >= 0 && s.box < imgs.length ? imgs[s.box] : null;
+    return {
+      ...base,
+      back: () => this.setState({ open: '', box: -1 }, () => this._toTop()),
+      p: {
+        name: cur.name, kick: k[2], hasImg: !!cur.image, noImg: !cur.image, img: cur.image || '', focus: cur.image_focus || 'center 25%',
+        letter: cur.kind === 'location' ? '⌂' : String(cur.name || '?').trim().charAt(0).toUpperCase(),
+        hasAliases: !!(cur.aliases && cur.aliases.length), aliases: 'Ще звуть: ' + (cur.aliases || []).join(', '),
+        kindLine: cur.kind === 'location' ? 'Місце, що говорить у стрічці' : 'Особа без анкети',
+        hasOwner: !!cur.owner, owner: cur.owner || '',
+        postsLine: cur.posts ? `${pl(+cur.posts, 'допис', 'дописи', 'дописів')} у стрічці · останній ${ago(cur.last_at)}` : 'Дописів у стрічці ще немає',
+        hasAbout: !!paras.length, noAbout: !paras.length,
+        aboutEl: h('div', null, ...paras.map((t, i) => h('p', { key: i }, ...t.split('\n').flatMap((ln, j) => j ? [h('br', { key: 'b' + j }), ln] : [ln])))),
+        hasGal: imgs.length > 0, galN: imgs.length ? pl(imgs.length, 'зображення', 'зображення', 'зображень') : '',
+        gal: imgs.map((g, i) => ({ key: g.id || i, i: String(i), url: g.url, title: g.caption || cur.name, veil: veil(g) })),
+        arcsHidden: !cur.reader, arcsEmpty: !!cur.reader && !arcs.length, arcsN: cur.reader && arcs.length ? String(arcs.length) : '', arcs,
+      },
+      openImg: (e) => { const i = +e.currentTarget.dataset.i, g = imgs[i]; if (g && veil(g)) { this.setState((st) => ({ shown: { ...st.shown, [g.id]: true } })); return; } this.setState({ box: i }); },
+      openArc: (e) => { const arcs2 = e.currentTarget.dataset.arcs || ''; try { window.dispatchEvent(new CustomEvent('au-open-arc', { detail: { arcs: arcs2 } })); } catch (er) {} },
+      hasBox: !!bi, box: bi ? { url: bi.url, title: bi.caption || cur.name, cap: [bi.caption || '', imgs.length > 1 ? `${s.box + 1} / ${imgs.length}` : ''].filter(Boolean).join(' · '), many: imgs.length > 1 } : {},
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1697,19 +1697,28 @@ a:hover{color:#a8c4f7;}
               <button data-kind="{{ k.id }}" onClick="{{ setCharKind }}" data-active="{{ k.active }}" style="background:none;border:1px solid transparent;color:rgba(255,255,255,0.6);border-radius:999px;padding:6px 14px;font-size:0.8rem;cursor:pointer;display:flex;gap:6px;align-items:center;transition:all 0.2s;" style-hover="color:#fff;">{{ k.label }}<span style="font-size:0.7rem;opacity:0.55;">{{ k.n }}</span></button>
             </sc-for>
           </div>
+          <sc-if value="{{ csNotTech }}" hint-placeholder-val="{{ true }}">
           <div style="display:inline-flex;gap:3px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.1);border-radius:999px;padding:3px;">
             <button data-filter="active" onClick="{{ setCharActiveFilter }}" data-active="{{ charFilterActiveOn }}" style="background:none;border:1px solid transparent;color:rgba(255,255,255,0.6);border-radius:999px;padding:6px 14px;font-size:0.8rem;cursor:pointer;transition:all 0.2s;" style-hover="color:#fff;">У грі</button>
             <button data-filter="inactive" onClick="{{ setCharActiveFilter }}" data-active="{{ charFilterInactiveOn }}" style="background:none;border:1px solid transparent;color:rgba(255,255,255,0.6);border-radius:999px;padding:6px 14px;font-size:0.8rem;cursor:pointer;transition:all 0.2s;" style-hover="color:#fff;">В архіві</button>
             <button data-filter="all" onClick="{{ setCharActiveFilter }}" data-active="{{ charFilterAllOn }}" style="background:none;border:1px solid transparent;color:rgba(255,255,255,0.6);border-radius:999px;padding:6px 14px;font-size:0.8rem;cursor:pointer;transition:all 0.2s;" style-hover="color:#fff;">Усі</button>
           </div>
+          </sc-if>
         </div>
+        <sc-if value="{{ csNotTech }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <span style="font-size:0.66rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-right:6px;">Порядок</span>
           <sc-for list="{{ csSorts }}" as="o" hint-placeholder-count="4">
             <button data-sort="{{ o.value }}" onClick="{{ setCharSort }}" data-active="{{ o.active }}" style="background:none;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.6);border-radius:999px;padding:5px 13px;font-size:0.78rem;cursor:pointer;white-space:nowrap;transition:all 0.2s;" style-hover="color:#fff;border-color:rgba(255,255,255,0.3);">{{ o.label }}</button>
           </sc-for>
         </div>
+        </sc-if>
       </div>
+      <!-- Технічні НПЦ і локації: окрема вкладка, свій компонент (опис, галерея, арки) -->
+      <sc-if value="{{ csIsTech }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="TechNpcs" search="{{ charSearch }}" hint-size="100%,700px"></dc-import>
+      </sc-if>
+      <sc-if value="{{ csNotTech }}" hint-placeholder-val="{{ true }}">
       <p style="font-size:0.8rem;color:rgba(255,255,255,0.45);margin:0 4px 18px;">{{ csCount }}</p>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;">
@@ -1749,6 +1758,7 @@ a:hover{color:#a8c4f7;}
             <button onClick="{{ resetCharFilters }}" style="margin-top:14px;background:none;border:1px solid rgba(100,149,237,0.5);color:#6495ed;border-radius:999px;padding:7px 16px;font-size:0.8rem;cursor:pointer;">Скинути фільтри</button>
           </sc-if>
         </div>
+      </sc-if>
       </sc-if>
     </div>
     </sc-if>
@@ -7822,6 +7832,11 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
+    // Вкладка «Технічні» в «Персонажах» (TechNpcs.dc.html): кількість і клік по арці.
+    this._onTechN = (e) => { const n = e && e.detail && e.detail.count; if (n != null && n !== this.state.techN) this.setState({ techN: n }); };
+    this._onTechArc = (e) => { const a = (e && e.detail && e.detail.arcs) || ''; if (!a) return; this.setState({ postsPreArc: a, postsPreChar: '', postsPreCharId: '' }, () => this._nav('posts')); };
+    window.addEventListener('au-tech-npcs', this._onTechN);
+    window.addEventListener('au-open-arc', this._onTechArc);
     this._loadJoinTease();
     setTimeout(() => this._fbLoadMine(), 2500);
     window.addEventListener('scroll', this._pulseCheck, { passive: true });
@@ -7946,6 +7961,8 @@ class Component extends DCLogic {
   }
 
   componentWillUnmount() {
+    window.removeEventListener('au-tech-npcs', this._onTechN);
+    window.removeEventListener('au-open-arc', this._onTechArc);
     window.removeEventListener('scroll', this._toTopWatch);
     clearInterval(this._spotTimer);
     clearInterval(this._bspotTimer);
@@ -7989,7 +8006,7 @@ class Component extends DCLogic {
       return !q || [ch.name, ch.alias, ch.role].some(v => (v || '').toLowerCase().includes(q));
     });
     const kind = s.charKind || 'all';
-    let list = base.filter(ch => kind === 'all' || (kind === 'npc' ? isNpc(ch) : !isNpc(ch)));
+    let list = kind === 'tech' ? [] : base.filter(ch => kind === 'all' || (kind === 'npc' ? isNpc(ch) : !isNpc(ch)));
 
     let sort = s.charSortBy || 'fresh';
     if ((sort === 'posts' || sort === 'last') && !hasStats) sort = 'order';
@@ -8061,7 +8078,7 @@ class Component extends DCLogic {
     } : {};
     const goSpot = (n) => { this.setState({ charSpot: n }); };
 
-    const kinds = [['all', 'Усі'], ['player', 'Гравці'], ['npc', 'НПЦ']];
+    const kinds = [['all', 'Усі'], ['player', 'Гравці'], ['npc', 'НПЦ'], ['tech', 'Технічні']];
     const sorts = [['order', '✦ Як у картотеці'], ...(hasStats ? [['posts', 'Найбільше дописів'], ['last', 'Останній допис']] : []), ['fresh', 'Свіжі теки'], ['az', 'Від А до Я'], ['age', 'За віком']];
     const sortLabel = (sorts.find(x => x[0] === sort) || sorts[0])[1].replace('✦ ', '').toLowerCase();
     const hiddenOff = f === 'active' ? all.filter(ch => ch.is_active === false).length : 0;
@@ -8072,7 +8089,8 @@ class Component extends DCLogic {
       csEmptyText: all.length ? 'Таких тек у картотеці немає.' : 'Персонажів ще не додано.',
       csCanReset: !!all.length && filtered,
       csCount: all.length ? 'Показано ' + csItems.length + ' з ' + all.length + ' · ' + sortLabel + (hiddenOff ? ' · в архіві ще ' + hiddenOff : '') : '',
-      csKinds: kinds.map(([id, label]) => ({ id, label, active: kind === id, n: base.filter(ch => id === 'all' || (id === 'npc' ? isNpc(ch) : !isNpc(ch))).length })),
+      csKinds: kinds.map(([id, label]) => ({ id, label, active: kind === id, n: id === 'tech' ? (s.techN != null ? s.techN : '') : base.filter(ch => id === 'all' || (id === 'npc' ? isNpc(ch) : !isNpc(ch))).length })),
+      csIsTech: kind === 'tech', csNotTech: kind !== 'tech',
       csSorts: sorts.map(([value, label]) => ({ value, label, active: sort === value })),
       setCharKind: (e) => this.setState({ charKind: e.currentTarget.dataset.kind }),
       resetCharFilters: () => this.setState({ charSearch: '', charKind: 'all', charActiveFilter: 'all' }),
