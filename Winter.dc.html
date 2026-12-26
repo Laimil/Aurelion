@@ -145,6 +145,7 @@ class Component extends DCLogic {
     };
     fit();
     this._onRs = fit; window.addEventListener('resize', fit);
+    this._caps = new Map(); this._scanT = 0;
     let last = performance.now();
     const step = (t) => {
       this._raf = requestAnimationFrame(step);
@@ -152,15 +153,108 @@ class Component extends DCLogic {
       const dt = Math.min(50, t - last) / 16.7; last = t;
       const w = this._w, hh = this._h;
       ctx.clearRect(0, 0, w, hh);
+      if (t - this._scanT > 700) { this._scanT = t; this._scan(w, hh); }
+      const caps = this._live || [];
       for (const f of this._fl) {
+        const y0 = f.y;
         f.y += f.vy * dt; f.p += 0.012 * dt; f.x += Math.sin(f.p) * f.sw * dt;
+        for (let i = 0; i < caps.length; i++) {
+          const c = caps[i];
+          if (f.x < c.x0 || f.x > c.x1) continue;
+          const k = ((f.x - c.x0) / 4) | 0, top = c.top - c.h[k];
+          if (y0 <= top && f.y >= top) { if (Math.random() < 0.7) { this._pile(c, k, f.r); Object.assign(f, this._flake(w, hh, false)); } break; }
+        }
         if (f.y > hh + 6 || f.x < -10 || f.x > w + 10) Object.assign(f, this._flake(w, hh, false));
         ctx.globalAlpha = f.a;
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = '#eef3f8'; ctx.fill();
       }
       ctx.globalAlpha = 1;
+      this._drawCaps(ctx, caps, dt);
+      if (this._crumbs && this._crumbs.length) {
+        ctx.fillStyle = '#f3f7fb'; ctx.globalAlpha = 0.85;
+        this._crumbs = this._crumbs.filter(q => { q.vy += 0.12 * dt; q.x += q.vx * dt; q.y += q.vy * dt; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283); ctx.fill(); return q.y < hh + 6; });
+        ctx.globalAlpha = 1;
+      }
     };
     this._raf = requestAnimationFrame(step);
+  }
+  // ── сніг на верхніх гранях: картки, кнопки, заголовки, картинки ──
+  _scan(w, hh) {
+    // усе, що має видиму верхню грань: рамку, фон або картинку
+    const SEL = 'button, a, input, textarea, select, img, [class*="card"], [class*="panel"], [class*="-box"], [style*="border"], [style*="background"]';
+    let els; try { els = document.querySelectorAll(SEL); } catch (e) { return; }
+    const seen = new Set(), live = [], max = w < 700 ? 30 : 70; let checked = 0;
+    for (const el of els) {
+      if (live.length >= max || ++checked > 2500) break;
+      if (el.closest('.wt, [aria-hidden="true"], dialog')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 48 || r.width > w * 0.96 || r.height < 18 || r.top < 24 || r.top > hh - 10 || r.right < 0 || r.left > w) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || +cs.opacity < 0.3 || cs.position === 'fixed') continue;
+      if (el.tagName !== 'IMG' && !(parseFloat(cs.borderTopWidth) > 0 && !/rgba\([^)]*,\s*0\)|transparent/.test(cs.borderTopColor)) && !this._solid(cs)) continue;
+      const x0 = Math.round(r.left), top = Math.round(r.top), key = x0 + ':' + Math.round(r.width) + ':' + top;
+      if (seen.has(key)) continue; seen.add(key);
+      let c = this._caps.get(el);
+      const cols = Math.max(2, Math.ceil(r.width / 4) + 1);
+      if (!c || c.h.length !== cols) { c = { h: new Float32Array(cols), max: Math.min(9, 3 + r.width / 70), rad: Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2, 22) }; c.lim = new Float32Array(cols);
+        for (let j = 0; j < cols; j++) { const edge = Math.min(j, cols - 1 - j) * 4 - c.rad * 0.55; c.lim[j] = edge <= 0 ? 0 : c.max * Math.min(1, Math.sqrt(edge / 14)); }
+        this._caps.set(el, c); }
+      c.x0 = r.left; c.x1 = r.right; c.top = r.top; c.el = el;
+      live.push(c);
+    }
+    for (const [el] of this._caps) if (!el.isConnected) this._caps.delete(el);
+    this._live = live;
+    if (!this._onPd) {
+      // клік по картці чи кнопці струшує з неї сніг
+      this._onPd = (e) => {
+        const t = e.target; if (!t || !t.closest) return;
+        for (const c of this._live || []) {
+          if (!c.el.contains(t)) continue;
+          const h = c.h; let m = 0; for (let j = 0; j < h.length; j++) m += h[j];
+          if (m < 3) continue;
+          const bits = Math.min(40, Math.round(m / 6));
+          for (let i = 0; i < bits; i++) { const j = (Math.random() * h.length) | 0; (this._crumbs = this._crumbs || []).push({ x: c.x0 + j * 4, y: c.top - h[j] * Math.random(), vx: (Math.random() - 0.5) * 1.6, vy: -Math.random() * 1.2, r: 0.8 + Math.random() * 1.6 }); }
+          h.fill(0);
+        }
+      };
+      document.addEventListener('pointerdown', this._onPd, true);
+    }
+    if (!this._onSc) { this._onSc = () => { this._scanT = 0; }; window.addEventListener('scroll', this._onSc, { passive: true, capture: true }); }
+  }
+  _solid(cs) {
+    if (cs.backgroundImage && cs.backgroundImage !== 'none') return true;
+    const m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor || ''); if (!m) return false;
+    const v = m[1].split(',').map(parseFloat); return v.length < 4 || v[3] >= 0.04;
+  }
+  _pile(c, k, r) {
+    const add = 0.9 + r * 0.6, n = c.h.length;
+    for (let d = -2; d <= 2; d++) {
+      const j = k + d; if (j < 0 || j >= n) continue;
+      c.h[j] = Math.min(c.lim[j], c.h[j] + add * (d ? 0.45 / Math.abs(d) : 1));
+    }
+  }
+  _drawCaps(ctx, caps, dt) {
+    ctx.fillStyle = '#f3f7fb'; ctx.shadowColor = 'rgba(10,20,40,.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    for (const c of caps) {
+      const h = c.h, n = h.length; let any = false;
+      for (let j = 0; j < n; j++) { if (h[j] > 0) { any = true; h[j] = Math.max(0, h[j] - 0.00012 * dt); } }
+      if (!any) continue;
+      // кут природного укосу: надлишок з'їжджає вбік, з країв — падає вниз
+      const L = c.lim;
+      for (let j = 0; j < n - 1; j++) {
+        const d = h[j] - h[j + 1];
+        if (d > 0.9) { const e = (d - 0.9) * 0.3; h[j] -= e; h[j + 1] += e; }
+        else if (d < -0.9) { const e = (-d - 0.9) * 0.3; h[j + 1] -= e; h[j] += e; }
+      }
+      for (let j = 0; j < n; j++) if (h[j] > L[j]) h[j] = L[j];
+      ctx.beginPath(); ctx.moveTo(c.x0, c.top + 0.5);
+      let px = c.x0, py = c.top + 0.5 - h[0];
+      ctx.lineTo(px, py);
+      for (let j = 1; j < n; j++) { const x = Math.min(c.x1, c.x0 + j * 4), y = c.top + 0.5 - h[j]; ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); px = x; py = y; }
+      ctx.lineTo(px, py);
+      ctx.lineTo(c.x1, c.top + 0.5); ctx.closePath(); ctx.globalAlpha = 0.92; ctx.fill();
+    }
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.globalAlpha = 1;
   }
   _flake(w, hh, any) {
     const r = 0.8 + Math.random() * Math.random() * 2.6;
@@ -169,6 +263,9 @@ class Component extends DCLogic {
   _stop() {
     if (this._raf) cancelAnimationFrame(this._raf); this._raf = 0;
     if (this._onRs) window.removeEventListener('resize', this._onRs);
+    if (this._onSc) { window.removeEventListener('scroll', this._onSc, { capture: true }); this._onSc = null; }
+    if (this._onPd) { document.removeEventListener('pointerdown', this._onPd, true); this._onPd = null; }
+    if (this._caps) this._caps.clear(); this._live = []; this._crumbs = [];
     if (this._cv) this._cv.style.display = 'none';
   }
 
