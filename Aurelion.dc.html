@@ -598,6 +598,11 @@ a:hover{color:#a8c4f7;}
       </div>
     </section>
 
+    <!-- ═══ ЛІТОПИС РОКУ — банер сам вирішує, чи показуватись (15.12–31.01) ═══ -->
+    <section style="max-width:1200px;margin:0 auto;padding:0 24px;">
+      <dc-import name="Recap" variant="banner" hint-size="100%,80px"></dc-import>
+    </section>
+
     <!-- ═══ ЗАПРОШЕННЯ — лише гостям без входу ═══ -->
     <sc-if value="{{ joinShow }}" hint-placeholder-val="{{ false }}">
     <section style="max-width:1200px;margin:0 auto;padding:0 24px 46px;">
@@ -2971,6 +2976,17 @@ a:hover{color:#a8c4f7;}
   </main>
 </sc-if>
 
+<!-- ═══ ЛІТОПИС РОКУ: сторіз-підсумок, особистий і світу ═══ -->
+<sc-if value="{{ showRecap }}" hint-placeholder-val="{{ false }}">
+  <main class="au-page" style="min-height:100vh;padding:96px 18px 70px;max-width:900px;margin:0 auto;">
+    <header style="text-align:center;margin-bottom:22px;">
+      <p style="font-size:0.7rem;letter-spacing:0.28em;text-transform:uppercase;color:rgba(255,215,0,0.75);margin-bottom:10px;">✦ Марта підбила підсумки</p>
+      <h1 style="font-family:'Cinzel',Georgia,serif;font-size:clamp(2rem,5vw,2.8rem);font-weight:700;color:#fff;letter-spacing:0.07em;">Літопис року</h1>
+    </header>
+    <dc-import name="Recap" variant="page" hint-size="100%,820px"></dc-import>
+  </main>
+</sc-if>
+
 <!-- ═══ ЦИТАТНИК ═══ -->
 <sc-if value="{{ showQuotes }}" hint-placeholder-val="{{ false }}">
   <main class="au-page" style="min-height:100vh;padding:96px 24px 90px;max-width:880px;margin:0 auto;">
@@ -4410,7 +4426,7 @@ function splitArcs(v) {
   return String(v || '').split(ARC_SEP).map((s) => s.trim()).filter(Boolean);
 }
 
-const KNOWN_SEGS = ['home', 'characters', 'connections', 'ruler', 'dice', 'quotes', 'map', 'pulse', 'contacts', 'archive', 'tests', 'gossip', 'cabinet', 'intake', 'posts', 'arcs', 'audio', 'offers', 'seals', 'glyphs', 'runna', 'words', 'meadow', 'alchemy'].concat(ARCHIVE_SEGS);
+const KNOWN_SEGS = ['home', 'characters', 'connections', 'ruler', 'dice', 'quotes', 'map', 'pulse', 'contacts', 'archive', 'tests', 'gossip', 'cabinet', 'intake', 'posts', 'arcs', 'audio', 'offers', 'seals', 'glyphs', 'runna', 'words', 'meadow', 'alchemy', 'recap'].concat(ARCHIVE_SEGS);
 
 // ── Галерея персонажа ──────────────────────────────────────
 // Головний портрет лишається в characters.image; усе інше (арти від
@@ -9726,6 +9742,7 @@ class Component extends DCLogic {
       showRunna:       page === 'runna',
       showMeadow:      page === 'meadow',
       showAlchemy:     page === 'alchemy',
+      showRecap:       page === 'recap',
       ...(() => {
         const all = (data.quotes || []).filter(q => q && q.text);
         const nameOf = (q) => ((q.author || '').trim() || 'без підпису');

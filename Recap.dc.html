@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aurelion-design-system-1459239c-fef4-4eaa-9ebe-ec1e057c1a17/tokens/fonts.css">
+  <style>
+    .rc{font-family:Arial,sans-serif;color:#fff}
+    .rc *{box-sizing:border-box}
+    /* банер на головній */
+    .rc-bn{display:flex;align-items:center;gap:16px;max-width:560px;margin:0 auto 38px;padding:16px 22px;border-radius:16px;border:1px solid rgba(255,215,0,0.35);background:linear-gradient(90deg,rgba(255,215,0,0.11),rgba(255,215,0,0.02));text-decoration:none;color:#fff;transition:all .25s ease}
+    .rc-bn:hover{border-color:rgba(255,215,0,0.7);transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,215,0,0.08)}
+    .rc-bn > i{font-style:normal;font-size:2rem}
+    .rc-bn > div{flex:1;min-width:0}
+    .rc-bn b{display:block;font-family:'Cinzel',serif;font-weight:400;color:#ffd700;font-size:1.02rem;letter-spacing:0.03em}
+    .rc-bn div > span{font-size:0.82rem;color:rgba(255,255,255,0.6)}
+    .rc-bn > em{font-style:normal;color:#ffd700;font-size:1.2rem}
+
+    .rc-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+    .rc-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+    .rc-pill{padding:7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);background:none;color:rgba(255,255,255,0.65);font-family:'Cinzel',Georgia,serif;font-size:0.8rem;cursor:pointer}
+    .rc-pill[data-on="true"]{border-color:rgba(255,215,0,0.55);color:#ffd700;background:rgba(255,215,0,0.08)}
+    .rc-pill.sm{font-family:Arial,sans-serif;font-size:0.7rem;padding:5px 12px}
+    .rc-msg{max-width:440px;text-align:center;font-family:'EB Garamond',Georgia,serif;font-size:1.08rem;line-height:1.55;color:rgba(255,255,255,0.6);padding:40px 10px}
+
+    /* сторіз */
+    .st{position:relative;width:min(400px,100%);height:min(710px,calc(100vh - 280px));min-height:560px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,215,0,0.22);box-shadow:0 24px 60px rgba(0,0,0,0.6);user-select:none;transition:background .6s ease;outline:none}
+    .st-bars{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px;z-index:4}
+    .st-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.18);overflow:hidden}
+    .st-bar i{display:block;height:100%;background:#ffd700;width:0}
+    .st-bar[data-s="done"] i{width:100%}
+    .st-bar[data-s="now"] i{animation:stfill var(--d) linear forwards}
+    .st-bar[data-s="now"][data-pause="true"] i{animation-play-state:paused}
+    @keyframes stfill{from{width:0}to{width:100%}}
+    .st-top{position:absolute;top:26px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;z-index:4;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.5)}
+    .st-tap{position:absolute;top:0;bottom:0;z-index:2;cursor:pointer;background:none;border:0;padding:0}
+    .st-tap.l{left:0;width:34%}.st-tap.r{right:0;width:66%}
+    .st-body{position:absolute;inset:70px 26px 34px;display:flex;flex-direction:column;z-index:3;pointer-events:none;animation:stin .55s ease both}
+    @keyframes stin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    .st-k{font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,215,0,0.75);margin-bottom:10px}
+    .st-h{font-family:'Cinzel',serif;font-size:1.6rem;line-height:1.2;color:#fff;margin:0 0 6px;letter-spacing:0.03em;text-wrap:balance}
+    .st-big{font-family:'Cinzel',serif;font-size:clamp(3rem,15cqw,4.4rem);line-height:1;color:#ffd700;margin:14px 0 6px;text-shadow:0 0 30px rgba(255,215,0,0.25)}
+    .st-sub{font-family:'EB Garamond',serif;font-size:1.15rem;color:rgba(255,255,255,0.75);line-height:1.45}
+    .st-say{margin-top:auto;padding:14px 16px;border-radius:14px;background:rgba(243,236,219,0.08);border:1px solid rgba(243,236,219,0.16);font-family:'EB Garamond',serif;font-size:1.06rem;line-height:1.45;color:#f0dcb0;font-style:italic}
+    .st-say > b{font-style:normal;font-weight:400;display:block;font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(240,220,176,0.55);margin-bottom:5px;font-family:Arial,sans-serif}
+    .st-list{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+    .st-li{display:flex;align-items:center;gap:12px}
+    .st-av{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:1.1rem;color:#1a1408;box-shadow:0 0 0 2px rgba(255,215,0,0.35);background-size:cover;background-position:center 20%}
+    .st-ln{flex:1;min-width:0}
+    .st-ln > b{display:block;font-family:'Cinzel',serif;font-weight:400;font-size:1rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .st-ln > span{font-size:0.78rem;color:rgba(255,255,255,0.55)}
+    .st-meter{height:5px;border-radius:3px;background:rgba(255,255,255,0.08);margin-top:5px;overflow:hidden}
+    .st-meter i{display:block;height:100%;background:linear-gradient(90deg,#b8901c,#ffd700);border-radius:3px}
+    .st-new{font-family:Arial,sans-serif;font-size:0.56rem;letter-spacing:0.14em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid rgba(100,149,237,0.5);color:#8fb1f0;margin-left:6px;vertical-align:2px}
+    .st-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+    .st-tile{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)}
+    .st-tile > b{display:block;font-family:'Cinzel',serif;font-weight:400;font-size:1.7rem;color:#ffd700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .st-tile > span{font-size:0.76rem;color:rgba(255,255,255,0.6);line-height:1.35}
+    .st-arc{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border-left:3px solid #ffd700;margin-top:10px}
+    .st-arc > small{font-size:0.6rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.45)}
+    .st-arc > b{display:block;font-family:'Cinzel',serif;font-weight:400;font-size:1.05rem;margin:3px 0 1px}
+    .st-arc > span{font-size:0.8rem;color:rgba(255,255,255,0.6)}
+    .st-months{display:flex;align-items:flex-end;gap:5px;height:150px;margin-top:22px;padding-bottom:18px}
+    .st-m{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+    .st-m i{display:block;width:100%;min-height:2px;border-radius:4px 4px 2px 2px;background:rgba(255,215,0,0.28);animation:stgrow .8s ease both;transform-origin:bottom}
+    .st-m[data-top="true"] i{background:linear-gradient(180deg,#ffd700,#b8901c);box-shadow:0 0 18px rgba(255,215,0,0.35)}
+    .st-m > span{position:absolute;bottom:-18px;font-size:0.58rem;color:rgba(255,255,255,0.45)}
+    @keyframes stgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    .st-q{margin-top:14px;padding:15px 17px;border-radius:14px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);font-family:'EB Garamond',serif;font-size:1.06rem;line-height:1.5;color:rgba(255,255,255,0.85)}
+    .st-q > small{display:block;font-family:Arial,sans-serif;font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,215,0,0.6);margin-bottom:6px}
+    .st-q > em{display:block;margin-top:8px;font-size:0.8rem;color:rgba(255,255,255,0.45);font-style:normal;font-family:Arial,sans-serif}
+    .st-card{margin-top:6px;border-radius:18px;padding:20px;background:linear-gradient(160deg,#2a2213,#15120d 60%);border:1px solid rgba(255,215,0,0.35);box-shadow:inset 0 0 40px rgba(255,215,0,0.06)}
+    .st-card > h4{margin:0;font-family:'Cinzel',serif;font-weight:400;font-size:0.7rem;letter-spacing:0.24em;color:rgba(255,215,0,0.7);text-transform:uppercase}
+    .st-card > h3{margin:6px 0 14px;font-family:'Cinzel',serif;font-weight:700;font-size:1.4rem;color:#fff}
+    .st-cg{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+    .st-cg > div > b{display:block;font-family:'Cinzel',serif;font-size:1.25rem;color:#ffd700;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .st-cg > div > span{font-size:0.7rem;color:rgba(255,255,255,0.55)}
+    .st-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .st-btn{pointer-events:auto;padding:10px 18px;border-radius:999px;border:0;background:#ffd700;color:#1a1408;font-family:'Cinzel',serif;font-weight:700;font-size:0.8rem;letter-spacing:0.04em;cursor:pointer}
+    .st-btn.ghost{background:none;color:#ffd700;border:1px solid rgba(255,215,0,0.5)}
+    .st-hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);z-index:3}
+    .rc-jump{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:460px}
+    .rc-jump button{padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:none;color:rgba(255,255,255,0.55);font-size:0.7rem;cursor:pointer}
+    .rc-jump button[data-on="true"]{border-color:#ffd700;color:#ffd700}
+    @media (prefers-reduced-motion:reduce){.st-body,.st-m i{animation:none}}
+  </style>
+</helmet>
+
+<div class="rc">
+  <sc-if value="{{ isBanner }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ bnShow }}" hint-placeholder-val="{{ true }}">
+      <a class="rc-bn" href="#recap"><i>📜</i><div><b>{{ bnT }}</b><span>{{ bnS }}</span></div><em>→</em></a>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isPage }}" hint-placeholder-val="{{ true }}">
+    <div class="rc-wrap">
+      <sc-if value="{{ msg }}" hint-placeholder-val="{{ false }}"><p class="rc-msg">{{ msg }}</p></sc-if>
+      <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+        <div class="rc-tabs">
+          <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2"><button class="rc-pill" data-k="{{ m.k }}" data-on="{{ m.on }}" onClick="{{ setMode }}">{{ m.l }}</button></sc-for>
+          <sc-for list="{{ voices }}" as="v" hint-placeholder-count="2"><button class="rc-pill sm" data-k="{{ v.k }}" data-on="{{ v.on }}" onClick="{{ setVoice }}">{{ v.l }}</button></sc-for>
+        </div>
+        <div class="st" style="background:{{ bg }};container-type:inline-size;" tabIndex="0">
+          <div class="st-bars"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="9"><div class="st-bar" data-s="{{ b.s }}" data-pause="{{ paused }}" style="--d:{{ dur }}"><i></i></div></sc-for></div>
+          <div class="st-top"><span>{{ topL }}</span><span>{{ topR }}</span></div>
+          <button class="st-tap l" aria-label="Назад" onClick="{{ prev }}" onPointerDown="{{ hold }}" onPointerUp="{{ release }}" onPointerLeave="{{ release }}"></button>
+          <button class="st-tap r" aria-label="Далі" onClick="{{ next }}" onPointerDown="{{ hold }}" onPointerUp="{{ release }}" onPointerLeave="{{ release }}"></button>
+
+          <div class="st-body" key="{{ slideKey }}">
+            <span class="st-k">{{ sl.k }}</span>
+            <h3 class="st-h">{{ sl.h }}</h3>
+            <sc-if value="{{ sl.big }}" hint-placeholder-val="{{ true }}"><div class="st-big">{{ sl.big }}</div></sc-if>
+            <sc-if value="{{ sl.sub }}" hint-placeholder-val="{{ true }}"><div class="st-sub">{{ sl.sub }}</div></sc-if>
+
+            <sc-if value="{{ hasList }}" hint-placeholder-val="{{ false }}"><div class="st-list">
+              <sc-for list="{{ list }}" as="p" hint-placeholder-count="3"><div class="st-li">
+                <div class="st-av" style="{{ p.av }}">{{ p.i }}</div>
+                <div class="st-ln"><b>{{ p.n }}<sc-if value="{{ p.isNew }}" hint-placeholder-val="{{ false }}"><span class="st-new">новий</span></sc-if></b><span>{{ p.d }}</span><div class="st-meter"><i style="width:{{ p.w }};"></i></div></div>
+              </div></sc-for>
+            </div></sc-if>
+
+            <sc-if value="{{ hasTiles }}" hint-placeholder-val="{{ false }}"><div class="st-two">
+              <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="2"><div class="st-tile"><b>{{ t.v }}</b><span>{{ t.l }}</span></div></sc-for>
+            </div></sc-if>
+
+            <sc-if value="{{ hasArcs }}" hint-placeholder-val="{{ false }}"><div>
+              <sc-for list="{{ arcs }}" as="a" hint-placeholder-count="2"><div class="st-arc"><small>{{ a.k }}</small><b>{{ a.n }}</b><span>{{ a.d }}</span></div></sc-for>
+            </div></sc-if>
+
+            <sc-if value="{{ hasMonths }}" hint-placeholder-val="{{ false }}"><div class="st-months">
+              <sc-for list="{{ months }}" as="m" hint-placeholder-count="12"><div class="st-m" data-top="{{ m.top }}"><i style="height:{{ m.h }};animation-delay:{{ m.dl }};"></i><span>{{ m.l }}</span></div></sc-for>
+            </div></sc-if>
+
+            <sc-if value="{{ hasQuotes }}" hint-placeholder-val="{{ false }}"><div>
+              <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="2"><div class="st-q"><small>{{ q.k }}</small>«{{ q.t }}»<em>{{ q.m }}</em></div></sc-for>
+            </div></sc-if>
+
+            <sc-if value="{{ hasCard }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;">
+              <div class="st-card"><h4>{{ cardHead }}</h4><h3>{{ cardWho }}</h3>
+                <div class="st-cg"><sc-for list="{{ cardCells }}" as="c" hint-placeholder-count="6"><div><b>{{ c.v }}</b><span>{{ c.l }}</span></div></sc-for></div>
+              </div>
+              <div class="st-btns"><button class="st-btn" onClick="{{ savePng }}">{{ saveLabel }}</button><button class="st-btn ghost" onClick="{{ restart }}">Ще раз</button></div>
+            </div></sc-if>
+
+            <sc-if value="{{ sl.say }}" hint-placeholder-val="{{ true }}"><div class="st-say"><b>{{ sayWho }}</b>{{ sl.say }}</div></sc-if>
+          </div>
+          <div class="st-hint">{{ hint }}</div>
+        </div>
+        <div class="rc-jump"><sc-for list="{{ jump }}" as="j" hint-placeholder-count="9"><button data-i="{{ j.i }}" data-on="{{ j.on }}" onClick="{{ goTo }}">{{ j.l }}</button></sc-for></div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;variant&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;default&quot;:&quot;page&quot;},&quot;demo&quot;:{&quot;type&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;$preview&quot;:{&quot;width&quot;:&quot;520px&quot;,&quot;height&quot;:&quot;860px&quot;}}">
+const RC_URL = 'https://ztltzghfkppuwixhylng.supabase.co/rest/v1';
+const RC_KEY = 'sb_publishable_lU6gWW3udazfKAlBljqIhw_SoTeaqID';
+const DUR = 7000;
+const NUM = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+const pl = (n, a, b, c) => { const x = Math.abs(n) % 10, y = Math.abs(n) % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 12 || y > 14) ? b : c; };
+const MON = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
+const MONTH = ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'];
+const MONTH_IN = ['у січні', 'у лютому', 'у березні', 'у квітні', 'у травні', 'у червні', 'у липні', 'у серпні', 'у вересні', 'у жовтні', 'у листопаді', 'у грудні'];
+const SP = { cat: 'кіт', fox: 'лис', owl: 'сова', crow: 'ворон', rat: 'щур', bat: 'кажан', frog: 'жаба', snake: 'змій', dragon: 'дракончик', hare: 'заєць', hedgehog: 'їжак', ferret: 'тхір' };
+const AVC = ['#c9a24a', '#8fb1f0', '#b07a6a', '#d98fb0', '#7aa37a', '#c4b48a', '#9a8fd9', '#d9a36b'];
+const DAY = 864e5;
+const cut = (t, n = 190) => { t = String(t || ''); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; };
+const fmtDay = (d) => { const x = new Date(d); return isNaN(x) ? '' : `${x.getDate()} ${['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'][x.getMonth()]}`; };
+const span = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / DAY) + 1);
+// Літопис показуємо з 15 грудня до кінця січня; у січні — минулий рік
+function recapYear(now = new Date()) { return now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear(); }
+function recapSeason(now = new Date()) { const m = now.getMonth(), d = now.getDate(); return (m === 11 && d >= 15) || m === 0; }
+
+// ── арки: та сама арка буває кількома написаннями (як на сторінці «Арки») ──
+function arcKey(s) {
+  return String(s || '').toLowerCase().replace(/[ʼ'’`´ь]/g, '').replace(/[iіїйиы]/g, 'и').replace(/[eеє]/g, 'е').replace(/[aа]/g, 'а').replace(/[oо]/g, 'о')
+    .replace(/[cс]/g, 'с').replace(/[pр]/g, 'р').replace(/[xх]/g, 'х').replace(/[yу]/g, 'у').replace(/ґ/g, 'г').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+function editDist(a, b) {
+  if (a === b) return 0; const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { let diag = prev[0]; prev[0] = i; for (let j = 1; j <= b.length; j++) { const cur = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1)); diag = prev[j]; prev[j] = cur; } }
+  return prev[b.length];
+}
+function nearArc(a, b) { const x = arcKey(a), y = arcKey(b); if (!x || !y) return false; if (x === y) return true; if (Math.abs(x.length - y.length) > 2) return false; return editDist(x, y) <= (Math.min(x.length, y.length) <= 8 ? 1 : 2); }
+function mergeArcs(list) {
+  const out = [];
+  for (const a of list || []) {
+    const g = out.find((o) => nearArc(o.arc, a.arc));
+    if (!g) { out.push({ ...a }); continue; }
+    if (a.n > g.n) g.arc = a.arc;
+    g.n += a.n; g.total = Math.max(g.total || 0, a.total || 0); g.voices = Math.max(g.voices || 0, a.voices || 0);
+    g.first_any = [g.first_any, a.first_any].filter(Boolean).sort()[0]; g.last_any = [g.last_any, a.last_any].filter(Boolean).sort().pop();
+    g.closed_at = g.closed_at || a.closed_at;
+  }
+  return out.sort((a, b) => b.n - a.n);
+}
+
+// ── демо для полотна ──
+const DEMO_ME = { status: 'approved', year: 2026, nick: 'Сіра Сова', posts: 214, words: 187340, days: 131, streak: 23, months: [8, 11, 14, 9, 17, 21, 12, 26, 31, 22, 25, 18], night: 38, night_latest: '03:41',
+  chars: [{ name: 'Ейвен Морок', posts: 121, words: 104000 }, { name: 'Іда Ворон', posts: 71, words: 62000, is_new: true, first_month: 5 }, { name: 'Брат Тиміш', posts: 22, words: 21000 }],
+  arcs: [{ arc: 'Митися Треба', n: 48, total: 140, voices: 6, first_any: '2026-07-01', last_any: '2026-11-19' }, { arc: 'Митися треба', n: 3, total: 3, voices: 2, first_any: '2026-08-01', last_any: '2026-08-04' }, { arc: 'Ярмарковий День', n: 9, total: 20, voices: 3, first_any: '2026-10-02', last_any: '2026-10-04', closed_at: '2026-10-05T10:00:00Z' }, { arc: 'Лист без адреси', n: 14, total: 30, voices: 2, first_any: '2026-01-03', last_any: '2026-03-01', closed_at: '2026-03-02T10:00:00Z' }, ...Array.from({ length: 12 }, (_, i) => ({ arc: 'Арка ' + (i + 1), n: 5, total: 9, voices: 3, first_any: '2026-04-01', last_any: '2026-05-01', closed_at: i < 6 ? '2026-05-02' : null }))],
+  mates: [{ name: 'Ліра Вітрова', arcs: 11 }, { name: 'Варта', arcs: 7, npc: true }, { name: 'Орест Сіль', arcs: 5 }],
+  first: { text: 'Сніг ліг на дахи Нижнього міста раніше, ніж Ейвен встиг дописати лист.', who: 'Ейвен Морок', day: '2026-01-03', arc: 'Лист без адреси' },
+  last: { text: 'Іда закрила книгу, і свічка згасла сама — ніби теж дочитала.', who: 'Іда Ворон', day: '2026-12-26', arc: 'Митися Треба' },
+  seals: 6, dice: 412, nat20: 19, fam: { name: 'Попіл', sp: 'cat', stage: 3, pets: 140 }, alch: 14 };
+const DEMO_WORLD = { year: 2026, posts: 6182, words: 4900000, players: 41, voices: 63, new_chars: 27, arcs: 118, closed: 54, months: [310, 344, 402, 380, 455, 498, 433, 570, 641, 590, 612, 547], top: { arc: 'Митися Треба', n: 312, voices: 9 }, inside: true };
+
+function av(name, image) {
+  const i = (name || '?').trim()[0] || '?';
+  const c = AVC[[...String(name)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVC.length];
+  return { i: image ? '' : i, av: image ? `background-image:url("${String(image).replace(/"/g, '%22')}");background-color:#222;` : `background:${c};` };
+}
+
+function mineSlides(d, voice) {
+  const M = voice === 'marta';
+  const S = [];
+  const arcs = mergeArcs(d.arcs);
+  const closed = arcs.filter((a) => a.closed_at);
+  const chars = (d.chars || []).slice(0, 3);
+  const newCh = (d.chars || []).find((c) => c.is_new);
+  const months = d.months || Array(12).fill(0), mx = Math.max(1, ...months), topM = months.indexOf(Math.max(...months));
+  const pages = Math.round((d.words || 0) / 300);
+  S.push({ id: 'cover', j: 'Обкладинка', k: 'Літопис Ауреліону', h: `${d.nick || 'Мандрівнику'}, ось твій ${d.year}`, big: String(d.year), sub: `${NUM(d.posts)} ${pl(d.posts, 'пост', 'пости', 'постів')} · ${d.days} ${pl(d.days, 'день', 'дні', 'днів')} у грі`,
+    say: M ? (d.posts > 100 ? 'Я переглянула всі твої сувої за рік. Сідай, це надовго.' : 'Сувоїв небагато, але я їх усі перечитала. Сідай.') : `Хроніка ${d.year} року, складена з твоїх постів.`, bg: 'radial-gradient(circle at 50% 30%,#3a2e14,#141210 70%)' });
+  S.push({ id: 'words', j: 'Написане', k: 'Написане', h: 'Ти написав', big: NUM(d.words), sub: `${pl(d.words, 'слово', 'слова', 'слів')} — це ≈ ${NUM(pages)} ${pl(pages, 'книжкова сторінка', 'книжкові сторінки', 'книжкових сторінок')}`,
+    say: M ? (d.words > 100000 ? 'Писар у ратуші за рік стільки не пише. А він за це гроші бере.' : d.words > 30000 ? 'Ще трохи — і можна віддавати в палітурку.' : 'Коротко, зате з душею. Я таке поважаю.') : `Приблизно ${NUM(pages)} сторінок звичайної книжки.`, bg: 'linear-gradient(170deg,#221b10,#121110)' });
+  if (chars.length) {
+    const cmax = Math.max(1, chars[0].posts);
+    S.push({ id: 'chars', j: 'Персонажі', k: chars.length > 1 ? 'Твої персонажі' : 'Твій персонаж', h: chars.length > 1 ? 'Хто говорив найбільше' : chars[0].name,
+      list: chars.map((c) => ({ key: c.name, n: c.name + (c.npc ? ' · НПЦ' : ''), ...av(c.name, c.image), isNew: !!c.is_new, d: `${NUM(c.posts)} ${pl(c.posts, 'пост', 'пости', 'постів')}${c.is_new && c.first_month ? ` · уперше ${MONTH_IN[c.first_month - 1]}` : ''}`, w: Math.round((c.posts / cmax) * 100) + '%' })),
+      say: M ? (newCh ? `${newCh.name} — новий голос цього року. Я запам'ятала.` : `За ${chars[0].name} — найбільше постів. Решта хай не ображається.`) : `Найбільше постів — за ${chars[0].name}.`, bg: 'linear-gradient(170deg,#1b1d25,#121212)' });
+  }
+  if (arcs.length) {
+    const longest = arcs.filter((a) => a.first_any && a.last_any).sort((a, b) => span(b.first_any, b.last_any) - span(a.first_any, a.last_any))[0];
+    const fastest = closed.filter((a) => a.first_any).sort((a, b) => span(a.first_any, a.closed_at) - span(b.first_any, b.closed_at))[0];
+    const A = [];
+    if (longest) A.push({ key: 'l', k: 'Найдовша', n: longest.arc, d: `${span(longest.first_any, longest.last_any)} ${pl(span(longest.first_any, longest.last_any), 'день', 'дні', 'днів')} · ${longest.n} ${pl(longest.n, 'твій пост', 'твої пости', 'твоїх постів')}` });
+    if (fastest && fastest !== longest) A.push({ key: 'f', k: 'Найшвидший фінал', n: fastest.arc, d: `від першого посту до фіналу — ${span(fastest.first_any, fastest.closed_at)} ${pl(span(fastest.first_any, fastest.closed_at), 'день', 'дні', 'днів')}` });
+    const rest = arcs.length - closed.length;
+    S.push({ id: 'arcs', j: 'Арки', k: 'Арки', h: `${arcs.length} ${pl(arcs.length, 'арка', 'арки', 'арок')}${closed.length ? `, ${closed.length} ${pl(closed.length, 'фінал', 'фінали', 'фіналів')}` : ''}`,
+      tiles: [{ key: 'a', v: arcs.length, l: pl(arcs.length, 'арка, де ти писав', 'арки, де ти писав', 'арок, де ти писав') }, { key: 'b', v: closed.length, l: 'позначено закритими' }], arcs: A,
+      say: M ? (!closed.length ? 'Жодного фіналу. Але ж і світ не закінчився.' : rest > 0 ? `${closed.length} ${pl(closed.length, 'фінал', 'фінали', 'фіналів')}. Ще ${rest} ${pl(rest, 'арка дивиться', 'арки дивляться', 'арок дивляться')} на тебе з полиці. Без докору. Майже.` : 'Усе закрито. Підозріло охайно.') : `Закриті — ті, що ти позначив у кабінеті.`, bg: 'linear-gradient(170deg,#201a12,#111)' });
+  }
+  const mates = (d.mates || []).slice(0, 3);
+  if (mates.length) {
+    const mmax = Math.max(1, mates[0].arcs);
+    S.push({ id: 'mates', j: 'Поруч', k: 'Поруч із тобою', h: 'З ким ти ділив сцени',
+      list: mates.map((c) => ({ key: c.name, n: c.name + (c.npc ? ' · НПЦ' : ''), ...av(c.name, c.image), isNew: false, d: `${c.arcs} ${pl(c.arcs, 'спільна арка', 'спільні арки', 'спільних арок')}`, w: Math.round((c.arcs / mmax) * 100) + '%' })),
+      say: M ? (mates[0].arcs >= 5 ? `${mates[0].name} — ${mates[0].arcs} ${pl(mates[0].arcs, 'арка', 'арки', 'арок')} поруч. Я б уже рахувала це заручинами.` : `Найчастіше поруч — ${mates[0].name}. Я все бачу.`) : 'Персонажі, з якими ти найчастіше ділив арки.', bg: 'linear-gradient(170deg,#251a20,#121212)' });
+  }
+  S.push({ id: 'rhythm', j: 'Ритм', k: 'Ритм року', h: `Пік — ${MONTH[topM]}`, months: months.map((n, i) => ({ key: i, l: MON[i], h: Math.round((n / mx) * 100) + '%', top: i === topM && n > 0, dl: i * 0.05 + 's' })),
+    tiles: [{ key: 'n', v: d.night || 0, l: pl(d.night || 0, 'пост після півночі', 'пости після півночі', 'постів після півночі') }, { key: 's', v: d.streak || 0, l: `${pl(d.streak || 0, 'день', 'дні', 'днів')} поспіль — найдовша серія` }],
+    say: M ? (d.night ? `${d.night} ${pl(d.night, 'раз', 'рази', 'разів')} після півночі. Найпізніше — о ${d.night_latest}. Я все бачила.` : 'Жодного посту після півночі. Взірцевий режим, заздрю.') : `Найактивніший місяць — ${MONTH[topM]}.`, bg: 'linear-gradient(170deg,#101626,#0e0e12)' });
+  const Q = [];
+  if (d.first && d.first.text) Q.push({ key: 'f', k: 'Перший пост року', t: cut(d.first.text), m: [fmtDay(d.first.day), d.first.who, d.first.arc && `«${d.first.arc}»`].filter(Boolean).join(' · ') });
+  if (d.last && d.last.text && (!d.first || d.last.text !== d.first.text)) Q.push({ key: 'l', k: 'Останній (поки що)', t: cut(d.last.text), m: [fmtDay(d.last.day), d.last.who, d.last.arc && `«${d.last.arc}»`].filter(Boolean).join(' · ') });
+  if (Q.length) S.push({ id: 'quotes', j: 'Рядки', k: 'Перший і останній', h: 'Так почався й закінчився твій рік', quotes: Q, say: M ? 'Гарний вийшов рік, як на мене. Від першого рядка до останнього.' : 'Перший і останній рядки твого року.', bg: 'linear-gradient(170deg,#1f1a14,#121110)' });
+  const T = [];
+  if (d.seals) T.push({ key: 's', v: d.seals, l: pl(d.seals, 'печатку здобуто', 'печатки здобуто', 'печаток здобуто') });
+  if (d.dice) T.push({ key: 'd', v: NUM(d.dice), l: `${pl(d.dice, 'кидок кубика', 'кидки кубика', 'кидків кубика')}${d.nat20 ? `, з них ${d.nat20} «${pl(d.nat20, 'двадцятка', 'двадцятки', 'двадцяток')}»` : ''}` });
+  if (d.alch) T.push({ key: 'a', v: d.alch, l: pl(d.alch, 'речовину відкрито в алхімії', 'речовини відкрито в алхімії', 'речовин відкрито в алхімії') });
+  if (d.fam) T.push({ key: 'f', v: '🐾', l: [d.fam.name, SP[d.fam.sp], d.fam.stage ? `${d.fam.stage}-тя стадія` : ''].filter(Boolean).join(' · ') });
+  if (T.length) S.push({ id: 'misc', j: 'Дрібниці', k: 'Дрібниці', h: 'А ще за рік…', tiles: T, say: M ? (d.nat20 ? `${d.nat20} «${pl(d.nat20, 'двадцятка', 'двадцятки', 'двадцяток')}» на кубиках. Не питатиму, як.` : d.fam ? `${d.fam.name} передає вітання. І просить ще дописів — вони смачні.` : 'Ще трохи цифр — для повноти картини.') : 'Ще трохи цифр на згадку.', bg: 'linear-gradient(170deg,#18201a,#111)' });
+  const cells = [{ key: 1, v: NUM(d.words), l: pl(d.words, 'слово', 'слова', 'слів') }, { key: 2, v: NUM(d.posts), l: pl(d.posts, 'пост', 'пости', 'постів') }];
+  if (arcs.length) cells.push({ key: 3, v: `${closed.length}/${arcs.length}`, l: 'арок до фіналу' });
+  if (chars[0]) cells.push({ key: 4, v: chars[0].name, l: 'головний голос' });
+  if (mates[0]) cells.push({ key: 5, v: mates[0].name, l: 'найчастіше поруч' });
+  cells.push({ key: 6, v: d.streak || 0, l: `${pl(d.streak || 0, 'день', 'дні', 'днів')} поспіль` });
+  S.push({ id: 'card', j: 'Картка', k: 'Підсумок', h: 'Твій рік однією картинкою', card: { head: `Літопис Ауреліону · ${d.year}`, who: d.nick || '—', cells: cells.slice(0, 6) }, say: M ? 'Збережи й покажи в чаті. Хай заздрять.' : 'Підсумок року однією картинкою.', bg: 'radial-gradient(circle at 50% 20%,#3a2e14,#121110 70%)' });
+  return S;
+}
+
+function worldSlides(w, voice) {
+  const M = voice === 'marta';
+  const months = w.months || Array(12).fill(0), mx = Math.max(1, ...months), topM = months.indexOf(Math.max(...months));
+  const words = w.words >= 1e6 ? `${(w.words / 1e6).toFixed(1).replace('.', ',')} млн` : NUM(w.words);
+  const S = [
+    { id: 'w1', j: 'Обкладинка', k: 'Літопис світу', h: `Ауреліон у ${w.year}`, big: String(w.year), sub: `${w.players} ${pl(w.players, 'гравець', 'гравці', 'гравців')} · ${w.voices} ${pl(w.voices, 'голос', 'голоси', 'голосів')} у постах`, say: M ? 'Цілий рік Ауреліон писали разом. Ось що вийшло.' : 'Підсумки року всієї спільноти.', bg: 'radial-gradient(circle at 50% 30%,#3a2e14,#141210 70%)' },
+    { id: 'w2', j: 'Написане', k: 'Написане разом', h: 'Спільнота написала', big: words, sub: `слів у ${NUM(w.posts)} ${pl(w.posts, 'пості', 'постах', 'постах')}`, say: M ? 'Я вже навіть не втомлююсь. Майже.' : 'Стільки слів спільнота написала за рік.', bg: 'linear-gradient(170deg,#221b10,#121110)' },
+    { id: 'w3', j: 'Обличчя й арки', k: 'Нові обличчя', h: `+${w.new_chars} ${pl(w.new_chars, 'персонаж', 'персонажі', 'персонажів')}`, tiles: [{ key: 'a', v: w.arcs, l: pl(w.arcs, 'арка за рік', 'арки за рік', 'арок за рік') }, { key: 'b', v: w.closed, l: 'позначено закритими' }], say: M ? `${w.new_chars} нових облич. Половина з них уже щось у мене позичила.` : 'Нові анкети цього року й арки, у яких писали.', bg: 'linear-gradient(170deg,#1b1d25,#121212)' },
+  ];
+  if (w.top && w.top.n) S.push({ id: 'w4', j: 'Арка року', k: 'Арка року', h: w.top.arc || 'Арка року', sub: `${NUM(w.top.n)} ${pl(w.top.n, 'пост', 'пости', 'постів')} · ${w.top.voices} ${pl(w.top.voices, 'голос', 'голоси', 'голосів')}${w.top.arc ? '' : ' · назву бачать свої'}`, say: M ? 'Ця арка мене саму виснажила — а я лише читала.' : 'Арка, у якій цього року написали найбільше.', bg: 'linear-gradient(170deg,#201a12,#111)' });
+  S.push({ id: 'w5', j: 'Ритм', k: 'Ритм світу', h: `Пік — ${MONTH[topM]}`, months: months.map((n, i) => ({ key: i, l: MON[i], h: Math.round((n / mx) * 100) + '%', top: i === topM && n > 0, dl: i * 0.05 + 's' })), say: M ? `${MONTH[topM][0].toUpperCase() + MONTH[topM].slice(1)} — найгарячіший. Я пам'ятаю, скільки чаю тоді пішло.` : 'Пости спільноти за місяцями.', bg: 'linear-gradient(170deg,#101626,#0e0e12)' });
+  return S;
+}
+
+class Component extends DCLogic {
+  state = { me: null, world: null, err: '', loading: true, mode: 'me', voice: 'marta', i: 0, paused: false, run: 0 };
+  componentDidMount() {
+    try { const v = localStorage.getItem('au_recap_voice'); if (v === 'chron' || v === 'marta') this.setState({ voice: v }); } catch (e) {}
+    this._load();
+    if (this.props.variant !== 'banner') { this._onKey = (e) => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') this._go(this.state.i + 1); if (e.key === 'ArrowLeft') this._go(this.state.i - 1); }; window.addEventListener('keydown', this._onKey); }
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._ht); if (this._onKey) window.removeEventListener('keydown', this._onKey); }
+  async _rpc(fn, body, tok) {
+    const r = await fetch(`${RC_URL}/rpc/${fn}`, { method: 'POST', headers: { apikey: RC_KEY, Authorization: `Bearer ${tok || RC_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.status === 404) { const e = new Error('missing'); e.missing = true; throw e; }
+    if (!r.ok) { const e = new Error(String(r.status)); e.status = r.status; throw e; }
+    return r.json();
+  }
+  async _load() {
+    if (this.props.demo) { this.setState({ me: DEMO_ME, world: DEMO_WORLD, loading: false }, () => this._arm()); return; }
+    const year = recapYear();
+    let tok = ''; try { tok = localStorage.getItem('au_user_token') || ''; } catch (e) {}
+    let me = null, world = null, err = '';
+    if (tok) { try { me = await this._rpc('recap_me', { p_year: year }, tok); } catch (e) { if (e.missing) err = 'missing'; } }
+    if (this.props.variant === 'banner') { this.setState({ me, loading: false }); return; }
+    try { world = await this._rpc('recap_world', { p_year: year }, tok); }
+    catch (e) { if (e.status === 401 && tok) { try { world = await this._rpc('recap_world', { p_year: year }); } catch (e2) {} } else if (e.missing) err = 'missing'; }
+    const hasMe = !!(me && me.status === 'approved' && me.posts > 0);
+    this.setState({ me, world, err, loading: false, mode: hasMe ? 'me' : 'world' }, () => this._arm());
+  }
+  _hasMe() { const m = this.state.me; return !!(m && m.status === 'approved' && m.posts > 0); }
+  _slides() {
+    const s = this.state;
+    if (s.mode === 'me' && this._hasMe()) return mineSlides(s.me, s.voice);
+    if (s.world) return worldSlides(s.world, s.voice);
+    return [];
+  }
+  _arm() {
+    clearTimeout(this._t);
+    if (this.state.paused || this.props.variant === 'banner') return;
+    this._left = this._left || DUR; this._at = Date.now();
+    this._t = setTimeout(() => { this._left = 0; const n = this._slides().length; if (this.state.i < n - 1) this._go(this.state.i + 1); }, this._left);
+  }
+  _go(i) { const n = this._slides().length; if (!n) return; i = Math.max(0, Math.min(n - 1, i)); this._left = DUR; this.setState((s) => ({ i, run: s.run + 1, paused: false }), () => this._arm()); }
+  async _png() {
+    const sl = this._slides().find((x) => x.card); if (!sl) return;
+    try { await document.fonts.ready; } catch (e) {}
+    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const g = cv.getContext('2d');
+    const bg = g.createRadialGradient(540, 300, 50, 540, 600, 1000); bg.addColorStop(0, '#3a2e14'); bg.addColorStop(1, '#0f0d0a');
+    g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
+    g.strokeStyle = 'rgba(255,215,0,0.45)'; g.lineWidth = 3; g.strokeRect(50, 50, 980, 1250);
+    g.strokeStyle = 'rgba(255,215,0,0.18)'; g.lineWidth = 1; g.strokeRect(66, 66, 948, 1218);
+    const fit = (txt, max, size, font) => { let s = size; g.font = `${font.replace('$', s)}`; while (g.measureText(txt).width > max && s > 24) { s -= 2; g.font = font.replace('$', s); } };
+    g.textAlign = 'center'; g.fillStyle = 'rgba(255,215,0,0.75)'; g.font = '32px Cinzel, Georgia, serif';
+    g.fillText(sl.card.head.toUpperCase().replace(/ /g, '  '), 540, 190);
+    g.fillStyle = '#fff'; fit(sl.card.who, 880, 84, 'bold $px Cinzel, Georgia, serif'); g.fillText(sl.card.who, 540, 320);
+    g.fillStyle = 'rgba(255,215,0,0.5)'; g.font = '60px Cinzel, Georgia, serif'; g.fillText('✦', 540, 420);
+    sl.card.cells.forEach((c, k) => {
+      const x = k % 2 ? 790 : 290, y = 560 + Math.floor(k / 2) * 230;
+      g.fillStyle = '#ffd700'; fit(String(c.v), 440, 78, '$px Cinzel, Georgia, serif'); g.fillText(String(c.v), x, y);
+      g.fillStyle = 'rgba(255,255,255,0.6)'; g.font = '30px Arial, sans-serif'; g.fillText(c.l, x, y + 52);
+    });
+    g.fillStyle = 'rgba(255,255,255,0.4)'; g.font = 'italic 30px "EB Garamond", Georgia, serif'; g.fillText('laimil.github.io/Aurelion', 540, 1240);
+    const a = document.createElement('a'); a.download = `litopys-${this._slides()[0] && this.state.me ? this.state.me.year : recapYear()}.png`; a.href = cv.toDataURL('image/png'); a.click();
+    this.setState({ saved: true }); setTimeout(() => this.setState({ saved: false }), 2200);
+  }
+  renderVals() {
+    const s = this.state, banner = this.props.variant === 'banner';
+    const hasMe = this._hasMe();
+    if (banner) {
+      const show = !s.loading && (this.props.demo || recapSeason());
+      return { isBanner: true, isPage: false, bnShow: show,
+        bnT: hasMe ? `Твій літопис ${s.me.year} готовий` : `Літопис Ауреліону ${recapYear()}`,
+        bnS: hasMe ? `Марта переписала твій рік: ${NUM(s.me.words)} ${pl(s.me.words, 'слово', 'слова', 'слів')}, ${NUM(s.me.posts)} ${pl(s.me.posts, 'пост', 'пости', 'постів')}` : 'Що спільнота написала за рік — і що написав ти' };
+    }
+    const S = this._slides(), sl = S[Math.min(s.i, Math.max(0, S.length - 1))] || {};
+    const msg = s.loading ? 'Марта гортає сувої…' : s.err === 'missing' ? 'Літопис ще не відкрито: базу не оновлено.' : !S.length ? 'Літопис поки порожній.' : '';
+    return {
+      isBanner: false, isPage: true, msg, ready: !!S.length && !s.loading,
+      modes: [...(hasMe ? [['me', 'Мій літопис']] : []), ['world', 'Світ']].map(([k, l]) => ({ key: k, k, l, on: (s.mode === k) || (!hasMe && k === 'world') })),
+      setMode: (e) => { this._left = DUR; this.setState({ mode: e.currentTarget.dataset.k, i: 0, run: s.run + 1, paused: false }, () => this._arm()); },
+      voices: [['marta', 'Марта'], ['chron', 'Хроніка']].map(([k, l]) => ({ key: k, k, l, on: s.voice === k })),
+      setVoice: (e) => { const v = e.currentTarget.dataset.k; try { localStorage.setItem('au_recap_voice', v); } catch (er) {} this.setState({ voice: v }); },
+      bg: sl.bg || '#141210', sl, slideKey: `${s.mode}-${s.i}-${s.run}`,
+      hasList: !!(sl.list && sl.list.length), list: sl.list || [],
+      hasTiles: !!(sl.tiles && sl.tiles.length), tiles: sl.tiles || [],
+      hasArcs: !!(sl.arcs && sl.arcs.length), arcs: sl.arcs || [],
+      hasMonths: !!sl.months, months: sl.months || [],
+      hasQuotes: !!(sl.quotes && sl.quotes.length), quotes: sl.quotes || [],
+      hasCard: !!sl.card, cardHead: sl.card ? sl.card.head : '', cardWho: sl.card ? sl.card.who : '', cardCells: sl.card ? sl.card.cells : [],
+      saveLabel: s.saved ? 'Збережено ✓' : 'Зберегти картинку',
+      sayWho: s.voice === 'marta' ? 'Марта' : 'Літописець',
+      bars: S.map((x, k) => ({ key: k + '-' + s.run, s: k < s.i ? 'done' : k === s.i ? 'now' : 'todo' })),
+      paused: s.paused, dur: DUR + 'ms',
+      topL: s.mode === 'me' && hasMe ? 'Ауреліон · мій рік' : 'Ауреліон · світ', topR: `${s.i + 1} / ${S.length}`,
+      hint: s.i === S.length - 1 ? 'кінець · ← назад' : 'тисни праворуч, щоб гортати',
+      next: () => { if (this._held) return; if (s.i < S.length - 1) this._go(s.i + 1); },
+      prev: () => { if (this._held) return; this._go(s.i - 1); },
+      hold: () => { this._held = false; clearTimeout(this._ht); this._ht = setTimeout(() => { this._held = true; this._left = Math.max(300, (this._left || DUR) - (Date.now() - this._at)); clearTimeout(this._t); this.setState({ paused: true }); }, 280); },
+      release: () => { clearTimeout(this._ht); if (this.state.paused) { this.setState({ paused: false }, () => this._arm()); setTimeout(() => { this._held = false; }, 50); } },
+      restart: () => this._go(0),
+      savePng: () => this._png(),
+      jump: S.map((x, k) => ({ key: x.id, i: k, l: x.j, on: k === s.i })),
+      goTo: (e) => this._go(+e.currentTarget.dataset.i),
+    };
+  }
+}
+</script>
+</body>
+</html>
