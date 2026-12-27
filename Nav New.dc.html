@@ -270,7 +270,7 @@ const DESC = {
   posts: 'Дописи з рольового чату', arcs: 'Сторінки, зібрані з дописів', audio: 'Музика, підшита з дописів',
   offers: 'Хто вільний для відіграшу', seals: 'Печатки персонажів', pulse: 'Хто скільки пише',
   tests: 'Дзеркало для вас і для вашого персонажа', gossip: 'Принесіть Марті те, що почули',
-  quotes: 'Що сказали й записали', glyphs: 'Химерний текст для чату', runna: 'Перекладач рунної мови', words: 'Якими словами пише персонаж', meadow: 'Де живуть фамільяри гравців', alchemy: 'Котел і книга відкриттів',
+  quotes: 'Що сказали й записали', glyphs: 'Химерний текст для чату', runna: 'Перекладач рунної мови', words: 'Якими словами пише персонаж', meadow: 'Де живуть фамільяри гравців',
 };
 const CAP = {
   world: 'Як тут усе влаштовано.',
@@ -414,6 +414,7 @@ class Component extends DCLogic {
       place_accepted: ['◈', '#6ec0b0'], place_returned: ['◈', '#e8a87c'],
       edit_applied: ['✎', '#6ec0b0'], edit_rejected: ['✎', '#e8a87c'],
       familiar_back: ['✦', '#ffd76b'],
+      recap: ['❦', '#ffd700'],
     };
     const closeSearch = () => { this.setState({ search: false }); if (p.clearHomeSearch) p.clearHomeSearch(); };
     const results = p.homeSearchResults || [];
