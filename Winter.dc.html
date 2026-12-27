@@ -136,7 +136,8 @@ class Component extends DCLogic {
     cv.style.display = 'block';
     const ctx = cv.getContext('2d');
     const fit = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1), w = window.innerWidth, hh = window.innerHeight;
+      // ширина без смуги прокрутки: canvas fixed займає саме її (на Windows смуга ~17px, інакше сніг з'їжджав би вліво)
+      const de = document.documentElement, dpr = Math.min(2, window.devicePixelRatio || 1), w = de.clientWidth || window.innerWidth, hh = de.clientHeight || window.innerHeight;
       cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = Math.min(w < 700 ? 45 : 110, Math.round(w * hh / 13000));
       const F = this._fl || [];
@@ -151,6 +152,7 @@ class Component extends DCLogic {
       this._raf = requestAnimationFrame(step);
       if (document.hidden) { last = t; return; }
       const dt = Math.min(50, t - last) / 16.7; last = t;
+      if (document.documentElement.clientWidth !== this._w) fit();
       const w = this._w, hh = this._h;
       ctx.clearRect(0, 0, w, hh);
       if (t - this._scanT > 700) { this._scanT = t; this._scan(w, hh); }
@@ -202,7 +204,14 @@ class Component extends DCLogic {
       live.push(c);
     }
     for (const [el] of this._caps) if (!el.isConnected) this._caps.delete(el);
-    this._live = live;
+    // дві грані на одній висоті одна над одною (обгортка і картка) — сніг лишається лише на вужчій
+    live.sort((a, b) => (a.x1 - a.x0) - (b.x1 - b.x0));
+    const out = [];
+    for (const c of live) {
+      if (out.some(o => Math.abs(o.top - c.top) <= 3 && o.x0 >= c.x0 - 3 && o.x1 <= c.x1 + 3 && (o.x1 - o.x0) > (c.x1 - c.x0) * 0.6)) { c.h.fill(0); continue; }
+      out.push(c);
+    }
+    this._live = out;
     if (!this._onPd) {
       // клік по картці чи кнопці струшує з неї сніг
       this._onPd = (e) => {
