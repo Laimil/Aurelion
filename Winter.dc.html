@@ -154,14 +154,14 @@ class Component extends DCLogic {
       const w = this._w, hh = this._h;
       ctx.clearRect(0, 0, w, hh);
       if (t - this._scanT > 700) { this._scanT = t; this._scan(w, hh); }
-      const caps = this._live || [];
+      const caps = this._track(w);
       for (const f of this._fl) {
         const y0 = f.y;
         f.y += f.vy * dt; f.p += 0.012 * dt; f.x += Math.sin(f.p) * f.sw * dt;
         for (let i = 0; i < caps.length; i++) {
           const c = caps[i];
           if (f.x < c.x0 || f.x > c.x1) continue;
-          const k = ((f.x - c.x0) / 4) | 0, top = c.top - c.h[k];
+          const k = ((f.x - c.x0) / 4) | 0, top = c.top + c.off[k] - c.h[k];
           if (y0 <= top && f.y >= top) { if (Math.random() < 0.7) { this._pile(c, k, f.r); Object.assign(f, this._flake(w, hh, false)); } break; }
         }
         if (f.y > hh + 6 || f.x < -10 || f.x > w + 10) Object.assign(f, this._flake(w, hh, false));
@@ -172,7 +172,7 @@ class Component extends DCLogic {
       this._drawCaps(ctx, caps, dt);
       if (this._crumbs && this._crumbs.length) {
         ctx.fillStyle = '#f3f7fb'; ctx.globalAlpha = 0.85;
-        this._crumbs = this._crumbs.filter(q => { q.vy += 0.12 * dt; q.x += q.vx * dt; q.y += q.vy * dt; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283); ctx.fill(); return q.y < hh + 6; });
+        this._crumbs = this._crumbs.filter(q => { q.vy += (q.g || 0.12) * dt; q.vx *= q.drag || 1; q.x += q.vx * dt; q.y += q.vy * dt; if (q.life != null) q.life -= 0.012 * dt; ctx.globalAlpha = 0.85 * (q.life == null ? 1 : Math.max(0, q.life)); ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283); ctx.fill(); return q.y < hh + 6 && q.x > -20 && q.x < w + 20 && (q.life == null || q.life > 0); });
         ctx.globalAlpha = 1;
       }
     };
@@ -196,9 +196,8 @@ class Component extends DCLogic {
       if (seen.has(key)) continue; seen.add(key);
       let c = this._caps.get(el);
       const cols = Math.max(2, Math.ceil(r.width / 4) + 1);
-      if (!c || c.h.length !== cols) { c = { h: new Float32Array(cols), max: Math.min(9, 3 + r.width / 70), rad: Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2, 22) }; c.lim = new Float32Array(cols);
-        for (let j = 0; j < cols; j++) { const edge = Math.min(j, cols - 1 - j) * 4 - c.rad * 0.55; c.lim[j] = edge <= 0 ? 0 : c.max * Math.min(1, Math.sqrt(edge / 14)); }
-        this._caps.set(el, c); }
+      const sig = cs.borderTopLeftRadius + '|' + cs.borderTopRightRadius + '|' + Math.round(r.width) + '|' + Math.round(r.height);
+      if (!c || c.sig !== sig) { const old = c && c.h.length === cols ? c.h : null; c = this._shape(r, cs, cols, old); c.sig = sig; this._caps.set(el, c); }
       c.x0 = r.left; c.x1 = r.right; c.top = r.top; c.el = el;
       live.push(c);
     }
@@ -212,14 +211,84 @@ class Component extends DCLogic {
           if (!c.el.contains(t)) continue;
           const h = c.h; let m = 0; for (let j = 0; j < h.length; j++) m += h[j];
           if (m < 3) continue;
-          const bits = Math.min(40, Math.round(m / 6));
-          for (let i = 0; i < bits; i++) { const j = (Math.random() * h.length) | 0; (this._crumbs = this._crumbs || []).push({ x: c.x0 + j * 4, y: c.top - h[j] * Math.random(), vx: (Math.random() - 0.5) * 1.6, vy: -Math.random() * 1.2, r: 0.8 + Math.random() * 1.6 }); }
-          h.fill(0);
+          this._shake(c);
         }
       };
       document.addEventListener('pointerdown', this._onPd, true);
+      // перехід між розділами — пориви вітру здувають усі шапки
+      this._onNav = () => this._blowAll();
+      window.addEventListener('hashchange', this._onNav); window.addEventListener('popstate', this._onNav);
     }
     if (!this._onSc) { this._onSc = () => { this._scanT = 0; }; window.addEventListener('scroll', this._onSc, { passive: true, capture: true }); }
+  }
+  // Форма верхньої грані з урахуванням заокруглень: off — наскільки грань нижча за top,
+  // lim — скільки снігу втримається (на крутому схилі кута сніг не лежить).
+  _shape(r, cs, cols, old) {
+    const W = r.width, H = r.height;
+    const rad = (v) => { const p = String(v || '0').trim().split(/\s+/); const f = (t, base) => /%$/.test(t) ? parseFloat(t) * base / 100 : (parseFloat(t) || 0); const rx = f(p[0], W), ry = f(p[1] || p[0], H); return [rx, ry]; };
+    let [lx, ly] = rad(cs.borderTopLeftRadius), [rx, ry] = rad(cs.borderTopRightRadius);
+    const [bl] = rad(cs.borderBottomLeftRadius), [br] = rad(cs.borderBottomRightRadius);
+    const blY = rad(cs.borderBottomLeftRadius)[1], brY = rad(cs.borderBottomRightRadius)[1];
+    // як у CSS: якщо сума радіусів більша за сторону, усі масштабуються разом
+    const q = (len, sum) => sum > len ? len / sum : 1;
+    const k = Math.min(q(W, lx + rx), q(W, bl + br), q(H, ly + blY), q(H, ry + brY));
+    lx *= k; ly *= k; rx *= k; ry *= k;
+    const off = new Float32Array(cols), lim = new Float32Array(cols), slope = new Float32Array(cols);
+    const yAt = (x) => {
+      if (lx > 0 && x < lx) { const u = (lx - x) / lx; return ly * (1 - Math.sqrt(Math.max(0, 1 - u * u))); }
+      if (rx > 0 && x > W - rx) { const u = (x - (W - rx)) / rx; return ry * (1 - Math.sqrt(Math.max(0, 1 - u * u))); }
+      return 0;
+    };
+    for (let j = 0; j < cols; j++) { const x = Math.min(W, j * 4); off[j] = yAt(x); slope[j] = Math.abs(yAt(Math.min(W, x + 1)) - yAt(Math.max(0, x - 1))) / 2; }
+    let a = 0, b = cols - 1; const S = 0.7;
+    while (a < cols && slope[a] >= S) a++;
+    while (b >= 0 && slope[b] >= S) b--;
+    const max = Math.min(9, 3 + W / 70);
+    for (let j = 0; j < cols; j++) {
+      if (j < a || j > b) { lim[j] = 0; continue; }
+      const d = Math.min(j - a, b - j) * 4 + 2;
+      lim[j] = max * Math.min(1, Math.sqrt(d / 14)) * Math.max(0, 1 - slope[j] / S);
+    }
+    const h = old || new Float32Array(cols);
+    for (let j = 0; j < cols; j++) if (h[j] > lim[j]) h[j] = lim[j];
+    return { h, off, lim, max };
+  }
+  _mass(c) { let m = 0; for (let j = 0; j < c.h.length; j++) m += c.h[j]; return m; }
+  _shake(c) {
+    const h = c.h, m = this._mass(c); if (m < 3) { h.fill(0); return; }
+    const bits = Math.min(40, Math.round(m / 6)), C = (this._crumbs = this._crumbs || []);
+    for (let i = 0; i < bits; i++) { const j = (Math.random() * h.length) | 0; C.push({ x: c.x0 + j * 4, y: c.top + c.off[j] - h[j] * Math.random(), vx: (Math.random() - 0.5) * 1.6, vy: -Math.random() * 1.2, r: 0.8 + Math.random() * 1.6 }); }
+    h.fill(0);
+  }
+  // здути шапку вітром: сніг зривається з гребеня і летить убік, тане в повітрі
+  _blow(c, dir) {
+    const h = c.h, n = h.length, C = (this._crumbs = this._crumbs || []);
+    if (this._mass(c) >= 2 && C.length < 900) {
+      for (let j = 0; j < n; j += 2) {
+        if (h[j] < 0.4) continue;
+        const k = Math.min(3, Math.ceil(h[j] / 2.5));
+        for (let i = 0; i < k; i++) C.push({ x: c.x0 + j * 4 + Math.random() * 4, y: c.top + c.off[j] - h[j] * Math.random(), vx: dir * (1.6 + Math.random() * 2.8), vy: -0.4 - Math.random() * 0.9, g: 0.025, drag: 0.995, life: 0.8 + Math.random() * 0.6, r: 0.6 + Math.random() * 1.3 });
+      }
+    }
+    h.fill(0);
+  }
+  _blowAll() {
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    for (const c of this._live || []) this._blow(c, dir);
+    if (this._caps) for (const [, c] of this._caps) c.h.fill(0);
+    this._live = []; this._scanT = performance.now() + 500; // нові поверхні — після того, як розділ домалюється
+  }
+  // щокадру: шапка їде за своєю гранню; якщо грань зникла, зсунулась убік чи змінила ширину — сніг здуває
+  _track(w) {
+    const L = this._live || []; if (!L.length) return L;
+    const keep = [];
+    for (const c of L) {
+      const el = c.el, r = el.isConnected ? el.getBoundingClientRect() : null;
+      if (!r || r.width < 1 || Math.abs(r.left - c.x0) > 1.5 || Math.abs(r.width - (c.x1 - c.x0)) > 1.5) { this._blow(c, r && r.left < c.x0 ? -1 : 1); if (r) this._caps.delete(el); continue; }
+      c.top = r.top; keep.push(c);
+    }
+    if (keep.length !== L.length) this._live = keep;
+    return keep;
   }
   _solid(cs) {
     if (cs.backgroundImage && cs.backgroundImage !== 'none') return true;
@@ -247,12 +316,17 @@ class Component extends DCLogic {
         else if (d < -0.9) { const e = (-d - 0.9) * 0.3; h[j + 1] -= e; h[j] += e; }
       }
       for (let j = 0; j < n; j++) if (h[j] > L[j]) h[j] = L[j];
-      ctx.beginPath(); ctx.moveTo(c.x0, c.top + 0.5);
-      let px = c.x0, py = c.top + 0.5 - h[0];
+      const O = c.off, X = (j) => Math.min(c.x1, c.x0 + j * 4);
+      let j0 = 0, j1 = n - 1; while (j0 < n && h[j0] <= 0.05) j0++; while (j1 > j0 && h[j1] <= 0.05) j1--;
+      if (j0 >= n) continue;
+      j0 = Math.max(0, j0 - 1); j1 = Math.min(n - 1, j1 + 1);
+      ctx.beginPath();
+      let px = X(j0), py = c.top + O[j0] + 0.5 - h[j0];
+      ctx.moveTo(px, c.top + O[j0] + 0.5); ctx.lineTo(px, py);
+      for (let j = j0 + 1; j <= j1; j++) { const x = X(j), y = c.top + O[j] + 0.5 - h[j]; ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); px = x; py = y; }
       ctx.lineTo(px, py);
-      for (let j = 1; j < n; j++) { const x = Math.min(c.x1, c.x0 + j * 4), y = c.top + 0.5 - h[j]; ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); px = x; py = y; }
-      ctx.lineTo(px, py);
-      ctx.lineTo(c.x1, c.top + 0.5); ctx.closePath(); ctx.globalAlpha = 0.92; ctx.fill();
+      for (let j = j1; j >= j0; j--) ctx.lineTo(X(j), c.top + O[j] + 0.5);
+      ctx.closePath(); ctx.globalAlpha = 0.92; ctx.fill();
     }
     ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.globalAlpha = 1;
   }
@@ -265,6 +339,7 @@ class Component extends DCLogic {
     if (this._onRs) window.removeEventListener('resize', this._onRs);
     if (this._onSc) { window.removeEventListener('scroll', this._onSc, { capture: true }); this._onSc = null; }
     if (this._onPd) { document.removeEventListener('pointerdown', this._onPd, true); this._onPd = null; }
+    if (this._onNav) { window.removeEventListener('hashchange', this._onNav); window.removeEventListener('popstate', this._onNav); this._onNav = null; }
     if (this._caps) this._caps.clear(); this._live = []; this._crumbs = [];
     if (this._cv) this._cv.style.display = 'none';
   }
