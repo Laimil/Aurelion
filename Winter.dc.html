@@ -155,8 +155,19 @@ class Component extends DCLogic {
       if (document.documentElement.clientWidth !== this._w) fit();
       const w = this._w, hh = this._h;
       ctx.clearRect(0, 0, w, hh);
-      if (t - this._scanT > 700) { this._scanT = t; this._scan(w, hh); }
-      const caps = this._track(w);
+      // Canvas малюється з головного потоку, а сторінку прокручує компоновник, тож на слабкому
+      // залізі шапки відставали від граней на кілька кадрів і «пливли» поверх тексту.
+      const scrolling = t - (this._scrollAt || -1e9) < 180;
+      // Почалася прокрутка — здуваємо шапки вітром, як при переході між розділами.
+      // Поки сторінка рухається, на гранях нічого не лежить; після зупинки сніг збирається знову.
+      if (this._gust) { this._gust = false; this._capA = 1; this._blowAll(); }
+      if (scrolling) { this._wasSc = true; }
+      else {
+        if (this._wasSc) { this._wasSc = false; this._scanT = t; this._scan(w, hh); }
+        else if (t - this._scanT > 700) { this._scanT = t; this._scan(w, hh); }
+        this._capA = Math.min(1, (this._capA == null ? 1 : this._capA) + 0.07 * dt);
+      }
+      const caps = scrolling ? [] : this._track(w);
       for (const f of this._fl) {
         const y0 = f.y;
         f.y += f.vy * dt; f.p += 0.012 * dt; f.x += Math.sin(f.p) * f.sw * dt;
@@ -228,7 +239,7 @@ class Component extends DCLogic {
       this._onNav = () => this._blowAll();
       window.addEventListener('hashchange', this._onNav); window.addEventListener('popstate', this._onNav);
     }
-    if (!this._onSc) { this._onSc = () => { this._scanT = 0; }; window.addEventListener('scroll', this._onSc, { passive: true, capture: true }); }
+    if (!this._onSc) { this._onSc = () => { const n = performance.now(); if (n - (this._scrollAt || -1e9) > 180) this._gust = true; this._scrollAt = n; }; window.addEventListener('scroll', this._onSc, { passive: true, capture: true }); }
   }
   // Форма верхньої грані з урахуванням заокруглень: off — наскільки грань нижча за top,
   // lim — скільки снігу втримається (на крутому схилі кута сніг не лежить).
@@ -312,7 +323,8 @@ class Component extends DCLogic {
     }
   }
   _drawCaps(ctx, caps, dt) {
-    ctx.fillStyle = '#f3f7fb'; ctx.shadowColor = 'rgba(10,20,40,.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    // без shadowBlur: розмиття тіні на кожному кадрі дороге і саме гальмувало слабкі машини
+    ctx.fillStyle = '#eef3f8'; const A = 0.92 * (this._capA == null ? 1 : this._capA);
     for (const c of caps) {
       const h = c.h, n = h.length; let any = false;
       for (let j = 0; j < n; j++) { if (h[j] > 0) { any = true; h[j] = Math.max(0, h[j] - 0.00012 * dt); } }
@@ -335,9 +347,9 @@ class Component extends DCLogic {
       for (let j = j0 + 1; j <= j1; j++) { const x = X(j), y = c.top + O[j] + 0.5 - h[j]; ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); px = x; py = y; }
       ctx.lineTo(px, py);
       for (let j = j1; j >= j0; j--) ctx.lineTo(X(j), c.top + O[j] + 0.5);
-      ctx.closePath(); ctx.globalAlpha = 0.92; ctx.fill();
+      ctx.closePath(); ctx.globalAlpha = A; ctx.fill();
     }
-    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1;
   }
   _flake(w, hh, any) {
     const r = 0.8 + Math.random() * Math.random() * 2.6;
