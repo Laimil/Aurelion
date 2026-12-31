@@ -1783,10 +1783,10 @@ input,textarea,select{font-size:16px}
 
           <sc-if value="{{ e.hasLinks }}" hint-placeholder-val="{{ false }}">
             <div style="margin-top:12px;">
-              <p style="font-size:0.68rem;letter-spacing:0.11em;text-transform:uppercase;color:rgba(255,215,0,0.55);margin-bottom:6px;">Нові нитки</p>
+              <p style="font-size:0.68rem;letter-spacing:0.11em;text-transform:uppercase;color:rgba(255,215,0,0.55);margin-bottom:6px;">Нитки</p>
               <div style="display:flex;flex-direction:column;gap:4px;">
                 <sc-for list="{{ e.links }}" as="l" hint-placeholder-count="0">
-                  <p style="font-size:0.8rem;color:rgba(255,255,255,0.6);line-height:1.5;">{{ l.line }}</p>
+                  <p style="font-size:0.8rem;color:{{ l.color }};line-height:1.5;">{{ l.line }}</p>
                 </sc-for>
               </div>
             </div>
@@ -3386,15 +3386,27 @@ input,textarea,select{font-size:16px}
                     <div style="{{ r.imgBg }}width:26px;height:32px;border-radius:4px;background-color:rgba(255,215,0,0.06);flex-shrink:0;"></div>
                     <p style="font-size:0.84rem;color:#fff;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.name }}</p>
                   </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">
-                    <sc-for list="{{ r.kinds }}" as="k" hint-placeholder-count="6">
-                      <button data-id="{{ r.id }}" data-k="{{ k.key }}" onClick="{{ setLinkKind }}" style="display:inline-flex;align-items:center;gap:6px;background:{{ k.bg }};border:1px solid {{ k.bd }};border-radius:999px;padding:4px 11px 4px 8px;cursor:pointer;transition:all 0.15s;">
-                        <span style="width:13px;height:2px;border-radius:2px;background:{{ k.color }};flex-shrink:0;"></span>
-                        <span style="font-size:0.73rem;color:{{ k.text }};">{{ k.label }}</span>
-                      </button>
-                    </sc-for>
-                  </div>
-                  <input data-id="{{ r.id }}" value="{{ r.label }}" onChange="{{ setLinkLabel }}" placeholder="Підпис на бирці — коротко, як у плітці" style="font-size:0.78rem;padding:6px 10px;border-radius:6px;" />
+                  <sc-for list="{{ r.threads }}" as="t" hint-placeholder-count="1">
+                    <div style="border-left:2px solid {{ t.color }};padding-left:9px;margin-bottom:8px;">
+                      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">
+                        <sc-for list="{{ t.kinds }}" as="k" hint-placeholder-count="7">
+                          <button data-id="{{ k.id }}" data-j="{{ k.j }}" data-k="{{ k.key }}" onClick="{{ setLinkKind }}" style="display:inline-flex;align-items:center;gap:6px;background:{{ k.bg }};border:1px solid {{ k.bd }};border-radius:999px;padding:4px 11px 4px 8px;cursor:pointer;transition:all 0.15s;">
+                            <span style="width:13px;height:2px;border-radius:2px;background:{{ k.color }};flex-shrink:0;"></span>
+                            <span style="font-size:0.73rem;color:{{ k.text }};">{{ k.label }}</span>
+                          </button>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;gap:6px;align-items:center;">
+                        <input data-id="{{ t.id }}" data-j="{{ t.j }}" value="{{ t.label }}" onChange="{{ setLinkLabel }}" placeholder="Підпис на бирці — коротко, як у плітці" style="font-size:0.78rem;padding:6px 10px;border-radius:6px;flex:1;" />
+                        <sc-if value="{{ t.canDrop }}" hint-placeholder-val="{{ false }}">
+                          <button data-id="{{ t.id }}" data-j="{{ t.j }}" onClick="{{ dropLinkThread }}" title="Прибрати цю нитку" style="background:none;border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.45);border-radius:6px;padding:5px 9px;cursor:pointer;font-size:0.74rem;">✕</button>
+                        </sc-if>
+                      </div>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ r.canAdd }}" hint-placeholder-val="{{ true }}">
+                    <button data-id="{{ r.id }}" onClick="{{ addLinkThread }}" style="background:none;border:1px dashed rgba(255,255,255,0.18);color:rgba(255,255,255,0.5);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:0.72rem;">+ ще нитка до цієї теки</button>
+                  </sc-if>
                 </div>
               </sc-for>
             </div>
@@ -5178,11 +5190,14 @@ class Component extends DCLogic {
     if (!id) { this.setState({ charLinks: {}, charLinksMiss: false }); return; }
     try {
       const rows = await this._get(`character_links?select=id,from_id,to_id,kind,label&or=(from_id.eq.${id},to_id.eq.${id})`);
+      // До однієї теки може вести кілька ниток різного типу: map[інша] = [{rowId, kind, label}].
       const map = {};
       (Array.isArray(rows) ? rows : []).forEach(r => {
         const other = String(r.from_id) === String(id) ? String(r.to_id) : String(r.from_id);
-        map[other] = { rowId: r.id, kind: r.kind || 'plain', label: r.label || '' };
+        (map[other] = map[other] || []).push({ rowId: r.id, kind: r.kind || 'plain', label: r.label || '' });
       });
+      const ORD = ['family', 'love', 'obsession', 'feud', 'ally', 'duty', 'plain'];
+      Object.values(map).forEach(l => l.sort((a, b) => ORD.indexOf(a.kind) - ORD.indexOf(b.kind)));
       this.setState({ charLinks: map, charLinksMiss: false });
     } catch (e) {
       // Таблиці ще немає (міграція не прогнана) — панель просто мовчить.
@@ -5196,25 +5211,34 @@ class Component extends DCLogic {
     const rows = await this._get(`character_links?select=id,from_id,to_id,kind,label&or=(from_id.eq.${selfId},to_id.eq.${selfId})`);
     const has = {};
     (Array.isArray(rows) ? rows : []).forEach(r => {
-      has[String(r.from_id) === String(selfId) ? String(r.to_id) : String(r.from_id)] = r;
+      const o = String(r.from_id) === String(selfId) ? String(r.to_id) : String(r.from_id);
+      (has[o] = has[o] || []).push(r);
     });
-    const jobs = [];
+    // Порядок важливий: спершу прибираємо, потім змінюємо, потім додаємо —
+    // інакше заміна «родина ↔ ворожнеча» між двома нитками вперлася б в унікальність.
+    const dels = [], pats = [], ins = [];
     ids.forEach(other => {
-      const w = want[other] || {};
-      const kind = w.kind || 'plain', label = String(w.label || '').trim();
-      const ex = has[other];
-      if (ex) {
-        if ((ex.kind || 'plain') !== kind || String(ex.label || '') !== label) {
-          jobs.push(this._patch('character_links', ex.id, { kind, label }));
-        }
-      } else {
-        jobs.push(this._insert('character_links', { from_id: selfId, to_id: other, kind, label }));
-      }
+      const exRows = has[other] || [];
+      const wl = want[other];
+      if (!wl) { if (!exRows.length) ins.push({ from_id: selfId, to_id: other, kind: 'plain', label: '' }); return; }
+      const seenKind = new Set();
+      wl.forEach(w => {
+        const kind = w.kind || 'plain', label = String(w.label || '').trim();
+        if (seenKind.has(kind)) return;            // дві однакові нитки до тієї самої теки — лишаємо одну
+        seenKind.add(kind);
+        const ex = w.rowId ? exRows.find(r => String(r.id) === String(w.rowId)) : null;
+        if (ex) {
+          if ((ex.kind || 'plain') !== kind || String(ex.label || '') !== label) pats.push([ex.id, { kind, label }]);
+        } else ins.push({ from_id: selfId, to_id: other, kind, label });
+      });
+      exRows.forEach(r => { if (!wl.some(w => w.rowId && String(w.rowId) === String(r.id))) dels.push(r.id); });
     });
     Object.keys(has).forEach(other => {
-      if (ids.indexOf(other) === -1) jobs.push(this._remove('character_links', has[other].id));
+      if (ids.indexOf(other) === -1) has[other].forEach(r => dels.push(r.id));
     });
-    if (jobs.length) await Promise.all(jobs);
+    for (const id of dels) await this._remove('character_links', id);
+    for (const [id, body] of pats) await this._patch('character_links', id, body);
+    for (const body of ins) await this._insert('character_links', body);
   }
 
   // ── Знайомства: обопільні ─────────────────────────────────
@@ -6232,15 +6256,61 @@ class Component extends DCLogic {
         } catch (e) { this._toast('⚠ Зображення не прибралися: ' + (e.message || '')); }
       }
 
+      // Нитки: add / edit / drop (старі заявки без op — це add). Правити й
+      // прибирати можна лише нитки, що торкаються ЦЬОГО персонажа: фільтр
+      // or=(from_id,to_id) стоїть у самому запиті, тож чужий id не зачепиться.
       const links = Array.isArray(row.links) ? row.links : [];
+      const selfId = String(ch.id);
+      const touch = `or=(from_id.eq.${encodeURIComponent(selfId)},to_id.eq.${encodeURIComponent(selfId)})`;
+      const linkReq = async (method, q, body) => {
+        const r = await fetch(`${SUPA_URL}/character_links?${q}&${touch}`, {
+          method, headers: { ...this._authH(), 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        if (!r.ok) throw new Error(await r.text());
+        return r.json().catch(() => []);
+      };
+      const pairRows = async (to) => (await this._get(`character_links?select=id,kind,label&or=(and(from_id.eq.${selfId},to_id.eq.${to}),and(from_id.eq.${to},to_id.eq.${selfId}))`)) || [];
+      const connAdd = new Set(), connDrop = new Set();
       for (const l of links) {
         if (!l || !l.to_id) continue;
+        const op = l.op || 'add', to = String(l.to_id), nm = l.to_name || '?';
+        const kind = l.kind || 'plain', label = String(l.label || '').trim();
         try {
-          await this._insert('character_links', {
-            from_id: String(ch.id), to_id: String(l.to_id),
-            kind: l.kind || 'plain', label: l.label || '',
-          });
-        } catch (e) { this._toast(`⚠ Нитку до «${l.to_name || '?'}» не внесла — можливо, вона вже є`); }
+          if (op === 'add') {
+            const same = (await pairRows(to)).find(x => (x.kind || 'plain') === kind);
+            if (same) {
+              if (label && label !== (same.label || '')) await linkReq('PATCH', `id=eq.${same.id}`, { label });
+              else this._toast(`ℹ Нитка «${LINK_KIND_UA[kind] || kind}» до «${nm}» вже була`);
+            } else {
+              await this._insert('character_links', { from_id: selfId, to_id: to, kind, label });
+            }
+            connAdd.add(to);
+          } else if (op === 'edit' && l.id) {
+            const clash = (await pairRows(to)).find(x => String(x.id) !== String(l.id) && (x.kind || 'plain') === kind);
+            if (clash) { this._toast(`⚠ До «${nm}» уже є нитка «${LINK_KIND_UA[kind] || kind}» — зміну типу пропущено`); continue; }
+            const got = await linkReq('PATCH', `id=eq.${encodeURIComponent(l.id)}`, { kind, label });
+            if (!got.length) this._toast(`⚠ Нитки до «${nm}» вже немає — змінювати нічого`);
+          } else if (op === 'drop' && l.id) {
+            await linkReq('DELETE', `id=eq.${encodeURIComponent(l.id)}`);
+            if (!(await pairRows(to)).length) connDrop.add(to);
+          }
+        } catch (e) { this._toast(`⚠ Нитка до «${nm}»: ${(e.message || 'не вийшло').slice(0, 120)}`); }
+      }
+      // Знайомства (connections) тримаємо в лад із нитками: інакше форма анкети
+      // в адмінці не бачила б нової пари й при наступному збереженні стерла б нитку.
+      if (connAdd.size || connDrop.size) {
+        try {
+          const fresh = await this._get(`characters?select=connections&id=eq.${selfId}`);
+          const prev = String(((fresh || [])[0] || ch).connections || '');
+          const set = new Set(prev.split(',').map(x => x.trim()).filter(Boolean));
+          connAdd.forEach(x => set.add(x)); connDrop.forEach(x => set.delete(x));
+          const next = [...set].join(',');
+          if (next !== prev) {
+            await this._patch('characters', selfId, { connections: next });
+            await this._syncMutualConns(selfId, prev, next);
+          }
+        } catch (e) { this._toast('⚠ Нитки внесено, а знайомства в анкетах — ні: ' + (e.message || '')); }
       }
 
       await this._patch('char_edits', row.id, {
@@ -6985,10 +7055,20 @@ class Component extends DCLogic {
           hasGallery: gallery.length > 0,
           gallery: gallery.map((g, i) => ({ key: i, url: g.url, caption: g.caption || '' })),
           hasLinks: links.length > 0,
-          links: links.map((l, i) => ({
-            key: i,
-            line: `${LINK_KIND_UA[l.kind] || 'знайомство'} — ${l.to_name || l.to_id}${l.label ? ` · «${clip(l.label, 90)}»` : ''}`,
-          })),
+          links: links.map((l, i) => {
+            const K = (k) => LINK_KIND_UA[k] || 'знайомство', who = l.to_name || l.to_id;
+            const op = l.op || 'add';
+            const lab = (x) => x ? ` · «${clip(x, 90)}»` : '';
+            let line;
+            if (op === 'drop') line = `✕ прибрати: ${K(l.kind)} — ${who}${lab(l.label)}`;
+            else if (op === 'edit') {
+              const kindTxt = l.was_kind && l.was_kind !== l.kind ? `${K(l.was_kind)} → ${K(l.kind)}` : K(l.kind);
+              const labTxt = String(l.was_label || '') !== String(l.label || '')
+                ? ` · підпис: «${clip(l.was_label || '—', 60)}» → «${clip(l.label || '—', 60)}»` : '';
+              line = `✎ змінити: ${kindTxt} — ${who}${labTxt}`;
+            } else line = `+ ${K(l.kind)} — ${who}${lab(l.label)}`;
+            return { key: i, line, color: op === 'drop' ? '#e8a87c' : op === 'edit' ? '#8fb1f0' : 'rgba(255,255,255,0.6)' };
+          }),
           hasNote: !!r.note, note: r.note || '',
           hasAdminNote: !!r.admin_note, adminNote: r.admin_note || '',
           canDecide: r.status === 'pending',
@@ -11139,29 +11219,63 @@ class Component extends DCLogic {
             const rows = [...connSet].map(id => {
               const c = (s.data.characters || []).find(x => String(x.id) === String(id));
               if (!c) return null;
-              const cur = links[String(id)] || {};
-              const kind = cur.kind || 'plain';
-              const col = (KINDS.find(k => k[0] === kind) || KINDS[5])[2];
+              const list = links[String(id)] && links[String(id)].length ? links[String(id)] : [{ kind: 'plain', label: '' }];
+              const colOf = (kind) => (KINDS.find(k => k[0] === kind) || KINDS[6])[2];
+              const used = new Set(list.map(t => t.kind || 'plain'));
               return {
-                id: String(id), name: c.name || '', label: cur.label || '', color: col,
+                id: String(id), name: c.name || '', color: colOf(list[0].kind || 'plain'),
                 imgBg: c.image ? 'background-image:url(' + JSON.stringify(c.image) + ');background-size:cover;background-position:center top;background-repeat:no-repeat;' : '',
-                kinds: KINDS.map(k => ({
-                  key: k[0], label: k[1], color: k[2],
-                  bg: kind === k[0] ? 'rgba(255,255,255,0.1)' : 'transparent',
-                  bd: kind === k[0] ? k[2] : 'rgba(255,255,255,0.1)',
-                  text: kind === k[0] ? '#fff' : 'rgba(255,255,255,0.35)',
-                })),
+                canAdd: used.size < KINDS.length,
+                threads: list.map((t, j) => {
+                  const kind = t.kind || 'plain';
+                  return {
+                    key: (t.rowId || 'new') + ':' + j, id: String(id), j: String(j), label: t.label || '', color: colOf(kind),
+                    canDrop: list.length > 1,
+                    kinds: KINDS.map(k => ({
+                      key: k[0], label: k[1], color: k[2], id: String(id), j: String(j),
+                      bg: kind === k[0] ? 'rgba(255,255,255,0.1)' : 'transparent',
+                      bd: kind === k[0] ? k[2] : 'rgba(255,255,255,0.1)',
+                      text: kind === k[0] ? '#fff' : (used.has(k[0]) ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.35)'),
+                    })),
+                  };
+                }),
               };
             }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'uk'));
             return {
               linkRows: rows, hasLinkRows: rows.length > 0, linkRowsCount: String(rows.length),
               setLinkKind: (e) => {
-                const id = e.currentTarget.dataset.id, k = e.currentTarget.dataset.k;
-                this.setState(st => ({ charLinks: { ...(st.charLinks || {}), [id]: { ...((st.charLinks || {})[id] || {}), kind: k } } }));
+                const id = e.currentTarget.dataset.id, j = +e.currentTarget.dataset.j || 0, k = e.currentTarget.dataset.k;
+                this.setState(st => {
+                  const cur = ((st.charLinks || {})[id] || [{ kind: 'plain', label: '' }]).slice();
+                  if (cur.some((t, i) => i !== j && (t.kind || 'plain') === k)) { this._toast('ℹ Така нитка до цієї теки вже є'); return {}; }
+                  cur[j] = { ...(cur[j] || {}), kind: k };
+                  return { charLinks: { ...(st.charLinks || {}), [id]: cur } };
+                });
               },
               setLinkLabel: (e) => {
-                const id = e.currentTarget.dataset.id, v = e.currentTarget.value.slice(0, 90);
-                this.setState(st => ({ charLinks: { ...(st.charLinks || {}), [id]: { ...((st.charLinks || {})[id] || {}), label: v } } }));
+                const id = e.currentTarget.dataset.id, j = +e.currentTarget.dataset.j || 0, v = e.currentTarget.value.slice(0, 90);
+                this.setState(st => {
+                  const cur = ((st.charLinks || {})[id] || [{ kind: 'plain', label: '' }]).slice();
+                  cur[j] = { ...(cur[j] || {}), label: v };
+                  return { charLinks: { ...(st.charLinks || {}), [id]: cur } };
+                });
+              },
+              addLinkThread: (e) => {
+                const id = e.currentTarget.dataset.id;
+                this.setState(st => {
+                  const cur = ((st.charLinks || {})[id] || [{ kind: 'plain', label: '' }]).slice();
+                  const free = KINDS.map(k => k[0]).find(k => !cur.some(t => (t.kind || 'plain') === k));
+                  if (!free) return {};
+                  cur.push({ kind: free, label: '' });
+                  return { charLinks: { ...(st.charLinks || {}), [id]: cur } };
+                });
+              },
+              dropLinkThread: (e) => {
+                const id = e.currentTarget.dataset.id, j = +e.currentTarget.dataset.j || 0;
+                this.setState(st => {
+                  const cur = ((st.charLinks || {})[id] || []).filter((t, i) => i !== j);
+                  return { charLinks: { ...(st.charLinks || {}), [id]: cur.length ? cur : [{ kind: 'plain', label: '' }] } };
+                });
               },
             };
           })()),

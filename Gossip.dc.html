@@ -1375,6 +1375,25 @@ a:hover{color:#fff}
               </div>
 
               <p id="gos-e-links" style="font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,215,0,0.6);margin:20px 0 10px;">Звʼязки з іншими</p>
+              <sc-if value="{{ eHasOld }}" hint-placeholder-val="{{ false }}">
+                <p style="font-family:'EB Garamond',Georgia,serif;font-size:0.92rem;color:rgba(255,255,255,0.38);margin:0 0 8px;line-height:1.5;">Наявні нитки. Тип і підпис можна змінити, нитку — попросити прибрати. До однієї теки можна тягнути кілька ниток різного типу, скажімо, «родина» й «ворожнеча».</p>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+                  <sc-for list="{{ eOld }}" as="o" hint-placeholder-count="0">
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;opacity:{{ o.op }};padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+                      <span style="font-size:0.86rem;color:#fff;min-width:120px;">{{ o.name }}</span>
+                      <select class="gos-field" value="{{ o.kindVal }}" onChange="{{ o.onKind }}" disabled="{{ o.drop }}" style="color-scheme:dark;min-width:140px;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:8px 10px;color:#fff;font-size:0.84rem;">
+                        <sc-for list="{{ o.kinds }}" as="k" hint-placeholder-count="7">
+                          <option value="{{ k.value }}" style="background:#222;color:#fff;">{{ k.label }}</option>
+                        </sc-for>
+                      </select>
+                      <input class="gos-field" value="{{ o.label }}" onChange="{{ o.onLabel }}" disabled="{{ o.drop }}" placeholder="Підпис до нитки" style="flex:1;min-width:140px;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:8px 12px;color:#fff;font-size:0.84rem;" />
+                      <sc-if value="{{ o.hasState }}" hint-placeholder-val="{{ false }}"><span style="font-size:0.7rem;letter-spacing:0.08em;color:{{ o.stateColor }};">{{ o.state }}</span></sc-if>
+                      <button onClick="{{ o.onDrop }}" class="gos-ghost" style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.5);border-radius:999px;padding:6px 14px;font-size:0.74rem;">{{ o.dropBtn }}</button>
+                    </div>
+                  </sc-for>
+                </div>
+                <p style="font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin:0 0 8px;">Додати нитку</p>
+              </sc-if>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <input class="gos-field" value="{{ eLinkQ }}" onChange="{{ setELinkQ }}" placeholder="Почніть писати імʼя" style="flex:1;min-width:180px;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:12px 14px;color:#fff;font-size:0.92rem;" />
                 <select class="gos-field" value="{{ eLinkKind }}" onChange="{{ setELinkKind }}" style="color-scheme:dark;min-width:150px;box-sizing:border-box;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:12px 14px;color:#fff;font-size:0.92rem;">
@@ -1583,7 +1602,7 @@ class Component extends DCLogic {
     stand: null, bits: null, statsBusy: false, cardBusy: false, cardMsg: '',
     // «Статистика»: act — розкладка в часі (my_activity), useals — свої печатки для віх.
     act: null, useals: null, per: 'month', marksAll: false,
-    eId: '', ef: {}, eBase: {}, eGal: [], eLinks: [],
+    eId: '', ef: {}, eBase: {}, eGal: [], eLinks: [], eOld: [], eOldLoaded: false,
     eLinkQ: '', eLinkKind: 'plain', eNote: '', eBusy: false, eMsg: '',
     pl: null, plFail: false, pUrl: '', pNote: '', pBusy: false, pMsg: '',
     way: 'blank', tgUrl: '', tgRaw: '', tgBusy: false, tgMsg: '', tgBad: false,
@@ -3275,12 +3294,30 @@ class Component extends DCLogic {
     E_KEYS.forEach((k) => { base[k] = String(ch[k] == null ? '' : ch[k]); });
     this.setState({
       tab: 'mine', charId: String(ch.id), eId: String(ch.id), ef: { ...base }, eBase: base,
-      eGal: [], eHave: [], eHaveAll: [], eDrop: [], eLinks: [], eLinkQ: '', eLinkKind: 'plain', eNote: '', eMsg: '',
+      eGal: [], eHave: [], eHaveAll: [], eDrop: [], eLinks: [], eOld: [], eOldLoaded: false, eLinkQ: '', eLinkKind: 'plain', eNote: '', eMsg: '',
       pl: null, plFail: false, pUrl: '', pNote: '', pMsg: '', navAt: '',
     });
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
     this._plLoad(String(ch.id));
     this._eHaveLoad(String(ch.id));
+    this._eOldLoad(String(ch.id));
+  }
+
+  // Наявні нитки теки — щоб їх можна було змінити або попросити прибрати.
+  async _eOldLoad(id) {
+    try {
+      const r = await this._api(`${SUPA_URL}/character_links?or=(from_id.eq.${id},to_id.eq.${id})&select=id,from_id,to_id,kind,label`);
+      const rows = r.ok ? await r.json() : [];
+      if (String(this.state.eId) !== id) return;
+      const chars = this.state.chars || [];
+      const old = (Array.isArray(rows) ? rows : []).map((l) => {
+        const to = String(l.from_id) === id ? String(l.to_id) : String(l.from_id);
+        const c = chars.find((x) => String(x.id) === to);
+        const kind = LINK_KINDS[l.kind] ? l.kind : 'plain';
+        return { id: l.id, to_id: to, to_name: c ? c.name : 'тека поза картотекою', kind, label: l.label || '', kind0: kind, label0: l.label || '', drop: false };
+      }).sort((a, b) => a.to_name.localeCompare(b.to_name, 'uk') || Object.keys(LINK_KINDS).indexOf(a.kind0) - Object.keys(LINK_KINDS).indexOf(b.kind0));
+      this.setState({ eOld: old, eOldLoaded: true });
+    } catch (e) { console.warn('нитки теки:', e); this.setState({ eOldLoaded: true }); }
   }
 
   // Уже опубліковані зображення теки — щоб портрет можна було обрати з них
@@ -3406,7 +3443,23 @@ class Component extends DCLogic {
       if (now !== was) { patch[k] = now; before[k] = was; }
     });
     const gallery = (s.eGal || []).filter((g) => g && g.url);
-    const links = (s.eLinks || []).filter((l) => l && l.to_id);
+    // Нитки: нові (op add), змінені (edit) і ті, що просять прибрати (drop).
+    // Старі заявки без op адмінка читає як add.
+    const links = [
+      ...(s.eLinks || []).filter((l) => l && l.to_id).map((l) => ({ op: 'add', to_id: l.to_id, to_name: l.to_name, kind: l.kind || 'plain', label: String(l.label || '').trim() })),
+      ...(s.eOld || []).filter((l) => l.drop).map((l) => ({ op: 'drop', id: l.id, to_id: l.to_id, to_name: l.to_name, kind: l.kind0, label: l.label0 })),
+      ...(s.eOld || []).filter((l) => !l.drop && (l.kind !== l.kind0 || String(l.label || '').trim() !== String(l.label0 || '').trim()))
+        .map((l) => ({ op: 'edit', id: l.id, to_id: l.to_id, to_name: l.to_name, kind: l.kind, label: String(l.label || '').trim(), was_kind: l.kind0, was_label: l.label0 })),
+    ];
+    // Дві нитки одного типу до тієї самої теки база не прийме — ловимо тут, а не в адмінці.
+    const kept = [...(s.eOld || []).filter((l) => !l.drop).map((l) => l.to_id + '|' + l.kind), ...(s.eLinks || []).map((l) => l.to_id + '|' + (l.kind || 'plain'))];
+    const dup = kept.find((k, i) => kept.indexOf(k) !== i);
+    if (dup) {
+      const [to, kind] = dup.split('|');
+      const nm = ((s.chars || []).find((c) => String(c.id) === to) || {}).name || 'цією текою';
+      this.setState({ eMsg: `Нитка «${LINK_KINDS[kind] || kind}» з ${nm} вже є — другу таку саму не протягнути. Змініть тип або приберіть одну.` });
+      return;
+    }
     const dropIds = (s.eDrop || []).map(String);
     const galleryDrop = (s.eHaveAll || []).filter((g) => dropIds.includes(String(g.id)))
       .map((g) => ({ id: g.id, url: g.url, caption: g.caption || '' }));
@@ -3444,7 +3497,7 @@ class Component extends DCLogic {
           if (!k.ok) console.warn('стук про правку:', k.status, await k.text());
         }).catch((e) => console.warn('стук про правку:', e));
       }
-      this.setState({ eBusy: false, eId: '', eGal: [], eDrop: [], eLinks: [], eNote: '' });
+      this.setState({ eBusy: false, eId: '', eGal: [], eDrop: [], eLinks: [], eOld: [], eNote: '' });
       this._loadOwned(s.uid);
     } catch (e) { this.setState({ eBusy: false, eMsg: 'Не вийшло віднести правку.' }); }
   }
@@ -4117,7 +4170,7 @@ class Component extends DCLogic {
     const q = fold(s.eLinkQ || '');
     const hits = q.length < 2 ? [] : (s.chars || [])
       .filter((c) => String(c.id) !== String(s.eId)
-        && !(s.eLinks || []).some((l) => String(l.to_id) === String(c.id))
+        && !(s.eLinks || []).some((l) => String(l.to_id) === String(c.id) && (l.kind || 'plain') === (s.eLinkKind || 'plain'))
         && (fold(c.name).includes(q) || fold(c.alias || '').includes(q)))
       .slice(0, 6);
 
@@ -4219,9 +4272,28 @@ class Component extends DCLogic {
           eLinkQ: '',
         })),
       })),
+      eHasOld: (s.eOld || []).length > 0,
+      eOldNone: !!s.eOldLoaded && !(s.eOld || []).length,
+      eOld: (s.eOld || []).map((l, i) => {
+        const changed = !l.drop && (l.kind !== l.kind0 || String(l.label || '').trim() !== String(l.label0 || '').trim());
+        const upd = (patch) => this.setState((st) => ({ eOld: (st.eOld || []).map((x, j) => j === i ? { ...x, ...patch } : x) }));
+        return {
+          key: l.id, name: l.to_name, label: l.label || '', drop: !!l.drop, live: !l.drop,
+          state: l.drop ? 'попросите прибрати' : changed ? 'змінено' : '',
+          hasState: l.drop || changed,
+          stateColor: l.drop ? '#e8a87c' : '#6ec0b0',
+          op: l.drop ? '0.45' : '1',
+          kinds: Object.keys(LINK_KINDS).map((k) => ({ key: k, value: k, label: LINK_KINDS[k], sel: k === l.kind })),
+          kindVal: l.kind,
+          onKind: (e) => upd({ kind: e.target.value }),
+          onLabel: (e) => upd({ label: e.target.value.slice(0, 90) }),
+          dropBtn: l.drop ? 'Лишити' : 'Прибрати',
+          onDrop: () => upd(l.drop ? { drop: false } : { drop: true, kind: l.kind0, label: l.label0 }),
+        };
+      }),
       eHasLinks: (s.eLinks || []).length > 0,
       eLinks: (s.eLinks || []).map((l, i) => ({
-        key: l.to_id, line: `${LINK_KINDS[l.kind] || 'знайомство'} — ${l.to_name}`, label: l.label || '',
+        key: l.to_id + '|' + l.kind, line: `${LINK_KINDS[l.kind] || 'знайомство'} — ${l.to_name}`, label: l.label || '',
         onLabel: (e) => {
           const v = e.target.value;
           this.setState((st) => ({ eLinks: (st.eLinks || []).map((x, j) => j === i ? { ...x, label: v } : x) }));

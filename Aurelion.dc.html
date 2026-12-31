@@ -4549,6 +4549,9 @@ const DEFAULT_DICE_QUOTES = {
   ],
 };
 
+// Поперечний зсув для i-ї з n паралельних ниток пари: 0 для одиночної, ±step для двох…
+const PAR_OFF = (e, step) => (e && e.pn > 1) ? (e.pi - (e.pn - 1) / 2) * step : 0;
+
 class Component extends DCLogic {
   state = {
     page: this._getPage(),
@@ -5238,6 +5241,13 @@ class Component extends DCLogic {
   // Той самий словник, що на вкладці «Зв'язки»: паперові теки, нитки за
   // типом і підписані бирки. Полиці, скидання й перетягування тут немає —
   // це витяг з картотеки під одну теку, а не своя дошка.
+  // Середина нитки з поперечним зсувом (паралельні нитки однієї пари).
+  _lnMid(ln) {
+    const dx = ln.bx - ln.ax, dy = ln.by - ln.ay, dd = Math.sqrt(dx * dx + dy * dy);
+    const o = ln.off || 0, nx = dd > 1 ? -dy / dd : 0, ny = dd > 1 ? dx / dd : 0;
+    return { mx: (ln.ax + ln.bx) / 2 + nx * o, my: (ln.ay + ln.by) / 2 + ny * o, dd };
+  }
+
   _relWall(sc, data) {
     if (!sc) return { relHasConns: false };
     const s = this.state;
@@ -5250,7 +5260,11 @@ class Component extends DCLogic {
     const imgBgOf = (ch) => ch.image ? 'background-image:url(' + JSON.stringify(ch.image) + ');background-size:cover;background-position:center top;background-repeat:no-repeat;' : '';
 
     // Прямі нитки — з типізованих ребер; тип і підпис беруться як є.
-    const direct = mine.map(e => ({ e, id: e.a === self ? e.b : e.a })).filter(x => T.byId[x.id]);
+    // Нитки — по одній на тип; теки — по одній на сусіда (паралельні нитки ведуть до тієї самої теки).
+    const threadsAll = mine.map(e => ({ e, id: e.a === self ? e.b : e.a })).filter(x => T.byId[x.id]);
+    const byNb = new Map();
+    threadsAll.forEach(x => { if (!byNb.has(x.id)) byNb.set(x.id, { id: x.id, e: x.e, es: [] }); byNb.get(x.id).es.push(x.e); });
+    const direct = [...byNb.values()];
     const N = direct.length;
     const kindOf = {}; direct.forEach(d => { kindOf[d.id] = d.e.kind; });
     const dset = new Set(direct.map(x => x.id)); dset.add(self);
@@ -5258,7 +5272,7 @@ class Component extends DCLogic {
     // Друге коло: до трьох на кожну пряму теку, без повторів.
     const CAP = 3, seenSec = new Set(), secBy = {}, allSec = new Set();
     direct.forEach(({ id }) => {
-      const ns = (T.nbr[id] || []).map(e2 => (e2.a === id ? e2.b : e2.a)).filter(x => !dset.has(x) && T.byId[x]);
+      const ns = [...new Set((T.nbr[id] || []).map(e2 => (e2.a === id ? e2.b : e2.a)))].filter(x => !dset.has(x) && T.byId[x]);
       ns.forEach(x => allSec.add(x));
       const shown = ns.filter(x => !seenSec.has(x)).slice(0, CAP);
       shown.forEach(x => seenSec.add(x));
@@ -5290,13 +5304,14 @@ class Component extends DCLogic {
       const ang = -Math.PI / 2 + i * (2 * Math.PI / N);
       const ux = Math.cos(ang), uy = Math.sin(ang);
       const x = R1 * ux, y = R1 * uy;
-      lines.push({ ax: 0, ay: 0, bx: x, by: y, sag: 12, kind: d.e.kind, main: true, id: d.id });
+      d.es.forEach(e => lines.push({ ax: 0, ay: 0, bx: x, by: y, sag: 12, off: PAR_OFF(e, 24), kind: e.kind, main: true, id: d.id }));
       raw.push({ ch: T.byId[d.id], kind: 'direct', x, y });
       // Бирка — тільки у вибраної нитки, і ЗА своєю текою: з середини нитки
       // вона накривала центральну теку, а вміститися між ними папір не може.
+      // Кілька ниток до тієї самої теки — бирки стають одна за одною.
       if (d.id === focus) {
-        const out = R1 + reach(31, boxH('direct') / 2, ux, uy) + reach(76, 25, ux, uy) + 10;
-        tagRaw.push({ e: d.e, x: out * ux, y: out * uy });
+        let out = R1 + reach(31, boxH('direct') / 2, ux, uy) + reach(76, 25, ux, uy) + 10;
+        d.es.forEach(e => { tagRaw.push({ e, x: out * ux, y: out * uy }); out += reach(76, 25, ux, uy) * 2 + 6; });
       }
       const secs = secBy[d.id] || [], k = secs.length;
       secs.forEach((sid, j) => {
@@ -5323,8 +5338,7 @@ class Component extends DCLogic {
     const CW = Math.round(maxX - minX + PAD * 2), CH = Math.round(maxY - minY + PAD * 2);
 
     const pathOf = (ln) => {
-      const mx = (ln.ax + ln.bx) / 2, my = (ln.ay + ln.by) / 2;
-      const dd = Math.sqrt((ln.bx - ln.ax) * (ln.bx - ln.ax) + (ln.by - ln.ay) * (ln.by - ln.ay));
+      const { mx, my, dd } = this._lnMid(ln);
       const qy = my + ln.sag + dd * 0.07;
       return 'M ' + (ln.ax + ox).toFixed(0) + ' ' + (ln.ay + oy).toFixed(0)
         + ' Q ' + (mx + ox).toFixed(0) + ' ' + (qy + oy).toFixed(0)
@@ -5380,26 +5394,31 @@ class Component extends DCLogic {
 
     // Смуга під дошкою: усі прямі нитки списком — головний шлях далі.
     const ord = (k) => WALL_ORDER.indexOf(k);
-    const rels = direct.slice().sort((a, b) =>
+    const rels = threadsAll.slice().sort((a, b) =>
       ord(a.e.kind) - ord(b.e.kind) ||
       String(T.byId[a.id].name || '').localeCompare(String(T.byId[b.id].name || ''), 'uk')
     ).map(d => {
       const o = T.byId[d.id], K = WALL_KIND[d.e.kind] || WALL_KIND.plain;
       return {
-        id: d.id, name: o.name || '', role: o.role || '—',
+        key: d.e.key, id: d.id, name: o.name || '', role: o.role || '—',
         typeLabel: K.label, color: K.color, label: d.e.label, hasLabel: !!d.e.label,
         imgBg: imgBgOf(o), initials: initialsOf(o.name), noImg: !o.image, hasImg: !!o.image,
         bg: d.id === focus ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.04)',
       };
     });
-    const kinds = WALL_ORDER.filter(k => direct.some(d => d.e.kind === k))
+    const kinds = WALL_ORDER.filter(k => threadsAll.some(d => d.e.kind === k))
       .map(k => ({ label: WALL_KIND[k].label, color: WALL_KIND[k].color }));
 
     const vw = s.relViewW || (typeof window !== 'undefined' ? window.innerWidth : 1024);
     const availW = Math.min(1060, vw) - 40;
     const scale = Math.max(0.62, Math.min(1, availW / CW));
     const fch = focus ? T.byId[focus] : null;
-    const fe = focus ? (direct.find(d => d.id === focus) || {}).e : null;
+    const fd = focus ? direct.find(d => d.id === focus) : null;
+    const fe = fd ? {
+      kind: fd.e.kind,
+      typeLabel: fd.es.map(e => (WALL_KIND[e.kind] || WALL_KIND.plain).label).join(' · '),
+      label: fd.es.map(e => e.label).filter(Boolean).join(' · '),
+    } : null;
 
     // Сира геометрія для знімка — щоб PNG малювався з тих самих чисел.
     this._rw = { sc, raw, lines, tagRaw, ox, oy, CW, CH, focus, N, shownSec, kinds };
@@ -5423,7 +5442,7 @@ class Component extends DCLogic {
       relHasFocus: !!focus, relNoFocus: !focus,
       relFocusName: fch ? (fch.name || '') : '',
       relFocusRole: fch ? (fch.role || '—') : '',
-      relFocusType: fe ? (WALL_KIND[fe.kind] || WALL_KIND.plain).label : '',
+      relFocusType: fe ? fe.typeLabel : '',
       relFocusColor: fe ? (WALL_KIND[fe.kind] || WALL_KIND.plain).color : '#ffd700',
       relFocusLabel: fe ? (fe.label || '') : '',
       relFocusHasLabel: !!(fe && fe.label),
@@ -5447,18 +5466,32 @@ class Component extends DCLogic {
     const all = data.characters || [], links = data.character_links || [];
     if (this._te && this._te.c === all && this._te.l === links) return this._te.m;
     const byId = {}; all.forEach(c => { byId[String(c.id)] = c; });
-    const seen = new Set(), edges = [];
-    const add = (a, b, kind, label) => {
+    // Між двома теками може бути кілька ниток різного типу (родина + вороги).
+    // Ключ ребра — пара + тип; старе знайомство з connections додається,
+    // лише якщо типізованих ниток для пари немає зовсім.
+    const seen = new Set(), pairs = new Map(), edges = [];
+    const add = (a, b, kind, label, legacy) => {
       a = String(a); b = String(b);
       if (a === b || !byId[a] || !byId[b]) return;
-      const key = [a, b].sort().join('|');
+      const pk = [a, b].sort().join('|');
+      if (legacy && pairs.has(pk)) return;
+      kind = WALL_KIND[kind] ? kind : 'plain';
+      const key = pk + '|' + kind;
       if (seen.has(key)) return;
       seen.add(key);
-      const p = key.split('|');
-      edges.push({ key, a: p[0], b: p[1], kind: WALL_KIND[kind] ? kind : 'plain', label: String(label || '').trim() });
+      const p = pk.split('|');
+      const e = { key, pair: pk, a: p[0], b: p[1], kind, label: String(label || '').trim(), pi: 0, pn: 1 };
+      edges.push(e);
+      if (!pairs.has(pk)) pairs.set(pk, []);
+      pairs.get(pk).push(e);
     };
-    links.forEach(l => add(l.from_id, l.to_id, l.kind, l.label));
-    all.forEach(c => String(c.connections || '').split(',').map(x => x.trim()).filter(Boolean).forEach(to => add(c.id, to, 'plain', '')));
+    links.forEach(l => add(l.from_id, l.to_id, l.kind, l.label, false));
+    all.forEach(c => String(c.connections || '').split(',').map(x => x.trim()).filter(Boolean).forEach(to => add(c.id, to, 'plain', '', true)));
+    // Порядок паралельних ниток — за WALL_ORDER, щоб розкладка не стрибала від порядку рядків.
+    pairs.forEach(list => {
+      list.sort((x, y) => WALL_ORDER.indexOf(x.kind) - WALL_ORDER.indexOf(y.kind));
+      list.forEach((e, i) => { e.pi = i; e.pn = list.length; });
+    });
     const nbr = {};
     all.forEach(c => { nbr[String(c.id)] = []; });
     edges.forEach(e => { nbr[e.a].push(e); nbr[e.b].push(e); });
@@ -5478,8 +5511,9 @@ class Component extends DCLogic {
     const nameOf = (id) => String((T.byId[id] || {}).name || '—');
     const adj = {}, degK = {};
     ids.forEach(i => { adj[i] = []; degK[i] = {}; });
+    // Сусідство — по парах (паралельні нитки не роблять людину «зв'язанішою»), типи — по нитках.
     T.edges.forEach(e => {
-      adj[e.a].push(e.b); adj[e.b].push(e.a);
+      if (e.pi === 0) { adj[e.a].push(e.b); adj[e.b].push(e.a); }
       degK[e.a][e.kind] = (degK[e.a][e.kind] || 0) + 1;
       degK[e.b][e.kind] = (degK[e.b][e.kind] || 0) + 1;
     });
@@ -5515,7 +5549,7 @@ class Component extends DCLogic {
 
     // Трикутники: троє, знайомі між собою. Кожен рахується тричі (по ребру).
     let tri = 0;
-    T.edges.forEach(e => { nset[e.a].forEach(w => { if (nset[e.b].has(w)) tri++; }); });
+    T.edges.forEach(e => { if (e.pi === 0) nset[e.a].forEach(w => { if (nset[e.b].has(w)) tri++; }); });
     tri = Math.round(tri / 3);
 
     // Найтісніша пара — найбільше спільних знайомих.
@@ -5547,6 +5581,7 @@ class Component extends DCLogic {
 
     const topBy = (f) => ids.map(i => ({ id: i, n: f(i) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n)[0] || null;
     const cross = T.edges.filter(e => {
+      if (e.pi !== 0) return false;
       const x = (T.byId[e.a] || {}).deity, y = (T.byId[e.b] || {}).deity;
       return x && y && String(x) !== String(y);
     }).length;
@@ -5689,8 +5724,10 @@ class Component extends DCLogic {
     const curve = (e) => {
       const a = pos[e.a], b = pos[e.b];
       if (!a || !b) return null;
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       const d = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+      // Паралельні нитки однієї пари розводимо поперек лінії, щоб вони не злипались в одну.
+      const po = PAR_OFF(e, 30), nx = d > 1 ? -(b.y - a.y) / d : 0, ny = d > 1 ? (b.x - a.x) / d : 0;
+      const mx = (a.x + b.x) / 2 + nx * po, my = (a.y + b.y) / 2 + ny * po;
       const cy = my + 20 + d * 0.1;
       return {
         ax: a.x, ay: a.y, bx: b.x, by: b.y, cx: mx, cy,
@@ -9347,8 +9384,7 @@ class Component extends DCLogic {
     R.lines.forEach(ln => {
       const K = WALL_KIND[ln.kind] || WALL_KIND.plain;
       const lit = ln.main && (!R.focus || ln.id === R.focus);
-      const mx = (ln.ax + ln.bx) / 2, my = (ln.ay + ln.by) / 2;
-      const dd = Math.sqrt((ln.bx - ln.ax) * (ln.bx - ln.ax) + (ln.by - ln.ay) * (ln.by - ln.ay));
+      const { mx, my, dd } = this._lnMid(ln);
       const qy = my + ln.sag + dd * 0.07;
       ctx.save();
       ctx.globalAlpha = ln.main ? (lit ? 0.92 : 0.08) : (R.focus ? 0.05 : 0.22);
@@ -11029,7 +11065,7 @@ class Component extends DCLogic {
         const wallRels = focus ? M.nbr[focus].filter(e => on(e.kind)).map(e => {
           const o = M.byId[e.a === focus ? e.b : e.a] || {};
           return {
-            id: String(o.id), name: o.name || '',
+            key: e.key, id: String(o.id), name: o.name || '',
             typeLabel: WALL_KIND[e.kind].label, color: WALL_KIND[e.kind].color,
             label: e.label, hasLabel: !!e.label,
             imgBg: o.image ? 'background-image:url(' + JSON.stringify(o.image) + ');background-size:cover;background-position:center top;background-repeat:no-repeat;' : '',
